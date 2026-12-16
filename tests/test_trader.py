@@ -145,3 +145,24 @@ def test_engine_paper_round_trip(tmp_path, monkeypatch):
     # 같은 날 같은 종목 재진입 안 함
     eng.step(data.now)
     assert not eng.positions
+
+
+def test_engine_early_close_and_holiday(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    tz = ZoneInfo(ET)
+
+    class CalBroker(PaperBroker):
+        def regular_session(self, day):
+            if day == "2026-12-25":
+                return None
+            d = datetime.fromisoformat(day).replace(tzinfo=tz)
+            return d.replace(hour=9, minute=30), d.replace(hour=13)
+
+    data = FakeData(make_day(day="2026-11-27"))
+    eng = Engine(Config(), CalBroker(10000, 0.001, data), data)
+    assert not eng.market_open(datetime(2026, 12, 25, 11, 0, tzinfo=tz))
+    now = datetime(2026, 11, 27, 10, 0, tzinfo=tz)
+    data.now = now
+    assert eng.market_open(now) and not eng.market_open(datetime(2026, 11, 27, 13, 5, tzinfo=tz))
+    eng.step(now)
+    assert eng.strategy.p.flatten_at == time(12, 50) and eng.strategy.p.last_entry == time(12, 0)

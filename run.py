@@ -19,7 +19,9 @@ def main():
     cfg = Config()
     yahoo = YahooData()
     broker = make_broker(cfg, data=yahoo)
-    data = broker if cfg.data_source == "broker" else yahoo
+    # 토스를 쓰면 시세도 토스에서 (야후는 지연될 수 있음)
+    use_broker_data = cfg.data_source == "broker" or (cfg.data_source == "auto" and cfg.broker == "toss")
+    data = broker if use_broker_data else yahoo
     if cfg.broker == "toss" and cfg.live_trading:
         ans = input("⚠️ 토스 실계좌로 실제 주문을 보냅니다. 계속하려면 'YES' 입력: ")
         if ans.strip() != "YES":

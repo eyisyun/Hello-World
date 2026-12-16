@@ -1,20 +1,29 @@
 """토스증권 Open API 어댑터.
 
-⚠️ 이 파일은 공식 문서를 보고 '맞춰야 하는' 부분이 있다.
-   이 코드를 쓴 환경에서는 토스증권 개발자 문서에 접속할 수 없었기 때문에
-   알려진 사항(REST + OAuth 2.0 Client Credentials, 국내·해외 통합 API)만 반영했다.
-   아래 ENDPOINTS 의 경로와 `_parse_*` 함수의 응답 필드명을 공식 문서대로 고친 뒤
-   `python -m trader.toss_check` 로 조회 기능부터 확인할 것.
+공식 사양: https://developers.tossinvest.com/  (OpenAPI JSON: openapi.tossinvest.com/openapi-docs/latest/openapi.json)
+
+- Base URL: https://openapi.tossinvest.com
+- 인증: OAuth 2.0 Client Credentials (POST /oauth2/token, form-urlencoded), 유효기간 보통 24시간
+  ※ client 당 유효 토큰은 1개 — 재발급하면 이전 토큰은 즉시 무효. 그래서 토큰을 state/ 에 캐시한다.
+- 계좌/주문/자산 API 는 `X-Tossinvest-Account: {accountSeq}` 헤더 필요 (GET /api/v1/accounts 로 조회)
+- 숫자 필드는 전부 문자열(decimal)로 온다.
+- 허용 IP 에 등록되지 않은 IP 에서 호출하면 403.
 
 안전장치:
-- LIVE_TRADING=false 이면 주문 함수는 요청 내용을 로그로만 남기고 실제로 보내지 않는다.
-- 토스 Open API에는 모의투자 환경이 없다고 알려져 있으므로 첫 실주문은 반드시 소액으로.
+- LIVE_TRADING=false 이면 주문은 로그만 남기고 전송하지 않는다(드라이런). 조회 API 는 정상 호출.
+- 매수 금액이 MAX_ORDER_USD 를 넘으면 차단.
+- 주문에 clientOrderId(멱등성 키)를 붙여 네트워크 재시도 시 중복 주문을 막는다.
 """
 from __future__ import annotations
 
+import json
 import logging
+import os
 import threading
 import time
+import uuid
+from datetime import datetime, timedelta
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -23,132 +32,289 @@ from .base import Broker, Holding
 
 log = logging.getLogger(__name__)
 
-# ---------------------------------------------------------------------------
-# TODO(공식 문서 확인): 경로는 자리표시자다. 문서 기준으로 바꿀 것.
-# ---------------------------------------------------------------------------
+DEFAULT_BASE_URL = "https://openapi.tossinvest.com"
+ET = "America/New_York"
+TOKEN_CACHE = Path("state/toss_token.json")
+
 ENDPOINTS = {
-    "token": "/oauth2/token",                 # OAuth 2.0 client_credentials 토큰 발급
-    "price": "/v1/overseas/quotes/{symbol}",  # 해외주식 현재가
-    "candles": "/v1/overseas/candles/{symbol}",  # 해외주식 분봉
-    "balance": "/v1/accounts/{account}/overseas/balance",   # 보유종목
-    "cash": "/v1/accounts/{account}/overseas/buying-power",  # 주문가능금액(USD)
-    "order": "/v1/accounts/{account}/overseas/orders",       # 주문
+    "token": "/oauth2/token",
+    "accounts": "/api/v1/accounts",
+    "prices": "/api/v1/prices",
+    "candles": "/api/v1/candles",
+    "holdings": "/api/v1/holdings",
+    "buying_power": "/api/v1/buying-power",
+    "orders": "/api/v1/orders",
+    "order": "/api/v1/orders/{orderId}",
+    "calendar_us": "/api/v1/market-calendar/US",
 }
 
-MIN_REQUEST_INTERVAL = 0.2  # 초. 호출 한도는 문서 확인 후 조정
+# 그룹별 초당 한도(문서 기준)보다 살짝 여유 있게
+MIN_INTERVAL = 0.12
+FILL_STATUSES = {"FILLED"}
+DEAD_STATUSES = {"CANCELED", "REJECTED"}
 
 
 class TossAPIError(RuntimeError):
-    pass
+    def __init__(self, msg: str, status: int | None = None, code: str | None = None):
+        super().__init__(msg)
+        self.status, self.code = status, code
+
+
+def _d(x) -> float:
+    return float(x) if x not in (None, "") else 0.0
 
 
 class TossBroker(Broker):
     def __init__(self, cfg):
-        if not (cfg.toss_base_url and cfg.toss_client_id and cfg.toss_client_secret):
-            raise ValueError("TOSS_BASE_URL / TOSS_CLIENT_ID / TOSS_CLIENT_SECRET 을 .env 에 설정하세요")
-        self.base = cfg.toss_base_url.rstrip("/")
-        self.client_id = cfg.toss_client_id
-        self.client_secret = cfg.toss_client_secret
-        self.account = cfg.toss_account_no
+        if not (cfg.toss_client_id and cfg.toss_client_secret):
+            raise ValueError(".env 에 TOSS_CLIENT_ID / TOSS_CLIENT_SECRET 을 설정하세요")
+        self.base = (cfg.toss_base_url or DEFAULT_BASE_URL).rstrip("/")
+        self.client_id = cfg.toss_client_id.strip()
+        self.client_secret = cfg.toss_client_secret.strip()
+        self.account_no = cfg.toss_account_no.strip().replace("-", "")
         self.live = cfg.live_trading
         self.max_order_usd = cfg.max_order_usd
         self.session = requests.Session()
         self._token: str | None = None
         self._token_exp = 0.0
+        self._account_seq: int | None = None
         self._last_call = 0.0
         self._lock = threading.Lock()
+        self._load_token()
         if not self.live:
             log.warning("LIVE_TRADING=false — 토스 주문은 전송되지 않고 로그만 남습니다 (드라이런)")
 
-    # ---------------- 인증 / 공통 ----------------
-    def _get_token(self) -> str:
-        if self._token and time.time() < self._token_exp - 60:
+    # ------------------------------------------------------------------ 인증
+    def _load_token(self):
+        try:
+            j = json.loads(TOKEN_CACHE.read_text())
+            if j.get("client_id") == self.client_id and j["exp"] > time.time() + 300:
+                self._token, self._token_exp = j["access_token"], j["exp"]
+        except (OSError, ValueError, KeyError):
+            pass
+
+    def _get_token(self, force: bool = False) -> str:
+        if not force and self._token and time.time() < self._token_exp - 300:
             return self._token
         r = self.session.post(
             self.base + ENDPOINTS["token"],
-            data={
-                "grant_type": "client_credentials",
-                "client_id": self.client_id,
-                "client_secret": self.client_secret,
-            },
+            data={"grant_type": "client_credentials", "client_id": self.client_id,
+                  "client_secret": self.client_secret},
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
             timeout=10,
         )
         if r.status_code != 200:
-            raise TossAPIError(f"토큰 발급 실패 {r.status_code}: {r.text[:300]}")
+            try:
+                e = r.json()
+                msg = f"{e.get('error')}: {e.get('error_description', '')}"
+            except ValueError:
+                msg = r.text[:300]
+            hint = ""
+            if r.status_code == 403:
+                hint = " (허용 IP 에 이 PC 의 공인 IP 가 등록돼 있는지 확인)"
+            elif "invalid_client" in msg:
+                hint = " (Client Id / Secret 오입력 — 앞뒤 공백 확인)"
+            raise TossAPIError(f"토큰 발급 실패 {r.status_code} {msg}{hint}", r.status_code)
         j = r.json()
         self._token = j["access_token"]
-        self._token_exp = time.time() + float(j.get("expires_in", 3600))
+        self._token_exp = time.time() + float(j.get("expires_in", 86400))
+        try:
+            TOKEN_CACHE.parent.mkdir(exist_ok=True)
+            TOKEN_CACHE.write_text(json.dumps({"client_id": self.client_id,
+                                               "access_token": self._token, "exp": self._token_exp}))
+            os.chmod(TOKEN_CACHE, 0o600)
+        except OSError:
+            pass
+        log.info("토스 액세스 토큰 발급 (만료까지 %.1f시간)", (self._token_exp - time.time()) / 3600)
         return self._token
 
-    def _request(self, method: str, path: str, *, params=None, json=None, retries: int = 3) -> dict:
-        url = self.base + path.format(account=self.account)
+    # ------------------------------------------------------------------ 공통 요청
+    def _request(self, method: str, path: str, *, params=None, json_body=None,
+                 account: bool = False, retries: int = 3) -> dict:
+        url = self.base + path
+        refreshed = False
         for attempt in range(retries):
             with self._lock:
-                wait = MIN_REQUEST_INTERVAL - (time.time() - self._last_call)
+                wait = MIN_INTERVAL - (time.time() - self._last_call)
                 if wait > 0:
                     time.sleep(wait)
                 self._last_call = time.time()
-            headers = {"Authorization": f"Bearer {self._get_token()}", "Content-Type": "application/json"}
+            headers = {"Authorization": f"Bearer {self._get_token()}", "Accept": "application/json"}
+            if account:
+                headers["X-Tossinvest-Account"] = str(self.account_seq)
             try:
-                r = self.session.request(method, url, params=params, json=json, headers=headers, timeout=10)
+                r = self.session.request(method, url, params=params, json=json_body,
+                                         headers=headers, timeout=10)
             except requests.RequestException as e:
-                log.warning("토스 API 네트워크 오류(%d/%d): %s", attempt + 1, retries, e)
+                log.warning("토스 API 네트워크 오류 (%d/%d) %s %s: %s", attempt + 1, retries, method, path, e)
                 time.sleep(1 + attempt)
                 continue
-            if r.status_code == 401:
-                self._token = None  # 토큰 만료 → 재발급 후 재시도
+            if r.status_code == 401 and not refreshed:
+                self._get_token(force=True)
+                refreshed = True
                 continue
-            if r.status_code == 429 or r.status_code >= 500:
+            if r.status_code == 429:
+                time.sleep(float(r.headers.get("Retry-After", 1)))
+                continue
+            if r.status_code >= 500:
                 time.sleep(1 + attempt)
                 continue
             if r.status_code >= 400:
-                raise TossAPIError(f"{method} {path} 실패 {r.status_code}: {r.text[:300]}")
+                code, msg = None, r.text[:300]
+                try:
+                    err = r.json()["error"]
+                    code, msg = err.get("code"), f"{err.get('code')}: {err.get('message')} {err.get('data') or ''}"
+                except (ValueError, KeyError, TypeError):
+                    pass
+                if r.status_code == 403:
+                    msg += " (허용 IP 등록 여부 확인)"
+                raise TossAPIError(f"{method} {path} 실패 {r.status_code} {msg}", r.status_code, code)
             return r.json()
         raise TossAPIError(f"{method} {path} 재시도 초과")
 
-    # ---------------- 조회 ----------------
-    # TODO(공식 문서 확인): 응답 필드명
+    # ------------------------------------------------------------------ 계좌
+    def get_accounts(self) -> list[dict]:
+        return self._request("GET", ENDPOINTS["accounts"])["result"]
+
+    @property
+    def account_seq(self) -> int:
+        if self._account_seq is None:
+            accts = self.get_accounts()
+            if not accts:
+                raise TossAPIError("Open API 로 사용할 수 있는 종합매매 계좌가 없습니다")
+            chosen = accts[0]
+            if self.account_no:
+                match = [a for a in accts if str(a["accountNo"]).replace("-", "") == self.account_no]
+                if not match:
+                    raise TossAPIError(f"TOSS_ACCOUNT_NO 와 일치하는 계좌 없음. 조회된 계좌: "
+                                       f"{[a['accountNo'] for a in accts]}")
+                chosen = match[0]
+            self._account_seq = int(chosen["accountSeq"])
+            log.info("토스 계좌 사용: %s (accountSeq=%s)", chosen["accountNo"], self._account_seq)
+        return self._account_seq
+
+    # ------------------------------------------------------------------ 조회
+    def get_prices(self, symbols: list[str]) -> dict[str, float]:
+        j = self._request("GET", ENDPOINTS["prices"], params={"symbols": ",".join(symbols)})
+        return {p["symbol"]: _d(p["lastPrice"]) for p in j["result"]}
+
     def get_price(self, symbol: str) -> float:
-        j = self._request("GET", ENDPOINTS["price"].replace("{symbol}", symbol))
-        return float(j["price"])
+        px = self.get_prices([symbol]).get(symbol)
+        if not px:
+            raise TossAPIError(f"{symbol} 현재가 없음")
+        return px
 
     def get_cash(self) -> float:
-        j = self._request("GET", ENDPOINTS["cash"])
-        return float(j["buyingPowerUsd"])
+        j = self._request("GET", ENDPOINTS["buying_power"], params={"currency": "USD"}, account=True)
+        return _d(j["result"]["cashBuyingPower"])
 
     def get_holdings(self) -> dict[str, Holding]:
-        j = self._request("GET", ENDPOINTS["balance"])
-        out = {}
-        for item in j.get("holdings", []):
-            qty = int(float(item["quantity"]))
+        j = self._request("GET", ENDPOINTS["holdings"], account=True)
+        out: dict[str, Holding] = {}
+        for it in j["result"].get("items", []):
+            if it.get("currency") != "USD":
+                continue  # 미국주식만
+            qty = int(_d(it["quantity"]))  # 소수점 보유분은 버림 (봇은 정수 주만 매매)
             if qty > 0:
-                out[item["symbol"]] = Holding(item["symbol"], qty, float(item["averagePrice"]))
+                out[it["symbol"]] = Holding(it["symbol"], qty, _d(it["averagePurchasePrice"]))
         return out
 
-    def get_intraday_bars(self, symbol: str, interval: str) -> pd.DataFrame:
-        j = self._request("GET", ENDPOINTS["candles"].replace("{symbol}", symbol),
-                          params={"interval": interval})
-        rows = j.get("candles", [])
-        df = pd.DataFrame(rows)
-        if df.empty:
-            return df
-        df = df.rename(columns={"time": "ts"})
-        df["ts"] = pd.to_datetime(df["ts"], utc=True).dt.tz_convert("America/New_York")
-        df = df.set_index("ts").sort_index()
-        return df[["open", "high", "low", "close", "volume"]].astype(float)
+    def get_equity(self) -> float:
+        """USD 현금 + 미국주식 평가금액."""
+        j = self._request("GET", ENDPOINTS["holdings"], account=True)
+        usd_value = _d(((j["result"].get("marketValue") or {}).get("amount") or {}).get("usd"))
+        return self.get_cash() + usd_value
 
-    # ---------------- 주문 ----------------
+    def regular_session(self, day: str | None = None) -> tuple[datetime, datetime] | None:
+        """오늘(미국 현지 날짜) 정규장 (시작, 종료)를 ET 로. 휴장이면 None."""
+        params = {"date": day} if day else None
+        j = self._request("GET", ENDPOINTS["calendar_us"], params=params)
+        reg = j["result"]["today"].get("regularMarket")
+        if not reg:
+            return None
+        s = pd.Timestamp(reg["startTime"]).tz_convert(ET).to_pydatetime()
+        e = pd.Timestamp(reg["endTime"]).tz_convert(ET).to_pydatetime()
+        return s, e
+
+    def get_minute_candles(self, symbol: str, since: pd.Timestamp, max_pages: int = 50) -> pd.DataFrame:
+        """since 이후의 1분봉. 인덱스 = 봉 '시작' 시각(ET). (토스는 봉 '종료' 시각을 주므로 1분 뺌)"""
+        rows, before = [], None
+        for _ in range(max_pages):
+            params = {"symbol": symbol, "interval": "1m", "count": 200}
+            if before:
+                params["before"] = before
+            res = self._request("GET", ENDPOINTS["candles"], params=params)["result"]
+            candles = res.get("candles", [])
+            rows.extend(candles)
+            before = res.get("nextBefore")
+            if not candles or not before or pd.Timestamp(candles[-1]["timestamp"]) <= since:
+                break
+        if not rows:
+            return pd.DataFrame(columns=["open", "high", "low", "close", "volume"])
+        df = pd.DataFrame(rows)
+        df["ts"] = pd.to_datetime(df["timestamp"], utc=True).dt.tz_convert(ET) - pd.Timedelta(minutes=1)
+        df = df.drop_duplicates("ts").set_index("ts").sort_index()
+        df = df.rename(columns={"openPrice": "open", "highPrice": "high", "lowPrice": "low",
+                                "closePrice": "close"})[["open", "high", "low", "close", "volume"]].astype(float)
+        return df[df.index >= since]
+
+    def get_intraday_bars(self, symbol: str, interval: str) -> pd.DataFrame:
+        """오늘 정규장 분봉. interval 이 5m 등이면 1분봉을 합쳐서 만든다."""
+        now = pd.Timestamp.now(tz=ET)
+        open_ts = now.normalize() + pd.Timedelta(hours=9, minutes=30)
+        df = self.get_minute_candles(symbol, open_ts, max_pages=3)
+        from ..data import regular_session, resample
+        df = regular_session(df[df.index.date == now.date()])
+        return resample(df, interval)
+
+    def get_history(self, symbol: str, days: int, interval: str = "1m") -> pd.DataFrame:
+        """백테스트용 과거 분봉 (최근 N 거래일). 토스가 제공하는 범위까지만 받아진다."""
+        since = pd.Timestamp.now(tz=ET).normalize() - pd.Timedelta(days=int(days * 1.5) + 3)
+        df = self.get_minute_candles(symbol, since, max_pages=days * 3 + 5)
+        from ..data import regular_session, resample
+        df = regular_session(df)
+        keep = sorted(set(df.index.date))[-days:]
+        df = df[pd.Index(df.index.date).isin(keep)]
+        return resample(df, interval)
+
+    # ------------------------------------------------------------------ 주문
+    def _wait_fill(self, order_id: str, timeout: float = 15.0) -> dict:
+        deadline = time.time() + timeout
+        last = {}
+        while time.time() < deadline:
+            last = self._request("GET", ENDPOINTS["order"].format(orderId=order_id), account=True)["result"]
+            if last["status"] in FILL_STATUSES | DEAD_STATUSES:
+                break
+            time.sleep(0.7)
+        return last
+
     def _order(self, side: str, symbol: str, qty: int) -> dict:
-        body = {"symbol": symbol, "side": side, "orderType": "MARKET", "quantity": qty}  # TODO 필드명
-        if side == "BUY":
-            est = self.get_price(symbol) * qty
-            if est > self.max_order_usd * 1.05:
-                raise TossAPIError(f"주문 금액 {est:.2f} USD 가 MAX_ORDER_USD 초과 — 차단")
+        if qty <= 0:
+            raise TossAPIError("수량이 0 이하")
+        px = self.get_price(symbol)
+        if side == "BUY" and px * qty > self.max_order_usd * 1.05:
+            raise TossAPIError(f"주문 금액 ${px * qty:,.2f} 가 MAX_ORDER_USD(${self.max_order_usd:,.0f}) 초과 — 차단")
+        body = {
+            "clientOrderId": f"bot-{uuid.uuid4().hex[:28]}",
+            "symbol": symbol, "side": side, "orderType": "MARKET", "quantity": str(int(qty)),
+        }
         if not self.live:
-            log.info("[DRY-RUN] 토스 주문 미전송: %s", body)
-            return {"dry_run": True, **body}
+            log.info("[DRY-RUN] 토스 주문 미전송: %s (현재가 %.2f)", body, px)
+            return {"dry_run": True, "symbol": symbol, "qty": qty, "price": px}
+
         log.info("[LIVE] 토스 주문 전송: %s", body)
-        return self._request("POST", ENDPOINTS["order"], json=body, retries=1)  # 주문은 중복 방지 위해 재시도 X
+        # clientOrderId 덕분에 같은 요청을 재시도해도 중복 주문이 생기지 않음
+        order_id = self._request("POST", ENDPOINTS["orders"], json_body=body, account=True)["result"]["orderId"]
+        o = self._wait_fill(order_id)
+        ex = o.get("execution") or {}
+        filled = int(_d(ex.get("filledQuantity")))
+        status = o.get("status")
+        if status in DEAD_STATUSES and filled == 0:
+            raise TossAPIError(f"{symbol} {side} 주문 {status} (orderId={order_id})")
+        if status not in FILL_STATUSES:
+            log.warning("%s %s 주문 아직 %s — 체결 %d/%d주로 처리", symbol, side, status, filled, qty)
+        return {"order_id": order_id, "symbol": symbol, "status": status, "qty": filled,
+                "price": _d(ex.get("averageFilledPrice")) or px}
 
     def buy_market(self, symbol: str, qty: int) -> dict:
         return self._order("BUY", symbol, qty)

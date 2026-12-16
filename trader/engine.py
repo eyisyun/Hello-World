@@ -36,6 +36,8 @@ class Engine:
         self.trades_today = 0
         self.traded_symbols: set[str] = set()
         self.halted = False
+        self._sessions: dict = {}
+        self._base_params = (self.strategy.p.last_entry, self.strategy.p.flatten_at)
         self._load_state()
 
     # ---------- 상태 저장(재시작해도 손절/익절가 유지) ----------
@@ -59,22 +61,65 @@ class Engine:
         self.positions = {k: PositionState(**v) for k, v in s.get("positions", {}).items()}
 
     # ---------- 장 시간 ----------
+    def session_for(self, now: datetime) -> tuple[datetime, datetime] | None:
+        """오늘 정규장 (시작, 종료). 브로커가 장 운영 정보를 주면(토스) 휴장일·조기폐장 반영."""
+        key = now.date().isoformat()
+        if key in self._sessions:
+            return self._sessions[key]
+        sess = None
+        if hasattr(self.broker, "regular_session"):
+            try:
+                sess = self.broker.regular_session(key)
+                if sess and sess[0].date() != now.date():
+                    sess = None
+            except Exception as e:  # noqa: BLE001
+                log.warning("장 운영 정보 조회 실패, 기본 시간 사용: %s", e)
+                sess = self._default_session(now)
+        else:
+            sess = self._default_session(now)
+        self._sessions[key] = sess
+        if sess is None:
+            log.info("%s 휴장일", key)
+        elif sess[1].time() < dtime(16, 0):
+            log.info("%s 조기 폐장: %s 종료", key, sess[1].strftime("%H:%M"))
+        return sess
+
     @staticmethod
-    def market_open(now: datetime) -> bool:
-        # 미국 공휴일은 체크하지 않음 → 휴장일엔 시세가 안 들어와 진입이 일어나지 않음
-        return now.weekday() < 5 and dtime(9, 30) <= now.time() < dtime(16, 0)
+    def _default_session(now: datetime):
+        if now.weekday() >= 5:
+            return None
+        d = now.replace(second=0, microsecond=0)
+        return d.replace(hour=9, minute=30), d.replace(hour=16, minute=0)
+
+    def market_open(self, now: datetime) -> bool:
+        sess = self.session_for(now)
+        return bool(sess) and sess[0] <= now < sess[1]
 
     def _new_day(self, now: datetime):
         today = now.date().isoformat()
         if self.day == today:
+            if not getattr(self, "_params_set", False):
+                self._apply_session_params(now)
             return
         self.day = today
         self.start_equity = self.broker.get_equity()
         self.trades_today = 0
         self.traded_symbols.clear()
         self.halted = False
+        self._apply_session_params(now)
         self.notifier.send(f"[{today}] 장 시작 — 시작 자산 ${self.start_equity:,.2f}")
         self._save_state()
+
+    def _apply_session_params(self, now: datetime):
+        """조기 폐장일엔 청산/진입 마감 시각을 앞당김."""
+        last_entry, flatten_at = self._base_params
+        sess = self.session_for(now)
+        if sess:
+            end = sess[1]
+            flatten_at = min(flatten_at, (end - timedelta(minutes=10)).time())
+            last_entry = min(last_entry, (end - timedelta(minutes=60)).time())
+        self.strategy.p.last_entry, self.strategy.p.flatten_at = last_entry, flatten_at
+        self._params_set = True
 
     # ---------- 주문 ----------
     def _exit(self, sym: str, reason: str, price_hint: float):
@@ -88,9 +133,14 @@ class Engine:
             self.notifier.send(f"⚠️ {sym} 매도 실패: {e} — 직접 확인 필요!")
             return
         px = float(res.get("price", price_hint))
-        pnl = (px - pos.entry) * pos.qty
-        self.notifier.send(f"🔻 {sym} {pos.qty}주 매도 @ {px:.2f} ({reason}) 손익 ${pnl:+.2f}")
-        del self.positions[sym]
+        sold = int(res.get("qty", pos.qty))
+        pnl = (px - pos.entry) * sold
+        self.notifier.send(f"🔻 {sym} {sold}주 매도 @ {px:.2f} ({reason}) 손익 ${pnl:+.2f}")
+        if sold < pos.qty:
+            pos.qty -= sold
+            self.notifier.send(f"⚠️ {sym} 일부만 체결 — 잔여 {pos.qty}주는 다음 루프에서 재시도")
+        else:
+            del self.positions[sym]
         self._save_state()
 
     def _enter(self, sig):
@@ -109,6 +159,11 @@ class Engine:
             log.error("%s 매수 실패: %s", sig.symbol, e)
             return
         fill = float(res.get("price", sig.price))
+        qty = int(res.get("qty", qty))
+        if qty <= 0:
+            log.warning("%s 매수 미체결", sig.symbol)
+            self.traded_symbols.add(sig.symbol)
+            return
         self.positions[sig.symbol] = PositionState(sig.symbol, qty, fill, sig.stop, sig.target, sig.stop)
         self.trades_today += 1
         self.traded_symbols.add(sig.symbol)
@@ -166,9 +221,14 @@ class Engine:
         self.notifier.send(f"자동매매 시작 ({mode}) 종목: {', '.join(self.cfg.symbols)}")
         while True:
             now = datetime.now(ET)
-            if not self.market_open(now):
+            try:
+                is_open = self.market_open(now)
+            except Exception:  # noqa: BLE001
+                log.exception("장 운영 정보 오류")
+                is_open = False
+            if not is_open:
                 if self.positions and now.time() >= dtime(16, 0):
-                    log.warning("장 마감 후 잔여 포지션 있음: %s", list(self.positions))
+                    log.warning("장 마감 후 잔여 포지션 있음(직접 확인 필요): %s", list(self.positions))
                 time.sleep(60)
                 continue
             try:

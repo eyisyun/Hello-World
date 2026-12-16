@@ -29,7 +29,7 @@ class Config:
         default_factory=lambda: [s.strip().upper() for s in os.getenv("SYMBOLS", "TSLA,NVDA,AMD").split(",") if s.strip()]
     )
     interval: str = field(default_factory=lambda: os.getenv("INTERVAL", "5m"))
-    data_source: str = field(default_factory=lambda: os.getenv("DATA_SOURCE", "yahoo"))
+    data_source: str = field(default_factory=lambda: os.getenv("DATA_SOURCE", "auto"))
     poll_seconds: int = field(default_factory=lambda: _i("POLL_SECONDS", 15))
 
     risk_per_trade: float = field(default_factory=lambda: _f("RISK_PER_TRADE", 0.005))

@@ -29,6 +29,16 @@ def regular_session(df: pd.DataFrame) -> pd.DataFrame:
     return df[(t >= pd.Timestamp("09:30").time()) & (t < pd.Timestamp("16:00").time())]
 
 
+def resample(df: pd.DataFrame, interval: str) -> pd.DataFrame:
+    """1분봉을 N분봉으로 합친다 (인덱스 = 봉 시작 시각)."""
+    if df.empty or interval == "1m":
+        return df
+    rule = f"{int(interval.rstrip('m'))}min"
+    out = df.resample(rule, label="left", closed="left").agg(
+        {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+    return out.dropna(subset=["open"])
+
+
 def download(symbol: str, interval: str = "5m", period: str = "60d") -> pd.DataFrame:
     import yfinance as yf
     df = yf.download(symbol, interval=interval, period=period, progress=False, auto_adjust=False, prepost=False)

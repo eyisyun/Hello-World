@@ -23,6 +23,8 @@ def main():
     ap.add_argument("--interval", default=cfg.interval)
     ap.add_argument("--period", default=None, help="야후 기간 (5m 최대 60d, 1m 최대 7d)")
     ap.add_argument("--csv", nargs="*", default=[], help="SYMBOL=path.csv")
+    ap.add_argument("--source", choices=["yahoo", "toss"], default="yahoo", help="과거 분봉 출처")
+    ap.add_argument("--days", type=int, default=20, help="--source toss 일 때 최근 거래일 수")
     ap.add_argument("--cash", type=float, default=cfg.paper_cash)
     ap.add_argument("--or-minutes", type=int, default=15)
     ap.add_argument("--rr", type=float, default=2.0)
@@ -33,6 +35,14 @@ def main():
         for item in a.csv:
             sym, path = item.split("=", 1)
             data[sym.upper()] = load_csv(path)
+    elif a.source == "toss":
+        from trader.broker.toss import TossBroker
+        tb = TossBroker(cfg)
+        for s in a.symbols:
+            df = tb.get_history(s, a.days, a.interval)
+            print(f"{s}: {len(df)}개 봉 ({len(set(df.index.date))}일)")
+            if not df.empty:
+                data[s] = df
     else:
         period = a.period or ("7d" if a.interval == "1m" else "60d")
         for s in a.symbols:

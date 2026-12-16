@@ -21,16 +21,16 @@
 
 ## 설치
 ```bash
-python -m venv .venv && source .venv/bin/activate   # 윈도우: .venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate   # 윈도우: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env     # 값 채우기 (.env 는 git 에 올라가지 않음)
 ```
 
 ## 1단계: 백테스트
 ```bash
-python backtest.py                         # .env 의 SYMBOLS, 야후 5분봉 최근 60일
-python backtest.py --symbols TSLA NVDA --rr 1.5 --or-minutes 30
-python backtest.py --csv TSLA=data/tsla.csv  # 직접 구한 분봉 CSV
+python3 backtest.py                         # .env 의 SYMBOLS, 야후 5분봉 최근 60일
+python3 backtest.py --symbols TSLA NVDA --rr 1.5 --or-minutes 30
+python3 backtest.py --csv TSLA=data/tsla.csv  # 직접 구한 분봉 CSV
 ```
 결과는 `results/trades.csv`에 저장돼요. 승률, 손익비(PF), MDD를 보고 종목과 파라미터를 고르세요.
 **PF가 1.2 이상이고 거래수가 충분할 때** 다음 단계로 가는 걸 권장합니다.
@@ -38,23 +38,40 @@ python backtest.py --csv TSLA=data/tsla.csv  # 직접 구한 분봉 CSV
 ## 2단계: 모의매매 (가상 계좌)
 `.env`에 `BROKER=paper`로 두고
 ```bash
-python run.py
+python3 run.py
 ```
 미장 정규장(한국시간 23:30~06:00, 서머타임 22:30~05:00)에만 매매하고, 그 외 시간에는 대기합니다. 로그는 `logs/trader.log`에 남아요.
 
 ## 3단계: 토스증권 연결
-1. 토스증권 앱에서 Open API를 신청하고 키를 발급받습니다.
-2. **`trader/broker/toss.py`의 `ENDPOINTS`와 응답 필드명을 공식 문서에 맞게 수정합니다.**
-   (이 코드를 만든 환경에서는 토스 개발자 문서에 접속할 수 없었기 때문에 경로가 자리표시자예요. `TODO` 표시된 곳만 고치면 됩니다.)
-3. `.env`에 `BROKER=toss`, `TOSS_*` 값을 채우고 `LIVE_TRADING=false`로 둡니다.
-4. 조회 점검(주문은 하지 않음):
-   ```bash
-   python -m trader.toss_check
+공식 문서: https://developers.tossinvest.com/ (API 주소 `https://openapi.tossinvest.com`)
+
+1. **토스증권 WTS(웹) → 설정 → Open API**에서 키를 발급받고, **허용 IP**에 봇을 돌릴 PC의 공인 IP를 등록합니다.
+   등록하지 않으면 403 오류가 나요. 공인 IP는 https://ifconfig.me 에서 확인할 수 있어요. 집 인터넷은 IP가 바뀔 수 있으니, 갑자기 403이 나면 IP부터 다시 확인하세요.
+2. `.env`를 이렇게 채웁니다.
    ```
-5. `python run.py`로 **드라이런**: 신호와 주문 내용이 로그에만 찍히고 실제 주문은 나가지 않아요.
+   BROKER=toss
+   LIVE_TRADING=false
+   TOSS_CLIENT_ID=...       # Client Id (복사 버튼으로 복사)
+   TOSS_CLIENT_SECRET=...   # Client Secret
+   TOSS_ACCOUNT_NO=         # 비우면 첫 번째 종합매매 계좌 사용
+   ```
+3. 연결을 점검합니다. 조회만 하고 주문은 하지 않아요.
+   ```bash
+   python3 -m trader.toss_check
+   ```
+4. 토스 과거 분봉으로 백테스트해 봅니다.
+   ```bash
+   python3 backtest.py --source toss --days 20
+   ```
+5. `python3 run.py`로 **드라이런**: 시세와 계좌는 실제 토스 데이터로 보고, 주문은 로그에만 남아요.
 6. 며칠 확인한 뒤 `LIVE_TRADING=true`, `MAX_ORDER_USD`는 작게 설정합니다. 실행하면 `YES` 확인을 받아요.
 
-> 토스 Open API에는 모의투자 서버가 없다고 알려져 있어요. 그래서 2단계 모의매매와 5번 드라이런이 그 역할을 대신합니다.
+**토스 연동 특징**
+- 토큰은 클라이언트당 1개만 유효해서, 새로 발급하면 이전 토큰이 바로 끊겨요. 그래서 봇은 토큰을 `state/toss_token.json`에 저장해 두고 재사용합니다. **같은 키를 다른 프로그램(ChatGPT 연동 등)에서 동시에 쓰면 서로 토큰이 끊기니** 주의하세요.
+- 분봉은 토스가 1분봉만 주기 때문에, 봇이 받아서 5분봉으로 합칩니다.
+- 휴장일과 조기 폐장(추수감사절 다음 날 등)은 토스 장 운영 API로 확인해서 청산 시각을 자동으로 앞당겨요.
+- 주문은 시장가, 정수 주 단위예요. 주문마다 `clientOrderId`를 붙여서 네트워크 재시도 때 중복 주문을 막고, 체결될 때까지 확인한 뒤 실제 체결가를 기준으로 기록해요.
+- 토스 Open API에는 모의투자 서버가 없어요. 그래서 2단계 모의매매와 5번 드라이런이 그 역할을 대신합니다.
 
 ## 구조
 ```
@@ -70,12 +87,12 @@ trader/
   broker/
     base.py          브로커 인터페이스
     paper.py         가상 계좌
-    toss.py          토스증권 어댑터 (← 공식 문서 보고 맞출 부분)
+    toss.py          토스증권 Open API 어댑터
 tests/               pytest
 ```
 
 ## 알아둘 점
-- 야후 분봉은 무료지만 지연될 수 있어요. 실매매에서는 `DATA_SOURCE=broker`(토스 시세)를 권장합니다.
+- `BROKER=toss`면 시세도 자동으로 토스에서 받아요(`DATA_SOURCE=auto`). 야후 분봉은 지연될 수 있어서 모의매매용이에요.
 - 손절과 익절은 프로그램이 가격을 감시하다가 시장가로 주문하는 방식이에요. **PC나 서버가 꺼지면 손절이 안 됩니다.** 클라우드 서버에서 돌리는 걸 권장해요.
-- 미국 공휴일은 따로 체크하지 않아요. 휴장일에는 시세가 없어서 진입하지 않습니다.
+- 모의매매(paper)에서는 미국 공휴일을 확인하지 않아요. 휴장일에는 시세가 없어서 진입하지 않습니다.
 - 소수점 주문은 쓰지 않고 정수 주만 매매합니다.
