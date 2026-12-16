@@ -35,6 +35,8 @@ class FakeToss:
         self.calls = []
         self.orders = {}
         self.token_calls = 0
+        self.canceled = []
+        self.partial = False
         self.candles = minute_candles("2026-12-14 09:30", 30)
 
     def post(self, url, data=None, headers=None, timeout=None):
@@ -67,17 +69,36 @@ class FakeToss:
             assert params["interval"] == "1m"
             return Resp(200, {"result": {"candles": self.candles, "nextBefore": None}})
         if path == "/api/v1/market-calendar/US":
-            return Resp(200, {"result": {"today": {"date": "2026-11-27", "regularMarket": {
-                "startTime": "2026-11-27T23:30:00+09:00", "endTime": "2026-11-28T03:00:00+09:00"}},
-                "previousBusinessDay": {"date": "x"}, "nextBusinessDay": {"date": "y"}}})
+            return Resp(200, {"result": {"today": {"date": "2026-11-27",
+                "dayMarket": {"startTime": "2026-11-27T10:00:00+09:00", "endTime": "2026-11-27T17:50:00+09:00"},
+                "preMarket": {"startTime": "2026-11-27T18:00:00+09:00", "endTime": "2026-11-27T23:30:00+09:00"},
+                "regularMarket": {"startTime": "2026-11-27T23:30:00+09:00", "endTime": "2026-11-28T03:00:00+09:00"},
+                "afterMarket": None},
+                "previousBusinessDay": {"date": "2026-11-25", "dayMarket": None, "preMarket": None,
+                                        "regularMarket": None, "afterMarket": None},
+                "nextBusinessDay": {"date": "2026-11-30"}}})
+        if path == "/api/v1/orderbook":
+            return Resp(200, {"result": {"currency": "USD", "asks": [{"price": "185.80", "volume": "10"}, {"price": "185.75", "volume": "5"}],
+                                         "bids": [{"price": "185.65", "volume": "3"}, {"price": "185.60", "volume": "9"}]}})
+        if path.endswith("/cancel"):
+            oid = path.split("/")[-2]
+            self.canceled.append(oid)
+            return Resp(200, {"result": {"orderId": oid + "c"}})
         if path == "/api/v1/orders" and method == "POST":
-            assert json["orderType"] == "MARKET" and json["quantity"].isdigit() and json["clientOrderId"]
+            assert json["orderType"] in ("MARKET", "LIMIT") and json["quantity"].isdigit() and json["clientOrderId"]
+            assert ("price" in json) == (json["orderType"] == "LIMIT")
             oid = f"o{len(self.orders)}"
             self.orders[oid] = json
             return Resp(200, {"result": {"orderId": oid, "clientOrderId": json["clientOrderId"]}})
         if path.startswith("/api/v1/orders/"):
             oid = path.rsplit("/", 1)[1]
             q = self.orders[oid]["quantity"]
+            if self.partial and oid not in self.canceled:   # 지정가가 일부만 체결된 채 대기
+                return Resp(200, {"result": {"orderId": oid, "status": "PARTIAL_FILLED", "quantity": q, "execution": {
+                    "filledQuantity": "1", "averageFilledPrice": "185.70"}}})
+            if self.partial:
+                return Resp(200, {"result": {"orderId": oid, "status": "CANCELED", "quantity": q, "execution": {
+                    "filledQuantity": "1", "averageFilledPrice": "185.70"}}})
             return Resp(200, {"result": {"orderId": oid, "status": "FILLED", "quantity": q, "execution": {
                 "filledQuantity": q, "averageFilledPrice": "185.25"}}})
         return Resp(404, {"error": {"requestId": "r", "code": "not-found", "message": "?"}})
@@ -165,3 +186,30 @@ def test_early_close_calendar(broker):
     b = broker()
     s, e = b.regular_session("2026-11-27")
     assert s.strftime("%H:%M") == "09:30" and e.strftime("%H:%M") == "13:00"
+
+
+def test_us_sessions_parsing(broker):
+    b = broker()
+    ss = b.us_sessions(day="2026-11-27")
+    assert [x.name for x in ss] == ["day", "pre", "regular"]          # 조기폐장일: 애프터 없음
+    day = ss[0]
+    assert day.start.strftime("%m-%d %H:%M") == "11-26 20:00"          # 데이마켓은 전날 밤(ET)
+    assert ss[2].end.strftime("%H:%M") == "13:00"
+
+
+def test_spread(broker):
+    b = broker()
+    assert abs(b.get_spread_pct("AAPL") - (185.75 - 185.65) / 185.70) < 1e-9
+
+
+def test_extended_limit_order_and_cancel(broker, monkeypatch):
+    monkeypatch.setattr(toss_mod.time, "sleep", lambda s: None)
+    b = broker(live=True)
+    b.session.partial = True
+    clock = iter(range(0, 10000, 5))
+    monkeypatch.setattr(toss_mod.time, "time", lambda: next(clock))
+    res = b.buy_market("AAPL", 3, extended=True)
+    body = list(b.session.orders.values())[0]
+    assert body["orderType"] == "LIMIT" and body["price"] == f"{185.75 * 1.002:.2f}"   # 매도1호가 + 0.2%
+    assert b.session.canceled                                         # 미체결분 취소
+    assert res["qty"] == 1 and res["price"] == 185.70

@@ -25,7 +25,7 @@ class PaperBroker(Broker):
     def get_price(self, symbol: str) -> float:
         return self.data.get_price(symbol)
 
-    def buy_market(self, symbol: str, qty: int) -> dict:
+    def buy_market(self, symbol: str, qty: int, extended: bool = False) -> dict:
         px = self.get_price(symbol) * (1 + self.slippage)
         cost = px * qty * (1 + self.commission_rate)
         if qty <= 0 or cost > self.cash:
@@ -40,7 +40,7 @@ class PaperBroker(Broker):
         log.info("[PAPER] 매수 %s %d주 @ %.2f", symbol, qty, px)
         return {"symbol": symbol, "qty": qty, "price": px}
 
-    def sell_market(self, symbol: str, qty: int) -> dict:
+    def sell_market(self, symbol: str, qty: int, extended: bool = False) -> dict:
         h = self.holdings.get(symbol)
         if not h or qty <= 0 or qty > h.qty:
             raise ValueError(f"[PAPER] 매도 불가: {symbol} {qty}주")
@@ -52,5 +52,5 @@ class PaperBroker(Broker):
         log.info("[PAPER] 매도 %s %d주 @ %.2f", symbol, qty, px)
         return {"symbol": symbol, "qty": qty, "price": px}
 
-    def get_intraday_bars(self, symbol: str, interval: str):
+    def get_intraday_bars(self, symbol: str, interval: str, since=None):
         return self.data.get_intraday_bars(symbol, interval)

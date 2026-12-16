@@ -32,6 +32,14 @@ class Config:
     data_source: str = field(default_factory=lambda: os.getenv("DATA_SOURCE", "auto"))
     poll_seconds: int = field(default_factory=lambda: _i("POLL_SECONDS", 15))
 
+    # 매매할 세션: day(데이마켓), pre(프리마켓), regular(정규장), after(애프터마켓)
+    sessions: set[str] = field(default_factory=lambda: {
+        x.strip().lower() for x in os.getenv("SESSIONS", "day,pre,regular,after").split(",") if x.strip()})
+    # 시간외 세션 안전장치
+    max_spread_pct: float = field(default_factory=lambda: _f("MAX_SPREAD_PCT", 0.003))
+    ext_size_mult: float = field(default_factory=lambda: _f("EXT_SIZE_MULT", 0.5))
+    ext_limit_buffer: float = field(default_factory=lambda: _f("EXT_LIMIT_BUFFER", 0.002))
+
     risk_per_trade: float = field(default_factory=lambda: _f("RISK_PER_TRADE", 0.005))
     max_position_pct: float = field(default_factory=lambda: _f("MAX_POSITION_PCT", 0.20))
     max_daily_loss: float = field(default_factory=lambda: _f("MAX_DAILY_LOSS", 0.02))

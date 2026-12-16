@@ -1,22 +1,23 @@
-"""단타 전략: 시가 범위 돌파(ORB) + VWAP 필터. 롱(매수)만 한다.
+"""단타 전략: 세션 시가 범위 돌파(ORB) + VWAP 필터. 롱(매수)만 한다.
 
-- 장 시작(09:30 ET) 후 첫 N분의 고가/저가 = "시가 범위(Opening Range)"
-- 종가가 범위 고가를 돌파하고, VWAP 위이고, 거래량이 평균보다 많으면 매수
-- 손절 = 범위 저가와 (진입가 - 1.5 x 범위폭/2) 중 가까운 쪽
+각 세션(데이/프리/정규/애프터)을 독립된 하루처럼 다룬다.
+- 세션 시작 후 첫 N분의 고가/저가 = "시가 범위(Opening Range)"
+- 종가가 범위 고가를 '새로' 돌파 + 세션 VWAP 위 + 거래량이 세션 평균보다 많으면 매수
+- 손절 = max(범위 저가, 진입가 - 범위폭 x 0.75)
 - 익절 = 진입가 + 손절폭 x RR
 - 1R 수익이 나면 손절을 본전으로 올림
-- 15:00 이후 신규 진입 금지, 15:50에 전량 청산(오버나잇 없음)
+- 세션 종료 60분 전(짧은 세션은 길이의 1/3) 이후 신규 진입 금지, 세션 종료 10분 전 전량 청산
 
 백테스트와 실매매가 같은 함수를 쓴다.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import time, timedelta
+from datetime import datetime, timedelta
 
 import pandas as pd
 
-MARKET_OPEN = time(9, 30)
+from .sessions import Session
 
 
 @dataclass
@@ -25,9 +26,9 @@ class StrategyParams:
     rr: float = 2.0               # 손익비
     min_or_pct: float = 0.003     # 범위가 너무 좁으면(0.3% 미만) 거래 안 함
     max_or_pct: float = 0.04      # 범위가 너무 넓으면(4% 초과) 거래 안 함
-    vol_mult: float = 1.2         # 돌파봉 거래량 >= 당일 평균 x 1.2
-    last_entry: time = time(15, 0)
-    flatten_at: time = time(15, 50)
+    vol_mult: float = 1.2         # 돌파봉 거래량 >= 세션 평균 x 1.2
+    entry_cutoff_min: float = 60  # 세션 종료 N분 전부터 신규 진입 금지
+    flatten_before_min: float = 10  # 세션 종료 N분 전 전량 청산
     breakeven_at_r: float = 1.0   # 1R 도달 시 손절을 본전으로
 
 
@@ -48,6 +49,7 @@ class PositionState:
     stop: float
     target: float
     initial_stop: float
+    session: str = ""   # 진입한 세션 키 (date:name)
 
 
 def vwap(bars: pd.DataFrame) -> pd.Series:
@@ -61,32 +63,28 @@ class ORBStrategy:
         self.p = params or StrategyParams()
         self.interval = timedelta(minutes=interval_minutes)
 
-    def opening_range(self, bars: pd.DataFrame) -> tuple[float, float] | None:
-        """당일 봉(인덱스 = 봉 시작 시각, 미국 동부시간)에서 시가 범위를 구한다."""
-        if bars.empty:
+    def opening_range(self, bars: pd.DataFrame, session: Session) -> tuple[float, float] | None:
+        """bars: 이 세션의 봉(인덱스 = 봉 시작 시각, ET)."""
+        or_end = session.start + timedelta(minutes=self.p.or_minutes)
+        rng = bars[(bars.index >= session.start) & (bars.index < or_end)]
+        expected = max(1, int(self.p.or_minutes // (self.interval.total_seconds() // 60)))
+        # 시간외 세션은 체결 없는 분이 있어 봉이 비기도 함 → 절반 이상이면 인정
+        if len(rng) < max(1, (expected + 1) // 2):
             return None
-        day = bars.index[0].date()
-        tz = bars.index.tz
-        start = pd.Timestamp.combine(day, MARKET_OPEN).tz_localize(tz)
-        end = start + timedelta(minutes=self.p.or_minutes)
-        rng = bars[(bars.index >= start) & (bars.index < end)]
-        expected = self.p.or_minutes // int(self.interval.total_seconds() // 60)
-        if len(rng) < max(1, expected):
-            return None  # 아직 범위가 완성되지 않음
         return float(rng["high"].max()), float(rng["low"].min())
 
-    def check_entry(self, symbol: str, bars: pd.DataFrame) -> EntrySignal | None:
-        """bars: 당일 '완성된' 봉들. 마지막 봉 기준으로 진입 여부 판단."""
-        orng = self.opening_range(bars)
+    def check_entry(self, symbol: str, bars: pd.DataFrame, session: Session) -> EntrySignal | None:
+        """bars: 이 세션의 '완성된' 봉들. 마지막 봉 기준으로 진입 여부 판단."""
+        if len(bars) < 2:
+            return None
+        orng = self.opening_range(bars, session)
         if orng is None:
             return None
         or_high, or_low = orng
-        last = bars.iloc[-1]
-        bar_end = (bars.index[-1] + self.interval).time()
-        if bar_end <= (pd.Timestamp.combine(bars.index[0].date(), MARKET_OPEN)
-                       + timedelta(minutes=self.p.or_minutes)).time():
-            return None  # 범위 구간 안의 봉
-        if bar_end > self.p.last_entry:
+        bar_end = bars.index[-1] + self.interval
+        if bar_end <= session.start + timedelta(minutes=self.p.or_minutes):
+            return None  # 아직 시가 범위 구간
+        if bar_end > session.entry_deadline(self.p.entry_cutoff_min):
             return None
 
         width = or_high - or_low
@@ -94,16 +92,16 @@ class ORBStrategy:
         if mid <= 0 or not (self.p.min_or_pct <= width / mid <= self.p.max_or_pct):
             return None
 
+        last = bars.iloc[-1]
         close = float(last["close"])
-        prev_close = float(bars["close"].iloc[-2]) if len(bars) >= 2 else close
-        # 이번 봉에서 "새로" 돌파했을 때만 (이미 한참 올라간 뒤 추격 매수 방지)
+        prev_close = float(bars["close"].iloc[-2])
         if not (close > or_high and prev_close <= or_high):
-            return None
+            return None  # 이번 봉에서 새로 돌파했을 때만 (추격 매수 방지)
         vw = float(vwap(bars).iloc[-1])
         if close <= vw:
             return None
         avg_vol = float(bars["volume"].mean())
-        if avg_vol > 0 and float(last["volume"]) < avg_vol * self.p.vol_mult:
+        if avg_vol <= 0 or float(last["volume"]) < avg_vol * self.p.vol_mult:
             return None
 
         stop = max(or_low, close - 0.75 * width)
@@ -120,12 +118,15 @@ class ORBStrategy:
         if r > 0 and high >= pos.entry + r * self.p.breakeven_at_r:
             pos.stop = max(pos.stop, pos.entry)
 
-    def check_exit(self, pos: PositionState, low: float, high: float, now_t: time) -> tuple[float, str] | None:
-        """(청산가, 사유) 또는 None. 손절을 먼저 본다(보수적)."""
+    def check_exit(self, pos: PositionState, low: float, high: float,
+                   now: datetime, session: Session | None) -> tuple[float, str] | None:
+        """(청산가, 사유) 또는 None. 손절을 먼저 본다(보수적). 청산가 nan = 현재가로."""
         if low <= pos.stop:
             return pos.stop, "손절" if pos.stop < pos.entry else "본전/트레일링 청산"
         if high >= pos.target:
             return pos.target, "익절"
-        if now_t >= self.p.flatten_at:
-            return float("nan"), "장마감 청산"  # 청산가는 호출 측에서 현재가로 채움
+        if session is None or pos.session and pos.session != session.key:
+            return float("nan"), "세션 종료 청산"
+        if now >= session.flatten_time(self.p.flatten_before_min):
+            return float("nan"), "세션 마감 청산"
         return None

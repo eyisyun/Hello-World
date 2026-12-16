@@ -43,8 +43,10 @@ ENDPOINTS = {
     "candles": "/api/v1/candles",
     "holdings": "/api/v1/holdings",
     "buying_power": "/api/v1/buying-power",
+    "orderbook": "/api/v1/orderbook",
     "orders": "/api/v1/orders",
     "order": "/api/v1/orders/{orderId}",
+    "cancel": "/api/v1/orders/{orderId}/cancel",
     "calendar_us": "/api/v1/market-calendar/US",
 }
 
@@ -78,6 +80,8 @@ class TossBroker(Broker):
         self._token: str | None = None
         self._token_exp = 0.0
         self._account_seq: int | None = None
+        self.ext_limit_buffer = getattr(cfg, "ext_limit_buffer", 0.002)
+        self._cal_cache: dict = {}
         self._last_call = 0.0
         self._lock = threading.Lock()
         self._load_token()
@@ -225,16 +229,48 @@ class TossBroker(Broker):
         usd_value = _d(((j["result"].get("marketValue") or {}).get("amount") or {}).get("usd"))
         return self.get_cash() + usd_value
 
-    def regular_session(self, day: str | None = None) -> tuple[datetime, datetime] | None:
-        """오늘(미국 현지 날짜) 정규장 (시작, 종료)를 ET 로. 휴장이면 None."""
+    def calendar(self, day: str | None = None) -> dict:
+        key = day or pd.Timestamp.now(tz=ET).date().isoformat()
+        hit = self._cal_cache.get(key)
+        if hit and time.time() - hit[0] < 600:
+            return hit[1]
         params = {"date": day} if day else None
-        j = self._request("GET", ENDPOINTS["calendar_us"], params=params)
-        reg = j["result"]["today"].get("regularMarket")
-        if not reg:
+        res = self._request("GET", ENDPOINTS["calendar_us"], params=params)["result"]
+        self._cal_cache[key] = (time.time(), res)
+        return res
+
+    def us_sessions(self, now=None, day: str | None = None) -> list:
+        """전/당/익 영업일의 데이·프리·정규·애프터 세션 (ET). 휴장일은 자동으로 빠짐."""
+        from ..sessions import parse_calendar_day
+        if day is None and now is not None:
+            day = pd.Timestamp(now).tz_convert(ET).date().isoformat()
+        res = self.calendar(day)
+        out = {}
+        for k in ("previousBusinessDay", "today", "nextBusinessDay"):
+            for sess in parse_calendar_day(res.get(k)):
+                out[sess.key] = sess
+        return sorted(out.values(), key=lambda x: x.start)
+
+    def regular_session(self, day: str | None = None):
+        """오늘 정규장 (시작, 종료) ET. 휴장이면 None."""
+        res = self.calendar(day)
+        from ..sessions import parse_calendar_day
+        reg = [x for x in parse_calendar_day(res.get("today")) if x.name == "regular"]
+        return (reg[0].start, reg[0].end) if reg else None
+
+    def get_orderbook(self, symbol: str) -> tuple[float, float]:
+        """(매수1호가, 매도1호가)"""
+        r = self._request("GET", ENDPOINTS["orderbook"], params={"symbol": symbol})["result"]
+        bids, asks = r.get("bids") or [], r.get("asks") or []
+        bid = max((_d(b["price"]) for b in bids), default=0.0)
+        ask = min((_d(a["price"]) for a in asks if _d(a["price"]) > 0), default=0.0)
+        return bid, ask
+
+    def get_spread_pct(self, symbol: str) -> float | None:
+        bid, ask = self.get_orderbook(symbol)
+        if bid <= 0 or ask <= 0:
             return None
-        s = pd.Timestamp(reg["startTime"]).tz_convert(ET).to_pydatetime()
-        e = pd.Timestamp(reg["endTime"]).tz_convert(ET).to_pydatetime()
-        return s, e
+        return (ask - bid) / ((ask + bid) / 2)
 
     def get_minute_candles(self, symbol: str, since: pd.Timestamp, max_pages: int = 50) -> pd.DataFrame:
         """since 이후의 1분봉. 인덱스 = 봉 '시작' 시각(ET). (토스는 봉 '종료' 시각을 주므로 1분 뺌)"""
@@ -258,26 +294,23 @@ class TossBroker(Broker):
                                 "closePrice": "close"})[["open", "high", "low", "close", "volume"]].astype(float)
         return df[df.index >= since]
 
-    def get_intraday_bars(self, symbol: str, interval: str) -> pd.DataFrame:
-        """오늘 정규장 분봉. interval 이 5m 등이면 1분봉을 합쳐서 만든다."""
+    def get_intraday_bars(self, symbol: str, interval: str, since=None) -> pd.DataFrame:
+        """since(세션 시작) 이후 분봉. interval 이 5m 등이면 1분봉을 합쳐서 만든다."""
         now = pd.Timestamp.now(tz=ET)
-        open_ts = now.normalize() + pd.Timedelta(hours=9, minutes=30)
-        df = self.get_minute_candles(symbol, open_ts, max_pages=3)
-        from ..data import regular_session, resample
-        df = regular_session(df[df.index.date == now.date()])
+        since = pd.Timestamp(since).tz_convert(ET) if since is not None else now - pd.Timedelta(hours=8)
+        pages = int((now - since).total_seconds() // 60 // 200) + 2
+        df = self.get_minute_candles(symbol, since, max_pages=min(pages, 10))
+        from ..data import resample
         return resample(df, interval)
 
     def get_history(self, symbol: str, days: int, interval: str = "1m") -> pd.DataFrame:
-        """백테스트용 과거 분봉 (최근 N 거래일). 토스가 제공하는 범위까지만 받아진다."""
+        """백테스트용 과거 분봉 (대략 최근 N 거래일). 토스가 제공하는 범위까지만 받아진다."""
         cal_days = int(days * 1.5) + 3
         since = pd.Timestamp.now(tz=ET).normalize() - pd.Timedelta(days=cal_days)
         # 토스 1분봉엔 데이/프리/애프터마켓까지 포함돼 하루 최대 ~1200개(200개씩 6~7페이지)
         df = self.get_minute_candles(symbol, since, max_pages=cal_days * 8 + 10)
-        from ..data import regular_session, resample
-        df = regular_session(df)
-        keep = sorted(set(df.index.date))[-days:]
-        df = df[pd.Index(df.index.date).isin(keep)]
-        return resample(df, interval)
+        from ..data import resample
+        return resample(df, interval)  # 모든 세션 포함. 세션 구분은 백테스트에서 장 운영 정보로
 
     # ------------------------------------------------------------------ 주문
     def _wait_fill(self, order_id: str, timeout: float = 15.0) -> dict:
@@ -290,36 +323,59 @@ class TossBroker(Broker):
             time.sleep(0.7)
         return last
 
-    def _order(self, side: str, symbol: str, qty: int) -> dict:
+    def _cancel(self, order_id: str) -> None:
+        try:
+            self._request("POST", ENDPOINTS["cancel"].format(orderId=order_id), json_body={}, account=True, retries=1)
+        except TossAPIError as e:
+            log.warning("주문 취소 실패(이미 체결됐을 수 있음) %s: %s", order_id, e)
+
+    def _order(self, side: str, symbol: str, qty: int, extended: bool = False) -> dict:
         if qty <= 0:
             raise TossAPIError("수량이 0 이하")
         px = self.get_price(symbol)
-        if side == "BUY" and px * qty > self.max_order_usd * 1.05:
-            raise TossAPIError(f"주문 금액 ${px * qty:,.2f} 가 MAX_ORDER_USD(${self.max_order_usd:,.0f}) 초과 — 차단")
         body = {
             "clientOrderId": f"bot-{uuid.uuid4().hex[:28]}",
-            "symbol": symbol, "side": side, "orderType": "MARKET", "quantity": str(int(qty)),
+            "symbol": symbol, "side": side, "quantity": str(int(qty)),
         }
+        if extended:
+            # 시간외 세션: 시장가 대신 '바로 체결될 만한' 지정가 (최우선호가 ± 버퍼)
+            bid, ask = self.get_orderbook(symbol)
+            ref = (ask or px) if side == "BUY" else (bid or px)
+            limit = ref * (1 + self.ext_limit_buffer) if side == "BUY" else ref * (1 - self.ext_limit_buffer)
+            body.update(orderType="LIMIT", price=f"{limit:.2f}", timeInForce="DAY")
+            est_px = limit
+        else:
+            body["orderType"] = "MARKET"
+            est_px = px
+        if side == "BUY" and est_px * qty > self.max_order_usd * 1.05:
+            raise TossAPIError(f"주문 금액 ${est_px * qty:,.2f} 가 MAX_ORDER_USD(${self.max_order_usd:,.0f}) 초과 — 차단")
+
         if not self.live:
             log.info("[DRY-RUN] 토스 주문 미전송: %s (현재가 %.2f)", body, px)
-            return {"dry_run": True, "symbol": symbol, "qty": qty, "price": px}
+            return {"dry_run": True, "symbol": symbol, "qty": qty, "price": est_px if extended else px}
 
         log.info("[LIVE] 토스 주문 전송: %s", body)
         # clientOrderId 덕분에 같은 요청을 재시도해도 중복 주문이 생기지 않음
         order_id = self._request("POST", ENDPOINTS["orders"], json_body=body, account=True)["result"]["orderId"]
-        o = self._wait_fill(order_id)
+        o = self._wait_fill(order_id, timeout=20 if extended else 15)
+        if o.get("status") not in FILL_STATUSES | DEAD_STATUSES:
+            # 제한 시간 안에 다 체결되지 않으면 남은 수량 취소 (지정가가 걸려 있는 채로 두지 않음)
+            log.warning("%s %s 주문 %s — 미체결분 취소", symbol, side, o.get("status"))
+            self._cancel(order_id)
+            time.sleep(1)
+            o = self._request("GET", ENDPOINTS["order"].format(orderId=order_id), account=True)["result"]
         ex = o.get("execution") or {}
         filled = int(_d(ex.get("filledQuantity")))
         status = o.get("status")
-        if status in DEAD_STATUSES and filled == 0:
-            raise TossAPIError(f"{symbol} {side} 주문 {status} (orderId={order_id})")
-        if status not in FILL_STATUSES:
-            log.warning("%s %s 주문 아직 %s — 체결 %d/%d주로 처리", symbol, side, status, filled, qty)
+        if filled == 0:
+            raise TossAPIError(f"{symbol} {side} 미체결 ({status}, orderId={order_id})")
+        if filled < qty:
+            log.warning("%s %s 일부 체결 %d/%d주", symbol, side, filled, qty)
         return {"order_id": order_id, "symbol": symbol, "status": status, "qty": filled,
-                "price": _d(ex.get("averageFilledPrice")) or px}
+                "price": _d(ex.get("averageFilledPrice")) or est_px}
 
-    def buy_market(self, symbol: str, qty: int) -> dict:
-        return self._order("BUY", symbol, qty)
+    def buy_market(self, symbol: str, qty: int, extended: bool = False) -> dict:
+        return self._order("BUY", symbol, qty, extended)
 
-    def sell_market(self, symbol: str, qty: int) -> dict:
-        return self._order("SELL", symbol, qty)
+    def sell_market(self, symbol: str, qty: int, extended: bool = False) -> dict:
+        return self._order("SELL", symbol, qty, extended)

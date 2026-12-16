@@ -53,7 +53,7 @@ def load_csv(path: str) -> pd.DataFrame:
 
 
 class YahooData:
-    def get_intraday_bars(self, symbol: str, interval: str) -> pd.DataFrame:
+    def get_intraday_bars(self, symbol: str, interval: str, since=None) -> pd.DataFrame:
         df = download(symbol, interval=interval, period="1d" if interval == "1m" else "5d")
         if df.empty:
             return df

@@ -26,13 +26,22 @@ class Broker(ABC):
     def get_price(self, symbol: str) -> float: ...
 
     @abstractmethod
-    def buy_market(self, symbol: str, qty: int) -> dict: ...
+    def buy_market(self, symbol: str, qty: int, extended: bool = False) -> dict:
+        """extended=True 면 시간외 세션 → 지정가로 체결 시도. 반환: {"qty": 체결수량, "price": 평균체결가}"""
 
     @abstractmethod
-    def sell_market(self, symbol: str, qty: int) -> dict: ...
+    def sell_market(self, symbol: str, qty: int, extended: bool = False) -> dict: ...
 
-    def get_intraday_bars(self, symbol: str, interval: str) -> pd.DataFrame:
+    def get_intraday_bars(self, symbol: str, interval: str, since=None) -> pd.DataFrame:
         raise NotImplementedError("이 브로커는 분봉 조회를 지원하지 않음 — DATA_SOURCE=yahoo 사용")
+
+    def us_sessions(self, now) -> list:
+        """오늘 전후의 거래 세션 목록. 기본은 평일 정규장만."""
+        from ..sessions import default_sessions
+        return default_sessions(now)
+
+    def get_spread_pct(self, symbol: str) -> float | None:
+        return None
 
     def get_equity(self) -> float:
         total = self.get_cash()
