@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>라스트 라인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141815;--ink:#f3efe4;--acc:#ffc83d;--red:#ff4d4d;--panel:rgba(12,14,12,.72)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 "Noto Sans KR",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
+.hud{position:fixed;pointer-events:none}
+#stats{top:12px;left:12px;background:var(--panel);padding:8px 14px;border-radius:10px;display:flex;gap:16px;font-weight:700}
+#stats b{color:var(--acc);font-size:20px;font-family:"Black Han Sans",sans-serif;font-weight:400;margin-inline-start:4px}
+#lb{top:12px;right:12px;background:var(--panel);padding:10px 12px;border-radius:10px;width:210px;font-size:13px}
+#lb h3{font:400 16px "Black Han Sans",sans-serif;margin-bottom:6px;color:var(--acc)}
+#lbList div{display:flex;justify-content:space-between;gap:8px;padding:1px 0;white-space:nowrap}
+#lbList div span:first-child{overflow:hidden;text-overflow:ellipsis}
+#lb .me{color:var(--acc);font-weight:900}
+#feed{top:290px;right:12px;width:260px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px}
+#feed div{background:var(--panel);padding:3px 10px;border-radius:6px;transition:opacity .6s}
+#feed .sys{color:var(--acc);font-weight:700}
+#mini{bottom:12px;left:12px;width:150px;height:150px;background:var(--panel);border-radius:10px;border:1px solid rgba(255,255,255,.12)}
+#comp{bottom:12px;right:12px;background:var(--panel);padding:8px 10px;border-radius:10px;font-size:12px;max-width:240px;display:flex;flex-wrap:wrap;gap:4px 10px}
+#comp span{white-space:nowrap}
+#boostWrap{bottom:18px;left:50%;transform:translateX(-50%);width:min(320px,50vw);text-align:center;font-size:12px;opacity:.85}
+#boostBar{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:4px}
+#boostBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff7a1a,var(--acc));border-radius:5px}
+#toast{top:22%;left:0;right:0;text-align:center;font:400 clamp(30px,6vw,56px)/1 "Black Han Sans",sans-serif;color:var(--acc);text-shadow:0 4px 0 #000,0 0 30px rgba(255,200,61,.5);opacity:0}
+#toast.show{animation:pop 1.4s ease-out forwards}
+#toast small{display:block;font:700 18px "Noto Sans KR",sans-serif;color:var(--ink);margin-top:8px}
+@keyframes pop{0%{opacity:0;transform:scale(2.2)}12%{opacity:1;transform:scale(.95)}20%{transform:scale(1.05)}28%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+#boostBtn{display:none;bottom:70px;right:20px;width:84px;height:84px;border-radius:50%;background:rgba(255,200,61,.25);border:3px solid var(--acc);color:var(--acc);font:400 18px "Black Han Sans",sans-serif;pointer-events:auto}
+.touch #boostBtn{display:block}
+.touch #comp{display:none}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,rgba(60,20,10,.55),rgba(5,7,5,.92) 70%)}
+.overlay[hidden]{display:none}
+.card{width:min(440px,100%);text-align:center}
+.card h1{font:400 clamp(52px,12vw,84px)/1 "Black Han Sans",sans-serif;color:var(--acc);text-shadow:0 6px 0 #6b1a0e,0 0 50px rgba(255,120,30,.45);letter-spacing:1px}
+.card h2{font:400 46px/1 "Black Han Sans",sans-serif;color:var(--red);text-shadow:0 5px 0 #000}
+.card p{margin:12px 0 22px;opacity:.85}
+.card input{width:100%;font:700 18px "Noto Sans KR",sans-serif;padding:14px 16px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.45);color:var(--ink);text-align:center;outline:none}
+.card input:focus{border-color:var(--acc)}
+.card button{margin-top:12px;width:100%;min-height:56px;font:400 24px "Black Han Sans",sans-serif;border:0;border-radius:12px;background:var(--acc);color:#2a1606;cursor:pointer;box-shadow:0 5px 0 #a6721a}
+.card button:active{transform:translateY(3px);box-shadow:0 2px 0 #a6721a}
+.card button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tips{margin-top:22px;display:grid;gap:8px;text-align:start;font-size:14px;background:rgba(0,0,0,.35);padding:14px 16px;border-radius:12px}
+.tips b{color:var(--acc)}
+.rar{display:flex;justify-content:center;gap:12px;margin-top:14px;font-size:13px;flex-wrap:wrap}
+.dstats{display:flex;justify-content:center;gap:26px;margin:18px 0 6px}
+.dstats div{font-size:13px;opacity:.8}.dstats b{display:block;font:400 34px "Black Han Sans",sans-serif;color:var(--acc);opacity:1}
+#conn{position:fixed;top:50%;left:0;right:0;text-align:center;font-weight:700}
+@media(max-width:640px){#comp{display:none}#boostWrap small{display:none}#feed div:nth-child(n+4){display:none}#lb{width:150px;font-size:11px;padding:6px 8px}#lb h3{font-size:13px}#feed{top:auto;bottom:180px;width:200px;font-size:11px}#mini{width:96px;height:96px}#stats{gap:10px;font-size:12px;padding:6px 10px}#stats b{font-size:16px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="stats" class="hud"><span>점수<b id="sScore">0</b></span><span>행렬<b id="sLen">0</b></span><span>처치<b id="sKill">0</b></span></div>
+<div id="lb" class="hud"><h3>생존자 랭킹</h3><div id="lbList"></div></div>
+<div id="feed" class="hud"></div>
+<canvas id="mini" class="hud" width="300" height="300"></canvas>
+<div id="comp" class="hud"></div>
+<div id="boostWrap" class="hud"><div id="boostBar"><i id="boostFill"></i></div><small>부스트: 클릭 유지 / 스페이스</small></div>
+<button id="boostBtn" class="hud">부스트</button>
+<div id="toast" class="hud"></div>
+
+<div id="start" class="overlay">
+  <div class="card">
+    <h1>라스트 라인</h1>
+    <p>생존자를 구출해 행렬을 늘리고, 다른 생존자 무리를 끊어 먹어라.</p>
+    <input id="name" maxlength="12" placeholder="닉네임" autocomplete="off">
+    <button id="play">출격</button>
+    <div class="tips">
+      <div>🖱️ 마우스 방향으로 이동, <b>사격은 자동</b></div>
+      <div>🧍 갇힌 생존자에 닿으면 <b>행렬 뒤에 합류</b></div>
+      <div>✨ 같은 직업·같은 별 <b>3명 → 자동 합체</b></div>
+      <div>💀 머리가 남의 행렬에 닿으면 사망, 내 몸으로 <b>빙 둘러싸면 안쪽 섬멸</b></div>
+    </div>
+    <div class="rar"><span style="color:#cfcfcf">● 일반</span><span style="color:#4aa8ff">● 희귀</span><span style="color:#b06bff">● 영웅</span><span style="color:#ffc83d">● 전설</span></div>
+  </div>
+</div>
+
+<div id="dead" class="overlay" hidden>
+  <div class="card">
+    <h2>전멸</h2>
+    <p id="dBy"></p>
+    <div class="dstats"><div><b id="dScore">0</b>점수</div><div><b id="dKills">0</b>처치</div><div><b id="dBest">0</b>최대 행렬</div></div>
+    <button id="again">다시 출격</button>
+  </div>
+</div>
+<div id="conn" hidden>서버에 연결 중…</div>
+
+<script src="client.js"></script>
+</body>
+</html>

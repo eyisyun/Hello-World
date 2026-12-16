@@ -1,0 +1,25 @@
+{
+  "name": "last-line",
+  "version": "1.0.0",
+  "description": "라스트 라인 — 생존자 행렬 io 대전 게임",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eyisyun/Hello-World.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/eyisyun/Hello-World/issues"
+  },
+  "homepage": "https://github.com/eyisyun/Hello-World#readme",
+  "dependencies": {
+    "ws": "^8.23.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
