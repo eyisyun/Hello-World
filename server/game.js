@@ -403,6 +403,7 @@ class Game {
         if (!tg) { m.cd = 0; continue; }
         m.cd += 1 / T.rate;
         if (m.cd < 0) m.cd = 0;
+        m.fired = this.tick;
         const lead = Math.sqrt(d2(m.x, m.y, tg.x, tg.y)) / T.spd;
         const ox = tg.z ? 0 : (tg.x - (tg.px ?? tg.x)) / dt * lead * 0.5;
         const oy = tg.z ? 0 : (tg.y - (tg.py ?? tg.y)) / dt * lead * 0.5;
@@ -546,7 +547,7 @@ class Game {
       for (const p of players) {
         if (!p.alive) continue;
         const ms = [];
-        for (const m of p.members) if (near(m.x, m.y)) ms.push([m.id, TYPE_IDX[m.type], m.star, m.x | 0, m.y | 0, Math.round(m.hp / m.max * 100), Math.round(m.ang * 100), m.hitT > 0 ? 1 : 0, m.leader ? 1 : 0]);
+        for (const m of p.members) if (near(m.x, m.y)) ms.push([m.id, TYPE_IDX[m.type], m.star, m.x | 0, m.y | 0, Math.round(m.hp / m.max * 100), Math.round(m.ang * 100), m.hitT > 0 ? 1 : 0, m.leader ? 1 : 0, this.tick - (m.fired || -99) < SEND_EVERY ? 1 : 0]);
         if (ms.length) ps.push({ i: p.id, n: p.name, c: p.color, v: p.inv > 0 ? 1 : 0, l: p.members.length, m: ms });
       }
       const msg = {
