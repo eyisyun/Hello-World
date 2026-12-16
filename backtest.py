@@ -39,8 +39,11 @@ def main():
         from trader.broker.toss import TossBroker
         tb = TossBroker(cfg)
         for s in a.symbols:
+            print(f"{s}: 토스에서 {a.days}거래일 분봉 받는 중...", flush=True)
             df = tb.get_history(s, a.days, a.interval)
-            print(f"{s}: {len(df)}개 봉 ({len(set(df.index.date))}일)")
+            days_got = sorted(set(df.index.date))
+            rng = f"{days_got[0]} ~ {days_got[-1]}" if days_got else "-"
+            print(f"{s}: {len(df)}개 봉 ({len(days_got)}일, {rng})")
             if not df.empty:
                 data[s] = df
     else:

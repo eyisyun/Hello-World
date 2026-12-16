@@ -269,8 +269,10 @@ class TossBroker(Broker):
 
     def get_history(self, symbol: str, days: int, interval: str = "1m") -> pd.DataFrame:
         """백테스트용 과거 분봉 (최근 N 거래일). 토스가 제공하는 범위까지만 받아진다."""
-        since = pd.Timestamp.now(tz=ET).normalize() - pd.Timedelta(days=int(days * 1.5) + 3)
-        df = self.get_minute_candles(symbol, since, max_pages=days * 3 + 5)
+        cal_days = int(days * 1.5) + 3
+        since = pd.Timestamp.now(tz=ET).normalize() - pd.Timedelta(days=cal_days)
+        # 토스 1분봉엔 데이/프리/애프터마켓까지 포함돼 하루 최대 ~1200개(200개씩 6~7페이지)
+        df = self.get_minute_candles(symbol, since, max_pages=cal_days * 8 + 10)
         from ..data import regular_session, resample
         df = regular_session(df)
         keep = sorted(set(df.index.date))[-days:]
