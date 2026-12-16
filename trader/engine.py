@@ -32,7 +32,8 @@ class Engine:
         self.notifier = Notifier(cfg.telegram_token, cfg.telegram_chat_id)
         self.positions: dict[str, PositionState] = {}
         self.day: str = ""
-        self.start_equity = 0.0
+        self.realized_today = 0.0
+        self.user_held: set[str] = set()
         self.trades_today = 0
         self.traded_symbols: set[str] = set()
         self.halted = False
@@ -44,7 +45,8 @@ class Engine:
     def _save_state(self):
         STATE_FILE.parent.mkdir(exist_ok=True)
         STATE_FILE.write_text(json.dumps({
-            "day": self.day, "start_equity": self.start_equity, "trades_today": self.trades_today,
+            "day": self.day, "realized_today": self.realized_today, "trades_today": self.trades_today,
+            "user_held": sorted(self.user_held),
             "traded_symbols": sorted(self.traded_symbols), "halted": self.halted,
             "positions": {k: asdict(v) for k, v in self.positions.items()},
         }, ensure_ascii=False, indent=2))
@@ -54,7 +56,8 @@ class Engine:
             return
         s = json.loads(STATE_FILE.read_text())
         self.day = s.get("day", "")
-        self.start_equity = s.get("start_equity", 0.0)
+        self.realized_today = s.get("realized_today", 0.0)
+        self.user_held = set(s.get("user_held", []))
         self.trades_today = s.get("trades_today", 0)
         self.traded_symbols = set(s.get("traded_symbols", []))
         self.halted = s.get("halted", False)
@@ -102,12 +105,20 @@ class Engine:
                 self._apply_session_params(now)
             return
         self.day = today
-        self.start_equity = self.broker.get_equity()
+        self.realized_today = 0.0
+        # 사용자가 원래 갖고 있던 종목은 봇이 매매하지 않음 (평단가 섞임 방지)
+        try:
+            self.user_held = set(self.broker.get_holdings()) - set(self.positions)
+        except Exception as e:  # noqa: BLE001
+            log.warning("보유종목 조회 실패: %s", e)
+        skipped = sorted(self.user_held & set(self.cfg.symbols))
+        if skipped:
+            log.info("이미 보유 중이라 봇이 매매하지 않는 종목: %s", skipped)
         self.trades_today = 0
         self.traded_symbols.clear()
         self.halted = False
         self._apply_session_params(now)
-        self.notifier.send(f"[{today}] 장 시작 — 시작 자산 ${self.start_equity:,.2f}")
+        self.notifier.send(f"[{today}] 장 시작 — 봇 운용 한도 ${self.cfg.bot_capital:,.0f}")
         self._save_state()
 
     def _apply_session_params(self, now: datetime):
@@ -125,6 +136,12 @@ class Engine:
     def _exit(self, sym: str, reason: str, price_hint: float):
         pos = self.positions.get(sym)
         if not pos:
+            return  # 봇이 직접 산 포지션만 판다
+        if sym in self.user_held:
+            # 이중 안전장치: 사용자가 원래 갖고 있던 종목은 어떤 경우에도 매도하지 않음
+            log.error("%s 는 사용자 보유 종목 — 매도 차단", sym)
+            del self.positions[sym]
+            self._save_state()
             return
         try:
             res = self.broker.sell_market(sym, pos.qty)
@@ -135,6 +152,7 @@ class Engine:
         px = float(res.get("price", price_hint))
         sold = int(res.get("qty", pos.qty))
         pnl = (px - pos.entry) * sold
+        self.realized_today += pnl
         self.notifier.send(f"🔻 {sym} {sold}주 매도 @ {px:.2f} ({reason}) 손익 ${pnl:+.2f}")
         if sold < pos.qty:
             pos.qty -= sold
@@ -148,8 +166,11 @@ class Engine:
         if px <= sig.stop or px >= sig.target:
             log.info("%s 현재가 %.2f 가 손절/익절 범위 밖 — 진입 포기", sig.symbol, px)
             return
-        equity, cash = self.broker.get_equity(), self.broker.get_cash()
-        qty = self.risk.position_size(equity, cash, sig.price, sig.stop)
+        # 계좌 전체가 아니라 BOT_CAPITAL 기준으로 수량 계산
+        capital = self.cfg.bot_capital + self.realized_today
+        invested = sum(p.qty * p.entry for p in self.positions.values())
+        cash = min(self.broker.get_cash(), capital - invested)
+        qty = self.risk.position_size(capital, cash, sig.price, sig.stop)
         if qty <= 0:
             log.info("%s 신호 있으나 수량 0 (자금/리스크 한도)", sig.symbol)
             return
@@ -175,21 +196,24 @@ class Engine:
     def step(self, now: datetime):
         self._new_day(now)
 
-        # 일일 손실 한도
-        if not self.halted and self.risk.daily_loss_hit(self.start_equity, self.broker.get_equity()):
-            self.halted = True
-            self.notifier.send("⛔ 일일 손실 한도 도달 — 전량 청산, 오늘 매매 중지")
-            for sym in list(self.positions):
-                self._exit(sym, "일일 손실 한도", self.broker.get_price(sym))
-            self._save_state()
-
-        # 보유 포지션 관리
+        # 보유 포지션 관리 + 봇 손익 계산
+        unrealized = 0.0
         for sym, pos in list(self.positions.items()):
             px = self.broker.get_price(sym)
+            unrealized += (px - pos.entry) * pos.qty
             self.strategy.update_stop(pos, px)
             ex = self.strategy.check_exit(pos, px, px, now.time())
             if ex:
                 self._exit(sym, ex[1], px if math.isnan(ex[0]) else ex[0])
+
+        # 일일 손실 한도 (봇 자신의 손익만, 계좌의 다른 주식 등락은 무시)
+        pnl_today = self.realized_today + unrealized
+        if not self.halted and pnl_today <= -self.cfg.bot_capital * self.cfg.max_daily_loss:
+            self.halted = True
+            self.notifier.send(f"⛔ 일일 손실 한도 도달 (${pnl_today:+.2f}) — 전량 청산, 오늘 매매 중지")
+            for sym in list(self.positions):
+                self._exit(sym, "일일 손실 한도", self.broker.get_price(sym))
+            self._save_state()
 
         if self.halted or not self.risk.can_trade_more(self.trades_today):
             return
@@ -197,7 +221,7 @@ class Engine:
         # 신규 진입 탐색 (종목당 하루 1회)
         step = timedelta(minutes=self.cfg.interval_minutes)
         for sym in self.cfg.symbols:
-            if sym in self.positions or sym in self.traded_symbols:
+            if sym in self.positions or sym in self.traded_symbols or sym in self.user_held:
                 continue
             try:
                 bars = self.data.get_intraday_bars(sym, self.cfg.interval)

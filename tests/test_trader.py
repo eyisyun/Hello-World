@@ -166,3 +166,22 @@ def test_engine_early_close_and_holiday(tmp_path, monkeypatch):
     assert eng.market_open(now) and not eng.market_open(datetime(2026, 11, 27, 13, 5, tzinfo=tz))
     eng.step(now)
     assert eng.strategy.p.flatten_at == time(12, 50) and eng.strategy.p.last_entry == time(12, 0)
+
+
+def test_engine_ignores_user_holdings(tmp_path, monkeypatch):
+    """사용자가 이미 가진 종목은 매매 안 하고, 그 종목 등락으로 손실한도가 걸리지 않는다."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("SYMBOLS", "X,Y")
+    monkeypatch.setenv("BOT_CAPITAL", "1000")
+    monkeypatch.setenv("MAX_ORDER_USD", "5000")
+    bars = make_day(prices=breakout_prices(after=110.0), spike_at=6)
+    data = FakeData(bars)
+    broker = PaperBroker(10000, 0.001, data, slippage=0)
+    broker.holdings["X"] = __import__("trader.broker.base", fromlist=["Holding"]).Holding("X", 1000, 500.0)  # 큰 손실 중
+    eng = Engine(Config(), broker, data)
+    tz = ZoneInfo(ET)
+    data.now = datetime(2026, 12, 14, 10, 5, 1, tzinfo=tz)
+    eng.step(data.now)
+    assert "X" not in eng.positions and broker.holdings["X"].qty == 1000   # 기존 보유 종목은 손대지 않음
+    assert "Y" in eng.positions and not eng.halted
+    assert eng.positions["Y"].qty * eng.positions["Y"].entry <= 1000      # BOT_CAPITAL 기준 수량

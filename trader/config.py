@@ -39,6 +39,9 @@ class Config:
     max_order_usd: float = field(default_factory=lambda: _f("MAX_ORDER_USD", 500))
     commission_rate: float = field(default_factory=lambda: _f("COMMISSION_RATE", 0.001))
 
+    # 봇이 쓸 수 있는 최대 금액(USD). 계좌의 다른 돈/보유주식은 건드리지 않음
+    bot_capital: float = field(default_factory=lambda: _f("BOT_CAPITAL", 1000))
+
     paper_cash: float = field(default_factory=lambda: _f("PAPER_CASH", 10000))
 
     toss_base_url: str = field(default_factory=lambda: os.getenv("TOSS_BASE_URL", ""))
