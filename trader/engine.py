@@ -27,7 +27,7 @@ class Engine:
         self.cfg = cfg
         self.broker = broker
         self.data = data  # get_intraday_bars(symbol, interval, since) 제공 객체
-        self.strategy = strategy or ORBStrategy(interval_minutes=cfg.interval_minutes)
+        self.strategy = strategy or ORBStrategy(cfg.strategy_params(), interval_minutes=cfg.interval_minutes)
         self.risk = RiskManager(cfg.risk_per_trade, cfg.max_position_pct, cfg.max_daily_loss,
                                 cfg.max_trades_per_day, cfg.max_order_usd)
         self.notifier = Notifier(cfg.telegram_token, cfg.telegram_chat_id)

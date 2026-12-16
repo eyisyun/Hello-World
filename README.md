@@ -56,6 +56,16 @@ python3 backtest.py --csv TSLA=data/tsla.csv  # 직접 구한 분봉 CSV
 결과는 `results/trades.csv`에 저장돼요. 승률, 손익비(PF), MDD를 보고 종목과 파라미터를 고르세요.
 **PF가 1.2 이상이고 거래수가 충분할 때** 다음 단계로 가는 걸 권장합니다.
 
+## 1.5단계: 전략 설정 자동 시험
+```bash
+python3 optimize.py                                    # .env 의 SYMBOLS, 정규장, 최근 40거래일
+python3 optimize.py --symbols NVDA AMD PLTR --sessions regular pre
+```
+설정 144가지(시가 범위 시간, 손익비, 최소 범위폭, 거래량 배수, 본전 이동)를 시험해요.
+- 기간을 **앞 2/3(학습)**과 **뒤 1/3(검증)**으로 나눠요. 학습 기간에서 고른 설정이 **한 번도 안 본 검증 기간에서도 이기는지** 확인해요.
+- 두 기간 모두 손익비(PF) 1.2 이상인 설정이 있으면 `.env`에 넣을 값을 알려줘요. 없으면 "통하는 설정 없음"이라고 판정해요.
+- 토스 데이터는 `data/cache/`에 12시간 동안 저장돼서, 다시 돌릴 때는 빨라요(`--refresh`로 새로 받기).
+
 ## 2단계: 모의매매 (가상 계좌)
 `.env`에 `BROKER=paper`로 두고
 ```bash
@@ -100,6 +110,7 @@ python3 run.py
 ```
 run.py               실시간 실행
 backtest.py          백테스트 실행
+optimize.py          전략 설정 자동 시험 (학습/검증 분리)
 trader/
   strategy.py        ORB 전략 (진입/청산 규칙, 백테스트·실매매 공용)
   risk.py            수량 계산, 일일 손실 한도

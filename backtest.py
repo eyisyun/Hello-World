@@ -14,7 +14,7 @@ from trader.backtest import run_backtest
 from trader.config import Config
 from trader.data import download, load_csv
 from trader.risk import RiskManager
-from trader.strategy import ORBStrategy, StrategyParams
+from trader.strategy import ORBStrategy
 
 
 def main():
@@ -29,8 +29,9 @@ def main():
     ap.add_argument("--sessions", nargs="*", default=sorted(cfg.sessions),
                     help="day pre regular after 중 선택 (토스 데이터만 시간외 지원)")
     ap.add_argument("--cash", type=float, default=cfg.paper_cash)
-    ap.add_argument("--or-minutes", type=int, default=15)
-    ap.add_argument("--rr", type=float, default=2.0)
+    ap.add_argument("--refresh", action="store_true", help="저장된 토스 데이터 무시하고 새로 받기")
+    ap.add_argument("--or-minutes", type=int, default=cfg.or_minutes)
+    ap.add_argument("--rr", type=float, default=cfg.rr)
     a = ap.parse_args()
 
     data: dict[str, pd.DataFrame] = {}
@@ -41,24 +42,9 @@ def main():
             sym, path = item.split("=", 1)
             data[sym.upper()] = load_csv(path)
     elif a.source == "toss":
-        from trader.broker.toss import TossBroker
-        tb = TossBroker(cfg)
-        for s in a.symbols:
-            print(f"{s}: 토스에서 {a.days}거래일 분봉 받는 중...", flush=True)
-            df = tb.get_history(s, a.days, a.interval)
-            days_got = sorted(set(df.index.date))
-            rng = f"{days_got[0]} ~ {days_got[-1]}" if days_got else "-"
-            print(f"{s}: {len(df)}개 봉 ({len(days_got)}일, {rng})")
-            if not df.empty:
-                data[s] = df
-        # 날짜별 장 운영 정보(휴장/조기폐장/세션 시간)를 토스에서 받아 세션 구성
-        dates = sorted({d for df in data.values() for d in df.index.date})
-        found = {}
-        print(f"장 운영 정보 조회 중 ({len(dates)}일)...", flush=True)
-        for d in dates:
-            for sess in tb.us_sessions(day=str(d)):
-                found[sess.key] = sess
-        sessions = [x for x in found.values() if x.name in wanted]
+        from trader.history import load_toss
+        data, all_sessions = load_toss(cfg, a.symbols, a.days, a.interval, refresh=a.refresh)
+        sessions = [x for x in all_sessions if x.name in wanted]
     else:
         period = a.period or ("7d" if a.interval == "1m" else "60d")
         for s in a.symbols:
@@ -71,7 +57,9 @@ def main():
         return
 
     interval_min = int(a.interval.rstrip("m"))
-    strat = ORBStrategy(StrategyParams(or_minutes=a.or_minutes, rr=a.rr), interval_minutes=interval_min)
+    params = cfg.strategy_params()
+    params.or_minutes, params.rr = a.or_minutes, a.rr
+    strat = ORBStrategy(params, interval_minutes=interval_min)
     risk = RiskManager(cfg.risk_per_trade, cfg.max_position_pct, cfg.max_daily_loss,
                        cfg.max_trades_per_day, max_order_usd=float("inf"))  # 백테스트는 금액 상한 없이 비율로만
     if sessions is None and wanted != {"regular"}:
