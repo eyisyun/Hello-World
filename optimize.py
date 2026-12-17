@@ -8,6 +8,7 @@
   python optimize.py                                  # .env 의 SYMBOLS, 정규장, 최근 40거래일
   python optimize.py --sessions regular pre           # 세션 지정
   python optimize.py --symbols NVDA AMD PLTR --days 40
+  python optimize.py --strategy dip --symbols SOXL SOXS --sessions day pre regular after
 """
 from __future__ import annotations
 
@@ -35,6 +36,13 @@ GRID = {
 }
 MIN_TRAIN_TRADES = 15
 MIN_TEST_TRADES = 8
+
+DIP_GRID = {
+    "levels": [(0.05, 0.10, 0.15), (0.08, 0.13, 0.18), (0.10, 0.15, 0.20)],
+    "take_profit": [0.03, 0.04, 0.05, 0.06, 0.07, 0.08],
+    "stop_loss": [0.0, 0.10, 0.20],
+    "max_hold_days": [0, 5],
+}
 
 _G: dict = {}
 
@@ -65,6 +73,90 @@ def _job(params: StrategyParams) -> tuple[StrategyParams, dict]:
     return params, _run(params, _G["train"])[0]
 
 
+def _dip_run(params, sessions):
+    from trader.dip import run_dip_backtest
+    c = _G["cfg"]
+    res = run_dip_backtest(_G["data"], _G["daily"], sessions, params, capital=c["capital"], commission=c["commission"])
+    pnls = [t.pnl for t in res.trades]
+    unreal = sum(u for _, u in res.open_positions)
+    eq = res.equity
+    total = float(eq.iloc[-1] - c["capital"]) if eq is not None and len(eq) else 0.0
+    mdd = float(((eq - eq.cummax()) / eq.cummax()).min()) if eq is not None and len(eq) else 0.0
+    return {"n": len(pnls), "win": (sum(x > 0 for x in pnls) / len(pnls)) if pnls else 0.0,
+            "real": round(sum(pnls), 2), "open": len(res.open_positions), "unreal": round(unreal, 2),
+            "total": round(total, 2), "mdd": mdd}
+
+
+def _dip_job(params):
+    return params, _dip_run(params, _G["train"])
+
+
+def dfmt(s: dict) -> str:
+    return (f"{s['n']:>3}회 승률 {s['win']:>4.0%} 총손익 ${s['total']:>8.2f} "
+            f"(미청산 {s['open']}) MDD {s['mdd']:>6.1%}")
+
+
+def dip_optimize(a, cfg):
+    from trader.dip import DipParams
+    from trader.history import load_toss, load_toss_daily
+    data, all_sessions = load_toss(cfg, a.symbols, a.days, "1m", refresh=a.refresh)
+    daily = load_toss_daily(cfg, a.symbols, refresh=a.refresh)
+    wanted = {x.lower() for x in a.sessions}
+    sessions = [s for s in all_sessions if s.name in wanted]
+    dates = sorted({s.date for s in sessions})
+    if len(dates) < 9:
+        print(f"거래일이 {len(dates)}일뿐이라 검증이 어렵습니다. --days 를 늘려보세요.")
+        return
+    cut = dates[int(len(dates) * 2 / 3)]
+    train = [s for s in sessions if s.date < cut]
+    test = [s for s in sessions if s.date >= cut]
+    print(f"\n학습 기간: {dates[0]} ~ {train[-1].date} / 검증 기간: {cut} ~ {dates[-1]}")
+    print(f"세션: {', '.join(sorted(wanted))} / 종목: {', '.join(data)} / 운용 한도 ${cfg.bot_capital:,.0f}")
+    combos = [DipParams(*vals) for vals in itertools.product(*DIP_GRID.values())]
+    cfg_vals = dict(capital=cfg.bot_capital, commission=cfg.commission_rate)
+    workers = max(1, (os.cpu_count() or 2) - 1)
+    print(f"\n설정 {len(combos)}개 시험 중 (CPU {workers}개, 몇 분 걸려요)...", flush=True)
+    t0, results = time.time(), []
+    with ProcessPoolExecutor(workers, initializer=_dip_init, initargs=(data, daily, train, test, cfg_vals)) as ex:
+        for i, r in enumerate(ex.map(_dip_job, combos, chunksize=2), 1):
+            results.append(r)
+            if i % 18 == 0 or i == len(combos):
+                print(f"  {i}/{len(combos)} 완료 ({time.time() - t0:.0f}초)", flush=True)
+    _dip_init(data, daily, train, test, cfg_vals)
+    base = cfg.dip_params()
+
+    ranked = sorted(results, key=lambda r: (r[1]["total"], -abs(r[1]["mdd"])), reverse=True)[:a.top]
+    print(f"\n===== 학습 기간 상위 {len(ranked)}개 → 검증 기간 성적 (총손익 = 실현 + 미청산 평가) =====")
+    rows = []
+    for i, (p, tr) in enumerate(ranked, 1):
+        te = _dip_run(p, test)
+        print(f"{i:>2} {p.label()}\n     학습 {dfmt(tr)}\n     검증 {dfmt(te)}")
+        rows.append((p, tr, te))
+    print(f"\n현재 설정: {base.label()}\n     학습 {dfmt(_dip_run(base, train))}\n     검증 {dfmt(_dip_run(base, test))}")
+
+    Path("results").mkdir(exist_ok=True)
+    pd.DataFrame([{"설정": p.label(), **{f"학습_{k}": v for k, v in tr.items()}, **{f"검증_{k}": v for k, v in te.items()}}
+                  for p, tr, te in rows]).to_csv("results/optimize_dip.csv", index=False, encoding="utf-8-sig")
+
+    passed = [(p, tr, te) for p, tr, te in rows if tr["total"] > 0 and te["total"] > 0 and tr["n"] >= 3 and te["n"] >= 2]
+    print("\n===== 판정 =====")
+    if not passed:
+        print("❌ 학습·검증 기간 모두에서 번 설정이 없어요. 이 규칙은 이 기간에 통하지 않았어요.")
+    else:
+        p, tr, te = max(passed, key=lambda x: x[2]["total"])
+        print(f"✅ 후보 {len(passed)}개. 검증 성적이 가장 좋은 설정: {p.label()}")
+        print(f"   .env 에 넣을 값:\n   DIP_LEVELS={','.join(f'{x * 100:g}' for x in p.levels)}\n"
+              f"   TAKE_PROFIT={p.take_profit * 100:g}\n   STOP_LOSS={p.stop_loss * 100:g}\n   MAX_HOLD_DAYS={p.max_hold_days}")
+        if te["n"] + tr["n"] < 20:
+            print(f"   ⚠️ 거래가 {tr['n'] + te['n']}번뿐이라 '우연히 맞았을' 가능성이 커요 (랜덤 데이터로도 이 정도는 통과해요).")
+            print("      --days 를 늘려 더 긴 기간으로 다시 확인하세요 (예: --days 120).")
+    print("\n전체 결과: results/optimize_dip.csv")
+
+
+def _dip_init(data, daily, train, test, cfg_vals):
+    _G.update(data=data, daily=daily, train=train, test=test, cfg=cfg_vals)
+
+
 def fmt(s: dict) -> str:
     return f"{s['n']:>4}회 승률 {s['win']:>4.0%} PF {s['pf']:>5.2f} 손익 ${s['pnl']:>8.2f}"
 
@@ -78,7 +170,12 @@ def main():
     ap.add_argument("--sessions", nargs="*", default=["regular"], help="day pre regular after")
     ap.add_argument("--refresh", action="store_true", help="저장된 토스 데이터 무시하고 새로 받기")
     ap.add_argument("--top", type=int, default=10)
+    ap.add_argument("--strategy", choices=["dip", "orb"], default=cfg.strategy)
     a = ap.parse_args()
+    if a.strategy == "dip":
+        if a.sessions == ["regular"] and "--sessions" not in __import__("sys").argv:
+            a.sessions = sorted(cfg.sessions)
+        return dip_optimize(a, cfg)
 
     from trader.history import load_toss
     data, all_sessions = load_toss(cfg, a.symbols, a.days, a.interval, refresh=a.refresh)

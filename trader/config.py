@@ -40,7 +40,16 @@ class Config:
     ext_size_mult: float = field(default_factory=lambda: _f("EXT_SIZE_MULT", 0.5))
     ext_limit_buffer: float = field(default_factory=lambda: _f("EXT_LIMIT_BUFFER", 0.002))
 
-    # 전략 설정 (optimize.py 결과를 여기에 반영)
+    # 전략 선택: dip(하락 분할매수) / orb(시가 범위 돌파 단타)
+    strategy: str = field(default_factory=lambda: os.getenv("STRATEGY", "dip").strip().lower())
+    # 하락 분할매수 설정
+    dip_levels: tuple = field(default_factory=lambda: tuple(
+        float(x) / 100 for x in os.getenv("DIP_LEVELS", "8,13,18").split(",") if x.strip()))
+    take_profit: float = field(default_factory=lambda: _f("TAKE_PROFIT", 5) / 100)
+    stop_loss: float = field(default_factory=lambda: _f("STOP_LOSS", 0) / 100)
+    max_hold_days: int = field(default_factory=lambda: _i("MAX_HOLD_DAYS", 0))
+
+    # ORB 전략 설정 (optimize.py 결과를 여기에 반영)
     or_minutes: int = field(default_factory=lambda: _i("OR_MINUTES", 15))
     rr: float = field(default_factory=lambda: _f("RR", 2.0))
     min_or_pct: float = field(default_factory=lambda: _f("MIN_OR_PCT", 0.003))
@@ -66,6 +75,11 @@ class Config:
 
     telegram_token: str = field(default_factory=lambda: os.getenv("TELEGRAM_BOT_TOKEN", ""))
     telegram_chat_id: str = field(default_factory=lambda: os.getenv("TELEGRAM_CHAT_ID", ""))
+
+    def dip_params(self):
+        from .dip import DipParams
+        return DipParams(levels=self.dip_levels, take_profit=self.take_profit,
+                         stop_loss=self.stop_loss, max_hold_days=self.max_hold_days)
 
     def strategy_params(self):
         from .strategy import StrategyParams

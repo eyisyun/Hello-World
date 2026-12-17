@@ -27,7 +27,11 @@ def main():
         if ans.strip() != "YES":
             print("취소됨")
             return
-    Engine(cfg, broker, data).run()
+    if cfg.strategy == "dip":
+        from trader.dip import DipEngine
+        DipEngine(cfg, broker, cfg.dip_params()).run()
+    else:
+        Engine(cfg, broker, data).run()
 
 
 if __name__ == "__main__":

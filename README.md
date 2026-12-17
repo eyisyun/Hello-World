@@ -6,6 +6,25 @@
 
 > ⚠️ 투자 손실 책임은 본인에게 있습니다. 반드시 백테스트와 모의매매로 충분히 검증한 뒤 소액으로 시작하세요.
 
+## 전략 2가지 (`.env`의 `STRATEGY`)
+| | `dip` 하락 분할매수 (기본) | `orb` 시가 범위 돌파 단타 |
+|---|---|---|
+| 매수 | 전날 종가 대비 −8% / −13% / −18%에 1/3씩 분할매수 | 세션 초반 고가 돌파 |
+| 매도 | 평단가 대비 +5%에 전량 매도 | 손절 / 익절 / 세션 마감 |
+| 보유 | 목표가 올 때까지 며칠이라도 보유 | 세션 안에서 끝냄 |
+| 설정 | `DIP_LEVELS`, `TAKE_PROFIT`, `STOP_LOSS`, `MAX_HOLD_DAYS` | `OR_MINUTES`, `RR` 등 |
+
+**하락 분할매수(dip) 세부 규칙**
+- 분할매수 기준가는 **첫 매수 때의 전날 종가로 고정**해요. 며칠에 걸쳐 내려가도 같은 −8/−13/−18% 가격에서 추가로 사요.
+- 한 단계 금액은 `BOT_CAPITAL ÷ 단계 수`예요. 모든 종목을 합쳐서 `BOT_CAPITAL`을 넘지 않아요.
+- 매도한 날에는 같은 종목을 다시 사지 않고, 다음 거래일부터 다시 지켜봐요.
+- ⚠️ `STOP_LOSS=0`(손절 없음)이면 3배 레버리지 ETF가 계속 떨어질 때 손실이 크게 커질 수 있어요. 백테스트의 **최대 물림** 값을 꼭 확인하세요.
+
+```bash
+python3 backtest.py --strategy dip --symbols SOXL SOXS --days 40     # 백테스트
+python3 optimize.py --strategy dip --symbols SOXL SOXS --days 40     # 설정 108가지 자동 시험
+```
+
 ## 거래 세션 (토스 장 운영 API 기준, 한국시간)
 | 세션 | 서머타임 해제(겨울) | 서머타임(3~11월) | 주문 방식 |
 |---|---|---|---|
@@ -110,9 +129,12 @@ python3 run.py
 ```
 run.py               실시간 실행
 backtest.py          백테스트 실행
-optimize.py          전략 설정 자동 시험 (학습/검증 분리)
+optimize.py          전략 설정 자동 시험 (학습/검증 분리, --strategy dip|orb)
 trader/
+  dip.py             하락 분할매수 전략 + 백테스트 + 실매매 엔진
   strategy.py        ORB 전략 (진입/청산 규칙, 백테스트·실매매 공용)
+  sessions.py        데이/프리/정규/애프터 세션
+  history.py         토스 과거 데이터 저장(캐시)
   risk.py            수량 계산, 일일 손실 한도
   engine.py          실시간 루프 (상태 저장: state/engine_state.json)
   backtest.py        백테스트 엔진 (다음 봉 시가 체결, 수수료·슬리피지 반영)

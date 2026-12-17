@@ -272,6 +272,17 @@ class TossBroker(Broker):
             return None
         return (ask - bid) / ((ask + bid) / 2)
 
+    def get_daily_closes(self, symbol: str, count: int = 200) -> pd.Series:
+        """정규장 일봉 종가. 인덱스 = 미국 거래일(date)."""
+        res = self._request("GET", ENDPOINTS["candles"],
+                            params={"symbol": symbol, "interval": "1d", "count": count})["result"]
+        rows = res.get("candles", [])
+        if not rows:
+            return pd.Series(dtype=float)
+        # 일봉 timestamp 는 '현지 자정' 고정(예: 2026-03-25T00:00:00-04:00) → 표기된 날짜 그대로 사용
+        idx = [pd.Timestamp(r["timestamp"][:10]).date() for r in rows]
+        return pd.Series([_d(r["closePrice"]) for r in rows], index=idx).sort_index()
+
     def get_minute_candles(self, symbol: str, since: pd.Timestamp, max_pages: int = 50) -> pd.DataFrame:
         """since 이후의 1분봉. 인덱스 = 봉 '시작' 시각(ET). (토스는 봉 '종료' 시각을 주므로 1분 뺌)"""
         rows, before = [], None

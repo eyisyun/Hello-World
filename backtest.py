@@ -29,10 +29,14 @@ def main():
     ap.add_argument("--sessions", nargs="*", default=sorted(cfg.sessions),
                     help="day pre regular after 중 선택 (토스 데이터만 시간외 지원)")
     ap.add_argument("--cash", type=float, default=cfg.paper_cash)
+    ap.add_argument("--strategy", choices=["dip", "orb"], default=cfg.strategy,
+                    help="dip=하락 분할매수, orb=시가 범위 돌파 단타")
     ap.add_argument("--refresh", action="store_true", help="저장된 토스 데이터 무시하고 새로 받기")
     ap.add_argument("--or-minutes", type=int, default=cfg.or_minutes)
     ap.add_argument("--rr", type=float, default=cfg.rr)
     a = ap.parse_args()
+    if a.strategy == "dip":
+        return dip_main(a, cfg)
 
     data: dict[str, pd.DataFrame] = {}
     sessions = None
@@ -77,6 +81,34 @@ def main():
     Path("results").mkdir(exist_ok=True)
     pd.DataFrame([t.__dict__ for t in res.trades]).to_csv("results/trades.csv", index=False, encoding="utf-8-sig")
     print("\n거래 내역: results/trades.csv")
+
+
+def dip_main(a, cfg):
+    from trader.dip import run_dip_backtest
+    from trader.history import load_toss, load_toss_daily
+    wanted = {x.lower() for x in a.sessions}
+    data, all_sessions = load_toss(cfg, a.symbols, a.days, "1m", refresh=a.refresh)
+    daily = load_toss_daily(cfg, a.symbols, refresh=a.refresh)
+    sessions = [x for x in all_sessions if x.name in wanted]
+    p = cfg.dip_params()
+    res = run_dip_backtest(data, daily, sessions, p, capital=cfg.bot_capital, commission=cfg.commission_rate)
+    print(f"\n===== 하락 분할매수 백테스트 =====")
+    print(f"설정: {p.label()}")
+    print(f"운용 한도 ${cfg.bot_capital:,.0f} / 세션: {', '.join(sorted(wanted))}")
+    for k, v in res.summary().items():
+        print(f"{k:>14}: {v}")
+    if res.trades:
+        df = pd.DataFrame([t.__dict__ for t in res.trades])
+        print("\n----- 거래 내역 -----")
+        print(df[["symbol", "opened", "closed", "buys", "qty", "avg", "exit", "pnl", "reason", "max_drawdown"]]
+              .rename(columns={"symbol": "종목", "opened": "매수일", "closed": "매도일", "buys": "분할",
+                               "qty": "수량", "avg": "평단", "exit": "매도가", "pnl": "손익",
+                               "reason": "사유", "max_drawdown": "최대물림"}).to_string(index=False))
+        Path("results").mkdir(exist_ok=True)
+        df.to_csv("results/dip_trades.csv", index=False, encoding="utf-8-sig")
+    for pos, u in res.open_positions:
+        print(f"\n보유 중(미청산): {pos.symbol} {pos.qty}주 평단 {pos.avg:.2f}, 평가손익 ${u:+.2f}, "
+              f"{pos.opened}부터 보유")
 
 
 if __name__ == "__main__":

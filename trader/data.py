@@ -66,3 +66,10 @@ class YahooData:
         if df.empty:
             raise RuntimeError(f"{symbol} 현재가 조회 실패")
         return float(df["close"].iloc[-1])
+
+    def get_daily_closes(self, symbol: str) -> pd.Series:
+        import yfinance as yf
+        df = yf.download(symbol, interval="1d", period="3mo", progress=False, auto_adjust=False)
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = df.columns.get_level_values(0)
+        return pd.Series(df["Close"].values, index=[d.date() for d in df.index])

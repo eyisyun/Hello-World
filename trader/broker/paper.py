@@ -54,3 +54,6 @@ class PaperBroker(Broker):
 
     def get_intraday_bars(self, symbol: str, interval: str, since=None):
         return self.data.get_intraday_bars(symbol, interval)
+
+    def get_daily_closes(self, symbol: str):
+        return self.data.get_daily_closes(symbol)

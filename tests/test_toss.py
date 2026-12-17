@@ -65,6 +65,12 @@ class FakeToss:
             return Resp(200, {"result": {"marketValue": {"amount": {"krw": "7200000", "usd": "1785"}}, "items": [
                 {"symbol": "005930", "currency": "KRW", "quantity": "100", "averagePurchasePrice": "65000"},
                 {"symbol": "AAPL", "currency": "USD", "quantity": "10.5", "averagePurchasePrice": "155.3"}]}})
+        if path == "/api/v1/candles" and params["interval"] == "1d":
+            return Resp(200, {"result": {"candles": [
+                {"timestamp": "2026-12-15T00:00:00-05:00", "openPrice": "40", "highPrice": "41", "lowPrice": "39",
+                 "closePrice": "40.5", "volume": "1", "currency": "USD"},
+                {"timestamp": "2026-12-14T00:00:00-05:00", "openPrice": "42", "highPrice": "43", "lowPrice": "41",
+                 "closePrice": "42.25", "volume": "1", "currency": "USD"}], "nextBefore": None}})
         if path == "/api/v1/candles":
             assert params["interval"] == "1m"
             return Resp(200, {"result": {"candles": self.candles, "nextBefore": None}})
@@ -213,3 +219,9 @@ def test_extended_limit_order_and_cancel(broker, monkeypatch):
     assert body["orderType"] == "LIMIT" and body["price"] == f"{185.75 * 1.002:.2f}"   # 매도1호가 + 0.2%
     assert b.session.canceled                                         # 미체결분 취소
     assert res["qty"] == 1 and res["price"] == 185.70
+
+
+def test_daily_closes(broker):
+    import datetime as dt
+    d = broker().get_daily_closes("SOXL")
+    assert list(d.index) == [dt.date(2026, 12, 14), dt.date(2026, 12, 15)] and d.iloc[-1] == 40.5
