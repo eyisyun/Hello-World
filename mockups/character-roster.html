@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라스트 라인 — 캐릭터 시안 (웹툰 vs 픽셀)</title>
+<meta name="claude:search" content="A character design comparison for a zombie survival game, showing the same six survivors drawn in a Korean webtoon style and in pixel art. Each character card bobs gently, and an animated street strip shows the line of survivors walking and firing at zombies. Tabs switch between side-by-side, webtoon-only and pixel-only views.">
+<style>
+  :root { --bg:#141815; --panel:#1d231e; --edge:#2c352c; --text:#f2efe4; --dim:#9ea596; --gold:#ffc83d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+  header { padding:36px 40px 8px; }
+  h1 { margin:0; font-size:34px; font-weight:900; color:var(--gold); letter-spacing:-.5px; }
+  header p { margin:8px 0 0; color:var(--dim); font-size:15px; line-height:1.6; max-width:880px; }
+  .tabs { display:flex; gap:8px; padding:18px 40px 0; }
+  .tabs button { background:var(--panel); color:var(--dim); border:2px solid var(--edge); border-radius:10px; padding:10px 18px; font:inherit; font-weight:800; font-size:15px; cursor:pointer; }
+  .tabs button.on { color:#141815; background:var(--gold); border-color:var(--gold); }
+  section { padding:22px 40px 10px; }
+  section h2 { margin:0 0 4px; font-size:24px; font-weight:900; }
+  section h2 small { color:var(--dim); font-weight:600; font-size:14px; margin-left:8px; }
+  .note { color:var(--dim); font-size:14px; margin:0 0 16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; }
+  .card { background:var(--panel); border:2px solid var(--edge); border-radius:16px; padding:12px 12px 14px; text-align:center; position:relative; overflow:hidden; }
+  .card .stage { height:250px; display:flex; align-items:flex-end; justify-content:center; border-radius:10px; background:radial-gradient(ellipse at 50% 90%, #2f3a2f 0%, #1a201b 70%); }
+  .card .stage > * { animation:bob 1.6s ease-in-out infinite; transform-origin:50% 100%; }
+  .card:nth-child(2) .stage > * { animation-delay:-.3s } .card:nth-child(3) .stage > * { animation-delay:-.6s }
+  .card:nth-child(4) .stage > * { animation-delay:-.9s } .card:nth-child(5) .stage > * { animation-delay:-1.2s } .card:nth-child(6) .stage > * { animation-delay:-1.5s }
+  @keyframes bob { 0%,100% { transform:translateY(0) scale(1,1) } 50% { transform:translateY(-4px) scale(1.01,.99) } }
+  .card .stage svg { width:170px; height:240px; }
+  .card .stage canvas { image-rendering:pixelated; width:160px; height:200px; margin-bottom:12px; }
+  .name { margin-top:10px; font-weight:900; font-size:18px; }
+  .role { color:var(--dim); font-size:13px; margin-top:2px; }
+  .tag { display:inline-block; margin-top:8px; font-size:12px; font-weight:800; padding:3px 9px; border-radius:99px; color:#141815; }
+  .strip { margin-top:18px; background:var(--panel); border:2px solid var(--edge); border-radius:16px; padding:12px; }
+  .strip canvas { width:100%; height:auto; display:block; border-radius:10px; }
+  .strip .cap { color:var(--dim); font-size:13px; margin-top:8px; }
+  .compare { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:6px 40px 40px; }
+  .compare div { background:var(--panel); border:2px solid var(--edge); border-radius:16px; padding:16px 18px; font-size:14px; line-height:1.7; color:var(--dim); }
+  .compare b { color:var(--text); font-size:16px; }
+  .hidden { display:none; }
+  @media (max-width:760px){ header,section,.tabs{padding-left:16px;padding-right:16px} .compare{grid-template-columns:1fr;padding:6px 16px 30px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>라스트 라인 — 캐릭터 시안</h1>
+  <p>같은 6명의 생존자를 두 가지 스타일로 그렸습니다. 백인 남자·여자, 흑인 남자·여자, 아시아인 남자·여자이고, 각자 직업(군인·의무병·특수부대·저격수·소방관·경찰)이 다릅니다. 아래 띠 화면은 게임 안에서 줄지어 따라오는 모습입니다.</p>
+</header>
+<div class="tabs">
+  <button class="on" data-show="both">나란히 보기</button>
+  <button data-show="webtoon">A. 웹툰 아트</button>
+  <button data-show="pixel">B. 픽셀 아트</button>
+</div>
+
+<section id="webtoon">
+  <h2>A. 웹툰 아트 <small>선화 + 셀 음영, 큰 눈, 2.5등신</small></h2>
+  <p class="note">한국 웹툰 느낌의 깔끔한 갈색 선과 2단 셀 음영. 표정과 머리 모양으로 캐릭터가 바로 구분됩니다.</p>
+  <div class="grid" id="wgrid"></div>
+  <div class="strip"><canvas id="wstrip" width="1400" height="300"></canvas><div class="cap">게임 화면 미리보기 — 리더 뒤로 생존자들이 줄지어 따라오며 사격</div></div>
+</section>
+
+<section id="pixel">
+  <h2>B. 픽셀 아트 <small>32×40 도트, 3단 명암 + 외곽선</small></h2>
+  <p class="note">레트로 인디 감성. 작은 크기에서도 실루엣이 또렷하고, 애니메이션 프레임을 늘리기 쉽습니다.</p>
+  <div class="grid" id="pgrid"></div>
+  <div class="strip"><canvas id="pstrip" width="1400" height="300"></canvas><div class="cap">게임 화면 미리보기 — 같은 장면을 픽셀 스타일로</div></div>
+</section>
+
+<div class="compare">
+  <div><b>A. 웹툰 아트</b><br>장점: 캐릭터 매력과 표정이 강해 굿즈·스킨 판매에 유리, 한국 유저에게 친숙.<br>단점: 화면에 수십 명이 동시에 나오면 작게 줄어 디테일이 묻힘. 프레임 애니메이션 제작 비용이 큼.</div>
+  <div><b>B. 픽셀 아트</b><br>장점: 수백 마리 좀비 + 긴 행렬에서도 읽기 쉬움, 스팀 인디 시장(뱀서류)과 궁합 좋음, 제작 속도 빠름.<br>단점: 캐릭터 개성은 웹툰보다 약함. 고해상도 일러스트(타이틀·상점)는 별도로 필요.</div>
+</div>
+
+<script>
+// ---------------- character data ----------------
+const OUT = '#2b1e1c';
+const CHARS = [
+  { name:'마이크', role:'백인 남성 · 소총병(군인)', tag:'일반', tagc:'#d8d2c0',
+    skin:'#f6d3bd', skinS:'#e2a98d', hair:'#e8c46a', hairS:'#b8913f', eye:'#3f7fc2', hairStyle:'short', female:false,
+    top:'#6b7a45', topS:'#4f5b31', pants:'#5a6340', pantsS:'#434a2f', boots:'#3a2f25', gear:'helmet', weapon:'rifle', mood:'grin' },
+  { name:'에밀리', role:'백인 여성 · 의무병', tag:'영웅', tagc:'#c070ff',
+    skin:'#f8d8c4', skinS:'#e6ad93', hair:'#b8552e', hairS:'#87391c', eye:'#3e9a6a', hairStyle:'ponytail', female:true,
+    top:'#eef0f2', topS:'#c2c7cf', pants:'#4a5a6a', pantsS:'#36424e', boots:'#2e2a2a', gear:'medic', weapon:'pistol', mood:'smile' },
+  { name:'마커스', role:'흑인 남성 · 특수부대(군인)', tag:'전설', tagc:'#ffc83d',
+    skin:'#8a5a3c', skinS:'#664026', hair:'#1d1614', hairS:'#0e0a09', eye:'#4a2a18', hairStyle:'buzz', female:false,
+    top:'#2f3b2c', topS:'#1f281d', pants:'#30342c', pantsS:'#22251f', boots:'#1c1a18', gear:'tactical', weapon:'minigun', mood:'serious' },
+  { name:'니아', role:'흑인 여성 · 저격수(군인)', tag:'희귀', tagc:'#4aa3ff',
+    skin:'#9a6644', skinS:'#734a2e', hair:'#231a16', hairS:'#120d0b', eye:'#5a3420', hairStyle:'puffs', female:true,
+    top:'#5a7a3e', topS:'#3e5a2a', pants:'#4a5a34', pantsS:'#364226', boots:'#2e2820', gear:'ghillie', weapon:'sniper', mood:'focus' },
+  { name:'준호', role:'아시아인 남성 · 소방관', tag:'영웅', tagc:'#c070ff',
+    skin:'#f1cfa8', skinS:'#d9a877', hair:'#1c1a1f', hairS:'#0c0b0e', eye:'#3a2a20', hairStyle:'messy', female:false,
+    top:'#d98a2b', topS:'#a8651a', pants:'#3a3a40', pantsS:'#2a2a30', boots:'#2a2220', gear:'fire', weapon:'flamer', mood:'shout' },
+  { name:'서연', role:'아시아인 여성 · 경찰', tag:'희귀', tagc:'#4aa3ff',
+    skin:'#f5d6b5', skinS:'#ddae86', hair:'#221c24', hairS:'#100c12', eye:'#3b2a22', hairStyle:'bob', female:true,
+    top:'#2f5aa8', topS:'#1f3f7a', pants:'#1f2a44', pantsS:'#151d30', boots:'#1a1a1e', gear:'police', weapon:'shotgun', mood:'smirk' },
+];
+
+// ---------------- A. webtoon SVG ----------------
+function webtoon(c) {
+  const s = [];
+  const L = `stroke="${OUT}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const l2 = `stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
+  // ground shadow
+  s.push(`<ellipse cx="100" cy="284" rx="52" ry="9" fill="#000" opacity=".35"/>`);
+  // back hair
+  if (c.hairStyle === 'ponytail') s.push(`<path d="M128 70 Q160 78 156 120 Q150 150 134 156 Q146 124 132 96Z" fill="${c.hair}" ${L}/><path d="M140 100 Q150 120 140 146" fill="none" stroke="${c.hairS}" stroke-width="4" stroke-linecap="round"/>`);
+  if (c.hairStyle === 'puffs') s.push(`<circle cx="56" cy="48" r="24" fill="${c.hair}" ${L}/><circle cx="144" cy="48" r="24" fill="${c.hair}" ${L}/><path d="M44 44 Q52 34 62 36 M134 36 Q146 34 152 46" fill="none" stroke="#4a3a32" stroke-width="3" stroke-linecap="round"/>`);
+  if (c.hairStyle === 'bob') s.push(`<path d="M54 80 Q52 30 100 28 Q148 30 146 80 L148 122 Q130 130 124 118 L76 118 Q70 130 52 122Z" fill="${c.hair}" ${L}/>`);
+  if (c.gear === 'ghillie') s.push(`<path d="M60 128 Q50 170 64 214 L136 214 Q150 170 140 128Z" fill="#3e5a2a" ${L}/>`);
+  // legs
+  s.push(`<path d="M76 206 L72 262 L97 262 L99 214 L101 214 L103 262 L128 262 L124 206Z" fill="${c.pants}" ${L}/>`);
+  s.push(`<path d="M103 214 L105 262 L128 262 L124 206 L110 206Z" fill="${c.pantsS}" opacity=".9"/>`);
+  s.push(`<path d="M80 236 L94 236 M106 236 L120 236" stroke="${c.pantsS}" stroke-width="3"/>`);
+  // boots
+  s.push(`<path d="M68 258 L98 258 L99 272 Q99 282 90 282 L64 282 Q60 282 62 274Z" fill="${c.boots}" ${L}/><path d="M102 258 L132 258 L138 274 Q140 282 136 282 L110 282 Q101 282 101 272Z" fill="${c.boots}" ${L}/>`);
+  s.push(`<path d="M66 274 L96 274 M104 274 L134 274" stroke="#00000055" stroke-width="3"/>`);
+  // torso
+  const torso = c.female
+    ? `M70 150 Q68 132 87 127 L113 127 Q132 132 130 150 L126 178 Q123 192 128 210 L72 210 Q77 192 74 178Z`
+    : `M64 150 Q62 131 84 127 L116 127 Q138 131 136 150 L132 210 L68 210Z`;
+  s.push(`<path d="${torso}" fill="${c.top}" ${L}/>`);
+  s.push(`<path d="${c.female ? 'M100 128 L113 127 Q132 132 130 150 L126 178 Q123 192 128 210 L104 210Z' : 'M104 128 L116 127 Q138 131 136 150 L132 210 L108 210Z'}" fill="${c.topS}" opacity=".85"/>`);
+  // gear on torso
+  if (c.gear === 'helmet') s.push(`<path d="M76 140 L124 140 L122 196 L78 196Z" fill="#7f8c55" ${l2}/><rect x="82" y="150" width="14" height="14" rx="2" fill="#5a6338" ${l2}/><rect x="104" y="150" width="14" height="14" rx="2" fill="#5a6338" ${l2}/><path d="M78 176 L122 176" stroke="#4f5b31" stroke-width="3"/>`);
+  if (c.gear === 'medic') s.push(`<path d="M80 136 L120 136 L118 200 L82 200Z" fill="#fff" ${l2}/><rect x="93" y="150" width="14" height="34" fill="#e2264d"/><rect x="83" y="160" width="34" height="14" fill="#e2264d"/><rect x="62" y="148" width="14" height="12" rx="2" fill="#e2264d" ${l2}/>`);
+  if (c.gear === 'tactical') s.push(`<path d="M72 134 L128 134 L126 202 L74 202Z" fill="#1f281d" ${l2}/>${[80,96,112].map(x=>`<rect x="${x}" y="160" width="13" height="18" rx="2" fill="#3a4a36" ${l2}/>`).join('')}<path d="M74 146 L126 146" stroke="#ffd23f" stroke-width="3" stroke-dasharray="4 3"/>`);
+  if (c.gear === 'ghillie') s.push(`${[[70,140],[84,150],[118,138],[126,156],[92,170],[112,178],[76,190]].map(([x,y])=>`<path d="M${x} ${y} q6 10 -2 18" fill="none" stroke="#6f9a4e" stroke-width="5" stroke-linecap="round"/>`).join('')}<path d="M84 128 L120 200" stroke="#3b2a1e" stroke-width="5"/>`);
+  if (c.gear === 'fire') s.push(`<path d="M66 172 L134 172 M66 186 L134 186" stroke="#f6f05a" stroke-width="6"/><path d="M66 172 L134 172 M66 186 L134 186" stroke="#c9c9c9" stroke-width="2"/><rect x="18" y="138" width="22" height="58" rx="9" fill="#c81e1e" ${L}/><rect x="22" y="144" width="6" height="40" rx="3" fill="#ff7b6e"/>`);
+  if (c.gear === 'police') s.push(`<path d="M76 136 L124 136 L122 200 L78 200Z" fill="#1d2b4a" ${l2}/><text x="100" y="176" font-size="10" font-weight="900" fill="#ffd23f" text-anchor="middle" font-family="Arial">POLICE</text><path d="M110 144 l4 4 4 -4 0 7 -4 3 -4 -3Z" fill="#ffd23f" ${l2}/>`);
+  // belt
+  s.push(`<rect x="${c.female ? 73 : 68}" y="200" width="${c.female ? 54 : 64}" height="10" fill="#2a2420" ${l2}/><rect x="95" y="200" width="10" height="10" fill="#c9a54a" ${l2}/>`);
+  // neck
+  s.push(`<path d="M91 112 L91 130 Q100 136 109 130 L109 112Z" fill="${c.skin}" ${L}/><path d="M91 118 Q100 128 109 118 L109 112 L91 112Z" fill="${c.skinS}"/>`);
+  // head
+  s.push(`<ellipse cx="58" cy="92" rx="8" ry="11" fill="${c.skin}" ${L}/><ellipse cx="142" cy="92" rx="8" ry="11" fill="${c.skin}" ${L}/>`);
+  s.push(`<path d="M58 84 Q58 38 100 36 Q142 38 142 84 Q142 116 100 126 Q58 116 58 84Z" fill="${c.skin}" ${L}/>`);
+  s.push(`<path d="M128 60 Q142 70 141 90 Q138 112 112 122 Q132 104 128 60Z" fill="${c.skinS}" opacity=".8"/>`);
+  // eyes
+  const eye = (x, flip) => {
+    const ry = c.female ? 12 : 10.5;
+    let e = `<ellipse cx="${x}" cy="94" rx="9" ry="${ry}" fill="#fff"/>`;
+    e += `<ellipse cx="${x + (flip ? -1 : 1)}" cy="96" rx="6.6" ry="${ry - 2}" fill="${c.eye}"/>`;
+    e += `<ellipse cx="${x + (flip ? -1 : 1)}" cy="99" rx="6.6" ry="${(ry - 2) / 2}" fill="#00000033"/>`;
+    e += `<circle cx="${x + (flip ? -1 : 1)}" cy="96" r="3.4" fill="#141010"/>`;
+    e += `<circle cx="${x + (flip ? 1 : 3)}" cy="91" r="2.6" fill="#fff"/><circle cx="${x + (flip ? -3 : -1)}" cy="100" r="1.3" fill="#fff"/>`;
+    e += `<path d="M${x - 10} ${94 - ry + 3} Q${x} ${94 - ry - 2} ${x + 10} ${94 - ry + 3}" fill="none" stroke="${OUT}" stroke-width="${c.female ? 4 : 3.4}" stroke-linecap="round"/>`;
+    if (c.female) e += `<path d="M${flip ? x - 10 : x + 10} ${94 - ry + 3} l${flip ? -4 : 4} -3" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/>`;
+    return e;
+  };
+  s.push(eye(83, true), eye(117, false));
+  // brows
+  const browTilt = { serious: 5, focus: 4, shout: 6, grin: -1, smile: -2, smirk: 2 }[c.mood] || 0;
+  s.push(`<path d="M72 ${76 - browTilt / 2} Q82 ${72} 92 ${76 + browTilt}" fill="none" stroke="${c.hairS}" stroke-width="3.6" stroke-linecap="round"/>`);
+  s.push(`<path d="M108 ${76 + browTilt} Q118 72 128 ${76 - browTilt / 2}" fill="none" stroke="${c.hairS}" stroke-width="3.6" stroke-linecap="round"/>`);
+  // nose & mouth
+  s.push(`<path d="M100 104 l-2 5 3 1" fill="none" stroke="${c.skinS}" stroke-width="2.2" stroke-linecap="round"/>`);
+  const mouths = {
+    grin: `<path d="M90 114 Q100 122 110 114 Q100 118 90 114Z" fill="#fff" stroke="${OUT}" stroke-width="2.2"/>`,
+    smile: `<path d="M93 115 Q100 120 107 115" fill="none" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/>`,
+    serious: `<path d="M93 117 L107 116" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/>`,
+    focus: `<path d="M94 117 Q100 115 106 117" fill="none" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/>`,
+    shout: `<path d="M92 112 Q100 110 108 112 Q106 124 100 124 Q94 124 92 112Z" fill="#7a2222" stroke="${OUT}" stroke-width="2.2"/><path d="M95 113 L105 113" stroke="#fff" stroke-width="2.5"/>`,
+    smirk: `<path d="M93 117 Q102 118 108 113" fill="none" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/>`,
+  };
+  s.push(mouths[c.mood]);
+  s.push(`<ellipse cx="74" cy="108" rx="7" ry="3.5" fill="#ff7a8a" opacity=".35"/><ellipse cx="126" cy="108" rx="7" ry="3.5" fill="#ff7a8a" opacity=".35"/>`);
+  // front hair
+  const hairFront = {
+    short: `<path d="M56 80 Q54 36 100 32 Q146 36 144 80 Q134 62 124 60 L120 70 L112 58 L100 68 L92 56 L80 68 L76 58 Q62 64 56 80Z" fill="${c.hair}" ${L}/><path d="M74 46 Q92 38 112 42" fill="none" stroke="#fff3c0" stroke-width="4" stroke-linecap="round"/>`,
+    ponytail: `<path d="M56 82 Q52 34 100 32 Q148 34 144 84 Q140 66 130 58 Q116 70 88 64 Q76 70 70 80 Q64 72 56 82Z" fill="${c.hair}" ${L}/><path d="M72 50 Q92 40 116 46" fill="none" stroke="#e07a4e" stroke-width="4" stroke-linecap="round"/><circle cx="138" cy="64" r="5" fill="#29b6f6" ${l2}/>`,
+    buzz: `<path d="M58 78 Q58 38 100 36 Q142 38 142 78 Q136 60 126 56 Q100 50 74 56 Q64 60 58 78Z" fill="${c.hair}" ${L}/><path d="M76 50 Q96 44 118 48" fill="none" stroke="#4a3d38" stroke-width="3" stroke-linecap="round"/>`,
+    puffs: `<path d="M58 80 Q58 40 100 38 Q142 40 142 80 Q136 62 124 60 Q100 56 76 60 Q64 62 58 80Z" fill="${c.hair}" ${L}/><path d="M70 60 Q100 52 130 60" fill="none" stroke="#e2264d" stroke-width="5" stroke-linecap="round"/>`,
+    messy: `<path d="M56 84 Q52 40 100 36 Q148 40 144 84 L136 68 L130 80 L122 64 L114 76 L104 62 L96 76 L86 62 L80 78 L72 66 L66 80Z" fill="${c.hair}" ${L}/>`,
+    bob: `<path d="M56 86 Q54 38 100 34 Q146 38 144 86 Q138 70 128 64 Q108 76 80 66 Q70 72 66 90 Q60 84 56 86Z" fill="${c.hair}" ${L}/><path d="M76 48 Q96 40 118 46" fill="none" stroke="#5a4a62" stroke-width="4" stroke-linecap="round"/><path d="M128 70 l8 -4" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>`,
+  };
+  s.push(hairFront[c.hairStyle]);
+  // headgear
+  if (c.gear === 'helmet') s.push(`<path d="M50 74 Q50 22 100 20 Q150 22 150 74 L150 80 L50 80Z" fill="#6b7a45" ${L}/><path d="M118 26 Q146 36 148 72 L132 72 Q132 44 112 30Z" fill="#4f5b31"/><path d="M50 74 L150 74" stroke="${OUT}" stroke-width="3"/><path d="M66 46 L86 52 M108 40 L124 50" stroke="#4f5b31" stroke-width="4" stroke-linecap="round"/><path d="M58 80 Q60 118 70 122" fill="none" stroke="#3a2f25" stroke-width="3"/>`);
+  if (c.gear === 'fire') s.push(`<path d="M46 76 Q48 18 100 16 Q152 18 154 76Z" fill="#d42a20" ${L}/><path d="M36 74 Q100 64 164 74 Q166 84 154 84 Q100 76 46 84 Q34 84 36 74Z" fill="#b51f17" ${L}/><path d="M92 20 L108 20 L108 62 L92 62Z" fill="#ffd23f" ${l2}/><path d="M118 26 Q146 40 148 70" fill="none" stroke="#ff6b5e" stroke-width="5" stroke-linecap="round"/>`);
+  if (c.gear === 'police') s.push(`<path d="M56 62 Q58 26 100 24 Q142 26 144 62Z" fill="#1d2b4a" ${L}/><path d="M54 58 L146 58 L146 68 L54 68Z" fill="#111827" ${L}/><path d="M62 68 Q100 84 138 68" fill="#111827" ${L}/><path d="M94 34 l6 -5 6 5 0 10 -6 5 -6 -5Z" fill="#ffd23f" ${l2}/>`);
+  if (c.gear === 'tactical') s.push(`<path d="M62 86 L80 86 M120 86 L138 86" stroke="#1f281d" stroke-width="5"/><path d="M66 64 L134 64" stroke="#2f3b2c" stroke-width="8" stroke-linecap="round"/>`);
+  // arms + weapon
+  const W = {
+    rifle: `<path d="M40 168 L166 150 L168 160 L42 178Z" fill="#2b2b2b" ${L}/><path d="M40 168 L68 164 L70 182 L44 186Z" fill="#8a5a2e" ${L}/><rect x="104" y="160" width="10" height="20" fill="#2b2b2b" ${l2}/>`,
+    pistol: `<path d="M120 160 L158 156 L159 166 L122 170Z" fill="#2b2b2b" ${L}/><rect x="120" y="166" width="9" height="16" rx="2" fill="#3a3a3a" ${l2}/>`,
+    minigun: `<rect x="56" y="158" width="64" height="30" rx="8" fill="#3a3a3a" ${L}/>${[162,170,178].map(y=>`<rect x="118" y="${y}" width="56" height="6" rx="2" fill="#8a8a8a" ${l2}/>`).join('')}<rect x="168" y="158" width="10" height="30" rx="3" fill="#555" ${l2}/><path d="M60 186 Q40 210 70 226" fill="none" stroke="#d9a520" stroke-width="5" stroke-dasharray="4 3"/>`,
+    sniper: `<path d="M30 172 L178 150 L179 158 L32 180Z" fill="#1d2a1d" ${L}/><rect x="96" y="146" width="34" height="10" rx="4" fill="#111" ${l2}/><path d="M30 172 L64 168 L66 186 L34 190Z" fill="#4f6b35" ${L}/>`,
+    flamer: `<path d="M60 164 L150 160 L151 176 L62 180Z" fill="#5a5a5a" ${L}/><rect x="148" y="160" width="16" height="16" rx="3" fill="#ff9a1a" ${l2}/><path d="M40 160 Q50 150 62 166" fill="none" stroke="#333" stroke-width="5"/><path d="M168 168 q10 -8 16 0 q-6 4 -16 0Z" fill="#ffb347" opacity=".9"/>`,
+    shotgun: `<path d="M48 166 L168 154 L169 164 L50 176Z" fill="#2b2b2b" ${L}/><path d="M48 166 L80 163 L82 181 L52 184Z" fill="#8a5a2e" ${L}/><rect x="118" y="160" width="26" height="9" rx="3" fill="#8a5a2e" ${l2}/>`,
+  }[c.weapon];
+  // back arm (behind weapon)
+  s.push(`<path d="M134 140 Q150 156 136 170" fill="none" stroke="${OUT}" stroke-width="17" stroke-linecap="round"/><path d="M134 140 Q150 156 136 170" fill="none" stroke="${c.topS}" stroke-width="11" stroke-linecap="round"/>`);
+  s.push(W);
+  // front arm + hands
+  s.push(`<path d="M68 140 Q56 160 82 172" fill="none" stroke="${OUT}" stroke-width="17" stroke-linecap="round"/><path d="M68 140 Q56 160 82 172" fill="none" stroke="${c.top}" stroke-width="11" stroke-linecap="round"/>`);
+  s.push(`<circle cx="84" cy="172" r="8" fill="${c.skin}" ${L}/><circle cx="136" cy="166" r="8" fill="${c.skin}" ${L}/>`);
+  return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>`;
+}
+
+// ---------------- B. pixel art ----------------
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))));
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
+}
+function pixel(c) {
+  const W = 32, H = 40;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const P = (x, y, col) => R(x, y, 1, 1, col);
+  // back hair
+  if (c.hairStyle === 'ponytail') { R(21, 6, 3, 9, c.hair); R(22, 15, 2, 3, c.hairS); }
+  if (c.hairStyle === 'puffs') { R(7, 2, 5, 5, c.hair); R(20, 2, 5, 5, c.hair); P(8, 3, shade(c.hair, .25)); P(21, 3, shade(c.hair, .25)); }
+  if (c.hairStyle === 'bob') { R(9, 6, 14, 11, c.hair); }
+  if (c.gear === 'fire') { R(5, 19, 3, 8, '#c81e1e'); P(5, 20, '#ff7b6e'); }
+  // legs & boots
+  R(11, 29, 4, 7, c.pants); R(17, 29, 4, 7, c.pantsS); R(11, 29, 1, 7, shade(c.pants, .15));
+  R(10, 35, 5, 3, c.boots); R(17, 35, 5, 3, c.boots); R(10, 37, 5, 1, shade(c.boots, -.3)); R(17, 37, 5, 1, shade(c.boots, -.3));
+  // torso
+  const tx = c.female ? 10 : 9, tw = c.female ? 12 : 14;
+  R(tx, 18, tw, 11, c.top); R(tx + tw - 4, 18, 4, 11, c.topS); R(tx, 18, 1, 11, shade(c.top, .18));
+  if (c.female) { R(11, 24, 10, 2, c.top); }
+  // gear
+  if (c.gear === 'helmet') { R(11, 20, 10, 7, '#7f8c55'); R(12, 21, 3, 3, '#5a6338'); R(17, 21, 3, 3, '#5a6338'); }
+  if (c.gear === 'medic') { R(12, 19, 8, 9, '#ffffff'); R(15, 20, 2, 6, '#e2264d'); R(13, 22, 6, 2, '#e2264d'); R(9, 20, 2, 2, '#e2264d'); }
+  if (c.gear === 'tactical') { R(10, 19, 12, 9, '#1f281d'); R(11, 23, 3, 3, '#3a4a36'); R(15, 23, 3, 3, '#3a4a36'); R(19, 23, 2, 3, '#3a4a36'); for (let x = 10; x < 22; x += 2) P(x, 20, '#ffd23f'); }
+  if (c.gear === 'ghillie') { for (const [x, y] of [[9,19],[11,22],[20,19],[21,23],[14,25],[18,26],[10,26]]) { P(x, y, '#6f9a4e'); P(x, y + 1, '#6f9a4e'); } R(12, 18, 1, 1, '#3b2a1e'); for (let i = 0; i < 9; i++) P(12 + i, 19 + i, '#3b2a1e'); }
+  if (c.gear === 'fire') { R(9, 24, 14, 1, '#f6f05a'); R(9, 26, 14, 1, '#f6f05a'); }
+  if (c.gear === 'police') { R(11, 19, 10, 9, '#1d2b4a'); R(18, 20, 2, 2, '#ffd23f'); R(12, 24, 8, 1, '#ffd23f'); }
+  R(tx, 28, tw, 1, '#2a2420'); P(16, 28, '#c9a54a');
+  // neck + head
+  R(14, 16, 4, 2, c.skinS);
+  R(10, 5, 12, 11, c.skin); R(9, 7, 1, 7, c.skin); R(22, 7, 1, 7, c.skin);
+  R(20, 6, 2, 10, c.skinS); R(10, 15, 9, 1, c.skinS);
+  P(8, 10, c.skin); P(23, 10, c.skinS);
+  // eyes (2px tall, with highlight)
+  const ey = 10;
+  for (const ex of [12, 17]) { R(ex, ey, 2, 2, '#141010'); P(ex + 1, ey + 1, c.eye); P(ex, ey, '#ffffff'); }
+  if (c.female) { P(11, ey, OUT); P(19, ey, OUT); }
+  // brows
+  const bt = { serious: 1, focus: 1, shout: 1 }[c.mood] ? 1 : 0;
+  R(12, ey - 2 + (bt ? 0 : 0), 2, 1, c.hairS); R(17, ey - 2, 2, 1, c.hairS); if (bt) { P(13, ey - 1, c.hairS); P(17, ey - 1, c.hairS); }
+  // mouth & blush
+  if (c.mood === 'shout') { R(14, 13, 3, 2, '#7a2222'); P(14, 13, '#fff'); }
+  else if (c.mood === 'grin') { R(14, 13, 4, 1, '#ffffff'); P(13, 12, OUT); P(18, 12, OUT); }
+  else R(14, 13, 3, 1, shade(c.skinS, -.35));
+  P(11, 12, '#ff8a9a'); P(20, 12, '#ff8a9a');
+  // front hair
+  const hh = c.hair, hs = c.hairS, hl = shade(c.hair, .3);
+  if (c.hairStyle === 'short') { R(9, 3, 14, 4, hh); P(10, 7, hh); P(13, 7, hh); P(16, 7, hh); P(20, 7, hh); R(11, 3, 5, 1, hl); R(19, 4, 4, 3, hs); }
+  if (c.hairStyle === 'ponytail') { R(9, 3, 14, 3, hh); R(9, 6, 3, 3, hh); R(19, 6, 4, 2, hs); R(11, 3, 6, 1, hl); P(21, 5, '#29b6f6'); }
+  if (c.hairStyle === 'buzz') { R(10, 4, 12, 2, hh); R(10, 6, 1, 2, hh); R(21, 6, 1, 2, hh); R(12, 4, 6, 1, shade(c.hair, .2)); }
+  if (c.hairStyle === 'puffs') { R(10, 4, 12, 2, hh); R(11, 5, 10, 1, '#e2264d'); }
+  if (c.hairStyle === 'messy') { R(9, 3, 14, 3, hh); for (const x of [10, 12, 15, 17, 20]) P(x, 6, hh); P(11, 7, hh); P(18, 7, hh); R(19, 3, 4, 3, hs); }
+  if (c.hairStyle === 'bob') { R(9, 3, 14, 3, hh); R(9, 6, 2, 10, hh); R(21, 6, 2, 10, hh); R(11, 6, 5, 1, hh); R(11, 3, 5, 1, hl); P(20, 6, '#ffd23f'); }
+  // headgear
+  if (c.gear === 'helmet') { R(8, 1, 16, 5, '#6b7a45'); R(7, 5, 18, 1, '#4f5b31'); R(19, 1, 5, 4, '#4f5b31'); R(10, 2, 3, 1, '#8a9a5e'); }
+  if (c.gear === 'fire') { R(9, 0, 14, 5, '#d42a20'); R(6, 5, 20, 1, '#b51f17'); R(15, 0, 2, 5, '#ffd23f'); R(19, 1, 3, 3, '#ff6b5e'); }
+  if (c.gear === 'police') { R(9, 1, 14, 3, '#1d2b4a'); R(8, 4, 16, 1, '#111827'); R(9, 5, 14, 1, '#111827'); P(15, 2, '#ffd23f'); P(16, 2, '#ffd23f'); }
+  if (c.gear === 'tactical') { R(9, 7, 14, 1, '#2f3b2c'); }
+  // arms
+  R(7, 19, 3, 6, c.top); R(22, 19, 3, 6, c.topS);
+  // weapon
+  const gun = {
+    rifle:   () => { R(4, 23, 26, 2, '#2b2b2b'); R(4, 23, 6, 3, '#8a5a2e'); R(17, 25, 2, 3, '#2b2b2b'); },
+    pistol:  () => { R(20, 22, 8, 2, '#2b2b2b'); R(20, 24, 2, 3, '#3a3a3a'); },
+    minigun: () => { R(9, 21, 12, 6, '#3a3a3a'); R(21, 21, 10, 1, '#8a8a8a'); R(21, 23, 10, 1, '#8a8a8a'); R(21, 25, 10, 1, '#8a8a8a'); R(8, 27, 2, 4, '#d9a520'); },
+    sniper:  () => { R(2, 23, 30, 1, '#1d2a1d'); R(2, 24, 6, 2, '#4f6b35'); R(15, 21, 6, 2, '#111'); },
+    flamer:  () => { R(10, 23, 18, 3, '#5a5a5a'); R(28, 23, 3, 3, '#ff9a1a'); P(31, 24, '#ffd23f'); },
+    shotgun: () => { R(5, 23, 25, 2, '#2b2b2b'); R(5, 23, 6, 3, '#8a5a2e'); R(21, 25, 5, 1, '#8a5a2e'); },
+  }[c.weapon]; gun();
+  R(9, 24, 2, 2, c.skin); R(22, 23, 2, 2, c.skin);
+  // auto outline: any empty pixel touching a filled one becomes the outline colour
+  const img = g.getImageData(0, 0, W, H), d = img.data, out = new Uint8ClampedArray(d);
+  const filled = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (filled(x, y)) continue;
+    if (filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1)) {
+      const i = (y * W + x) * 4; out[i] = 0x22; out[i + 1] = 0x18; out[i + 2] = 0x16; out[i + 3] = 255;
+    }
+  }
+  g.putImageData(new ImageData(out, W, H), 0, 0);
+  return cv;
+}
+
+// ---------------- cards ----------------
+const wgrid = document.getElementById('wgrid'), pgrid = document.getElementById('pgrid');
+const wImgs = [], pCanv = [];
+for (const c of CHARS) {
+  const svg = webtoon(c);
+  const card = (inner) => `<div class="card"><div class="stage">${inner}</div><div class="name">${c.name}</div><div class="role">${c.role}</div><span class="tag" style="background:${c.tagc}">${c.tag}</span></div>`;
+  wgrid.insertAdjacentHTML('beforeend', card(svg));
+  pgrid.insertAdjacentHTML('beforeend', card('<span class="px"></span>'));
+  const pc = pixel(c);
+  const big = document.createElement('canvas'); big.width = 32; big.height = 40;
+  big.getContext('2d').drawImage(pc, 0, 0);
+  pgrid.lastElementChild.querySelector('.px').replaceWith(big);
+  pCanv.push(pc);
+  const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); wImgs.push(im);
+}
+
+// ---------------- in-game strips ----------------
+function street(g, W, H, pixelMode) {
+  g.fillStyle = '#3d4439'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#323830'; g.fillRect(0, 150, W, 120);
+  g.fillStyle = '#4c5447'; g.fillRect(0, 146, W, 5); g.fillRect(0, 268, W, 5);
+  g.fillStyle = '#e8c547'; for (let x = 0; x < W; x += 90) g.fillRect(x, 207, 50, 6);
+  let s = 11; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 260; i++) { g.fillStyle = r() < .5 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.05)'; const z = pixelMode ? 6 : 3; g.fillRect(Math.floor(r() * W / z) * z, Math.floor(r() * 146 / z) * z, z, z); }
+}
+function zombie(g, x, y, t, pixelMode) {
+  const bob = Math.sin(t * 6 + x) * 3;
+  if (pixelMode) {
+    const P = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x + a * 5), Math.round(y + b * 5 + bob), w * 5, h * 5); };
+    P(-3, -13, 6, 5, '#93c068'); P(-2, -11, 1, 1, '#ff3b30'); P(1, -11, 1, 1, '#ff3b30'); P(-3, -8, 6, 6, '#6b5f7a'); P(-6, -7, 3, 1, '#93c068'); P(-3, -2, 2, 3, '#4a4058'); P(1, -2, 2, 3, '#4a4058');
+  } else {
+    g.save(); g.translate(x, y + bob); g.lineWidth = 3; g.strokeStyle = OUT;
+    g.fillStyle = '#6b5f7a'; g.beginPath(); g.roundRect(-16, -44, 32, 40, 10); g.fill(); g.stroke();
+    g.fillStyle = '#93c068'; g.beginPath(); g.arc(0, -58, 18, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-14, -34); g.lineTo(-42, -38); g.lineWidth = 10; g.stroke(); g.strokeStyle = '#93c068'; g.lineWidth = 6; g.stroke();
+    g.fillStyle = '#ff3b30'; g.beginPath(); g.arc(-7, -60, 3, 0, 7); g.arc(7, -60, 3, 0, 7); g.fill();
+    g.restore();
+  }
+}
+function runStrip(id, pixelMode) {
+  const cv = document.getElementById(id), g = cv.getContext('2d');
+  g.imageSmoothingEnabled = !pixelMode;
+  const W = cv.width, H = cv.height;
+  const bg = document.createElement('canvas'); bg.width = W; bg.height = H; street(bg.getContext('2d'), W, H, pixelMode);
+  let t0 = performance.now();
+  function frame(now) {
+    const t = (now - t0) / 1000;
+    g.drawImage(bg, 0, 0);
+    const lead = ((t * 120) % (W + 900)) - 200;
+    // zombies ahead
+    for (let i = 0; i < 4; i++) {
+      const zx = ((i * 330 + 900 - t * 40) % (W + 200) + W + 200) % (W + 200) - 100;
+      zombie(g, zx, 250 - (i % 2) * 70, t, pixelMode);
+    }
+    for (let i = 0; i < CHARS.length; i++) {
+      const x = lead - i * 105, y = 236 + Math.sin(t * 2 + i * .7) * 16;
+      const bob = Math.abs(Math.sin(t * 9 + i)) * -6;
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y + 4, 34, 8, 0, 0, 7); g.fill();
+      g.strokeStyle = i === 0 ? '#00e5c7' : 'rgba(0,229,199,.7)'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y + 2, 38, 10, 0, 0, 7); g.stroke();
+      if (pixelMode) g.drawImage(pCanv[i], x - 48, y - 120 + bob, 96, 120);
+      else if (wImgs[i].complete) g.drawImage(wImgs[i], x - 62, y - 176 + bob, 124, 186);
+      // muzzle flash
+      if (Math.sin(t * 7 + i * 1.9) > .93) {
+        g.fillStyle = '#fff3a0';
+        const fx = x + (pixelMode ? 52 : 50), fy = y - (pixelMode ? 52 : 74) + bob;
+        if (pixelMode) { g.fillRect(fx, fy - 6, 12, 12); g.fillRect(fx + 12, fy - 2, 8, 4); }
+        else { g.beginPath(); g.moveTo(fx, fy); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? 6 : 16; g.lineTo(fx + Math.cos(a) * rr, fy + Math.sin(a) * rr); } g.fill(); }
+      }
+    }
+    {
+      const ly = 236 + Math.sin(t * 2) * 16 - (pixelMode ? 132 : 186);
+      g.font = '900 22px Pretendard, "Noto Sans KR", sans-serif'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = OUT; g.fillStyle = '#00e5c7';
+      g.strokeText('나', lead, ly); g.fillText('나', lead, ly);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+runStrip('wstrip', false);
+runStrip('pstrip', true);
+
+// tabs
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  const v = b.dataset.show;
+  document.getElementById('webtoon').classList.toggle('hidden', v === 'pixel');
+  document.getElementById('pixel').classList.toggle('hidden', v === 'webtoon');
+});
+</script>
+</body>
+</html>
