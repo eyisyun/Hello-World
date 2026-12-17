@@ -14,7 +14,7 @@ namespace LastLine
         public Transform camTarget;
         public CinemachineCamera vcam;
         [Header("Camera")]
-        public float baseOrtho = 8.5f;
+        public float baseOrtho = 7.2f;
         public float orthoPerMember = 0.07f;
         public float maxOrtho = 13.5f;
 
@@ -103,9 +103,11 @@ namespace LastLine
             float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
 
             // void beyond the map, then the tiled asphalt
-            var outside = MakeSR("Outside", town, A.square, S_GROUND - 5, Palette.Void);
+            // beyond the map: the same asphalt, sunk into darkness
+            var outside = MakeSR("Outside", town, A.ground, S_GROUND - 5, Palette.Void * 1.6f);
+            outside.drawMode = SpriteDrawMode.Tiled;
+            outside.size = new Vector2((W + 4000) / PxPerUnit, (H + 4000) / PxPerUnit);
             outside.transform.localPosition = W2U(new Vector2(W / 2, H / 2));
-            SizePx(outside, W + 4000, H + 4000);
 
             var g = MakeSR("Ground", town, A.ground, S_GROUND, Color.white);
             g.drawMode = SpriteDrawMode.Tiled;
@@ -149,7 +151,7 @@ namespace LastLine
                 (new Vector2(-bw / 2, H / 2), new Vector2(bw, H)), (new Vector2(W + bw / 2, H / 2), new Vector2(bw, H)),
             })
             {
-                var b = MakeSR("Border", town, A.square, S_ROAD + 5, Palette.Border.Hdr(1.4f));
+                var b = MakeSR("Border", town, A.square, S_ROAD + 5, Palette.Border * 0.85f);
                 b.transform.localPosition = W2U(pos);
                 SizePx(b, size.x, size.y);
             }
@@ -166,7 +168,7 @@ namespace LastLine
                 var p = new Vector2(R(60, W - 60), R(60, H - 60));
                 float roll = R(0, 1);
                 if (roll < 0.30f) Prop(town, A.grass, p, R(26, 44), R(0, 360), S_DECAL, Color.white);
-                else if (roll < 0.40f) Prop(town, A.puddle, p, R(70, 130), R(0, 360), S_DECAL, Color.white.WithA(0.85f));
+                else if (roll < 0.36f) Prop(town, A.puddle, p, R(70, 130), R(0, 360), S_DECAL, Color.white.WithA(0.85f));
                 else if (roll < 0.47f) Prop(town, A.blood, p, R(40, 70), R(0, 360), S_DECAL, Color.white.WithA(0.7f));
                 else if (OnRoad(p))
                 {
@@ -176,8 +178,8 @@ namespace LastLine
                 else if (roll < 0.62f) Prop(town, A.crate, p, R(30, 40), R(-20, 20), S_PROP, Color.white, true);
                 else if (roll < 0.70f) Prop(town, A.barrel, p, R(28, 34), R(0, 360), S_PROP, Color.white, true);
                 else if (roll < 0.80f) Prop(town, A.rock, p, R(30, 52), R(0, 360), S_PROP, Color.white, true);
-                else if (roll < 0.92f) Prop(town, A.bush, p, R(60, 90), R(0, 360), S_TALL - 1, Color.white, true);
-                else Prop(town, A.tree, p, R(120, 170), R(0, 360), S_TALL, Color.white, true);
+                else if (roll < 0.92f) Prop(town, A.bush, p, R(60, 90), R(0, 360), S_PROP + 2, Color.white, true);
+                else Prop(town, A.tree, p, R(120, 170), R(0, 360), S_PROP + 3, Color.white, true);
             }
         }
 
@@ -589,7 +591,7 @@ namespace LastLine
             v.body.color = Color.white.WithA(blink ? 0.35f : 1f);
 
             float pulse = 0.5f + 0.5f * Mathf.Sin(t * 4f + v.seed);
-            v.glow.color = rc.WithA((T.Rar == 3 ? 0.55f : 0.32f) + 0.12f * pulse);
+            v.glow.color = rc.WithA(new[] { 0.10f, 0.26f, 0.34f, 0.55f }[T.Rar] + 0.1f * pulse);
             SizePx(v.glow, (T.Rar == 3 ? 120 : 86) + 10 * pulse);
             v.glow.transform.localPosition = Vector3.zero;
             v.ring.color = (T.Rar >= 2 ? rc.Hdr(1.6f) : rc).WithA(0.85f);
