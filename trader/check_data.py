@@ -19,7 +19,7 @@ def main():
     reg = {s.date: s for s in sessions if s.name == "regular"}
     for sym in syms:
         print(f"\n===== {sym} =====")
-        d = daily[sym]
+        d = daily[sym]["close"]
         chg = d.pct_change()
         big = chg[chg.abs() > 0.35]
         print("일봉 최근 종가:", ", ".join(f"{i}: {v:.2f}" for i, v in d.tail(3).items()))

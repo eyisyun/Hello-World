@@ -57,16 +57,16 @@ def load_toss(cfg, symbols: list[str], days: int, interval: str, refresh: bool =
 
 
 def load_toss_daily(cfg, symbols: list[str], refresh: bool = False) -> dict:
-    """정규장 일봉 종가 {symbol: Series(date→close)}"""
+    """정규장 일봉 {symbol: DataFrame(open/high/low/close, 인덱스=date)}"""
     from .broker.toss import TossBroker
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     tb, out = None, {}
     for s in symbols:
-        f = CACHE_DIR / f"{s}_daily.pkl"
+        f = CACHE_DIR / f"{s}_dailybars.pkl"
         if not refresh and f.exists() and time.time() - f.stat().st_mtime < MAX_AGE_HOURS * 3600:
             out[s] = pd.read_pickle(f)
         else:
             tb = tb or TossBroker(cfg)
-            out[s] = tb.get_daily_closes(s)
+            out[s] = tb.get_daily_bars(s)
             out[s].to_pickle(f)
     return out

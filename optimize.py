@@ -37,11 +37,17 @@ GRID = {
 MIN_TRAIN_TRADES = 15
 MIN_TEST_TRADES = 8
 
-DIP_GRID = {
+DIP_GRID = {   # pct 모드
     "levels": [(0.05, 0.10, 0.15), (0.08, 0.13, 0.18), (0.10, 0.15, 0.20)],
     "take_profit": [0.03, 0.04, 0.05, 0.06, 0.07, 0.08],
     "stop_loss": [0.0, 0.10, 0.20],
     "max_hold_days": [0, 5],
+}
+SUPPORT_GRID = {   # support 모드
+    "pivot_k": [2, 3, 5],
+    "support_tol": [0.01, 0.02],
+    "take_profit": [0.03, 0.04, 0.05, 0.06, 0.07, 0.08],
+    "break_stop": [False, True],
 }
 
 _G: dict = {}
@@ -97,7 +103,6 @@ def dfmt(s: dict) -> str:
 
 
 def dip_optimize(a, cfg):
-    from trader.dip import DipParams
     from trader.history import load_toss, load_toss_daily
     data, all_sessions = load_toss(cfg, a.symbols, a.days, "1m", refresh=a.refresh)
     daily = load_toss_daily(cfg, a.symbols, refresh=a.refresh)
@@ -112,7 +117,10 @@ def dip_optimize(a, cfg):
     test = [s for s in sessions if s.date >= cut]
     print(f"\n학습 기간: {dates[0]} ~ {train[-1].date} / 검증 기간: {cut} ~ {dates[-1]}")
     print(f"세션: {', '.join(sorted(wanted))} / 종목: {', '.join(data)} / 운용 한도 ${cfg.bot_capital:,.0f}")
-    combos = [DipParams(*vals) for vals in itertools.product(*DIP_GRID.values())]
+    from dataclasses import replace as _rep
+    base0 = cfg.dip_params()
+    grid = SUPPORT_GRID if base0.mode == "support" else DIP_GRID
+    combos = [_rep(base0, **dict(zip(grid, vals))) for vals in itertools.product(*grid.values())]
     cfg_vals = dict(capital=cfg.bot_capital, commission=cfg.commission_rate)
     workers = max(1, (os.cpu_count() or 2) - 1)
     print(f"\n설정 {len(combos)}개 시험 중 (CPU {workers}개, 몇 분 걸려요)...", flush=True)
@@ -120,7 +128,7 @@ def dip_optimize(a, cfg):
     with ProcessPoolExecutor(workers, initializer=_dip_init, initargs=(data, daily, train, test, cfg_vals)) as ex:
         for i, r in enumerate(ex.map(_dip_job, combos, chunksize=2), 1):
             results.append(r)
-            if i % 18 == 0 or i == len(combos):
+            if i % 12 == 0 or i == len(combos):
                 print(f"  {i}/{len(combos)} 완료 ({time.time() - t0:.0f}초)", flush=True)
     _dip_init(data, daily, train, test, cfg_vals)
     base = cfg.dip_params()
@@ -140,13 +148,20 @@ def dip_optimize(a, cfg):
 
     passed = [(p, tr, te) for p, tr, te in rows if tr["total"] > 0 and te["total"] > 0 and tr["n"] >= 3 and te["n"] >= 2]
     print("\n===== 판정 =====")
-    if not passed:
+    if not passed and all(te["n"] == 0 and te["open"] == 0 for _, _, te in rows):
+        print("➖ 검증 기간에 매수 조건(구간 안 지지선)이 한 번도 안 맞았어요. 판단할 거래가 없어요.")
+        print("   → --days 를 늘려 더 긴 기간으로 다시 시험하세요 (예: --days 120).")
+    elif not passed:
         print("❌ 학습·검증 기간 모두에서 번 설정이 없어요. 이 규칙은 이 기간에 통하지 않았어요.")
     else:
         p, tr, te = max(passed, key=lambda x: x[2]["total"])
         print(f"✅ 후보 {len(passed)}개. 검증 성적이 가장 좋은 설정: {p.label()}")
-        print(f"   .env 에 넣을 값:\n   DIP_LEVELS={','.join(f'{x * 100:g}' for x in p.levels)}\n"
-              f"   TAKE_PROFIT={p.take_profit * 100:g}\n   STOP_LOSS={p.stop_loss * 100:g}\n   MAX_HOLD_DAYS={p.max_hold_days}")
+        if p.mode == "support":
+            print(f"   .env 에 넣을 값:\n   PIVOT_DAYS={p.pivot_k}\n   SUPPORT_TOL={p.support_tol * 100:g}\n"
+                  f"   TAKE_PROFIT={p.take_profit * 100:g}\n   BREAK_STOP={'true' if p.break_stop else 'false'}")
+        else:
+            print(f"   .env 에 넣을 값:\n   DIP_LEVELS={','.join(f'{x * 100:g}' for x in p.levels)}\n"
+                  f"   TAKE_PROFIT={p.take_profit * 100:g}\n   STOP_LOSS={p.stop_loss * 100:g}\n   MAX_HOLD_DAYS={p.max_hold_days}")
         if te["n"] + tr["n"] < 20:
             print(f"   ⚠️ 거래가 {tr['n'] + te['n']}번뿐이라 '우연히 맞았을' 가능성이 커요 (랜덤 데이터로도 이 정도는 통과해요).")
             print("      --days 를 늘려 더 긴 기간으로 다시 확인하세요 (예: --days 120).")

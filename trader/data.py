@@ -67,9 +67,11 @@ class YahooData:
             raise RuntimeError(f"{symbol} 현재가 조회 실패")
         return float(df["close"].iloc[-1])
 
-    def get_daily_closes(self, symbol: str) -> pd.Series:
+    def get_daily_bars(self, symbol: str) -> pd.DataFrame:
         import yfinance as yf
-        df = yf.download(symbol, interval="1d", period="3mo", progress=False, auto_adjust=False)
+        df = yf.download(symbol, interval="1d", period="6mo", progress=False, auto_adjust=False)
         if isinstance(df.columns, pd.MultiIndex):
             df.columns = df.columns.get_level_values(0)
-        return pd.Series(df["Close"].values, index=[d.date() for d in df.index])
+        df = df.rename(columns=str.lower)[["open", "high", "low", "close"]]
+        df.index = [d.date() for d in df.index]
+        return df

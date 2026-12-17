@@ -223,5 +223,6 @@ def test_extended_limit_order_and_cancel(broker, monkeypatch):
 
 def test_daily_closes(broker):
     import datetime as dt
-    d = broker().get_daily_closes("SOXL")
-    assert list(d.index) == [dt.date(2026, 12, 14), dt.date(2026, 12, 15)] and d.iloc[-1] == 40.5
+    d = broker().get_daily_bars("SOXL")
+    assert list(d.index) == [dt.date(2026, 12, 14), dt.date(2026, 12, 15)]
+    assert d["close"].iloc[-1] == 40.5 and d["low"].iloc[0] == 41

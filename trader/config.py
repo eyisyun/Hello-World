@@ -43,6 +43,15 @@ class Config:
     # 전략 선택: dip(하락 분할매수) / orb(시가 범위 돌파 단타)
     strategy: str = field(default_factory=lambda: os.getenv("STRATEGY", "dip").strip().lower())
     # 하락 분할매수 설정
+    dip_mode: str = field(default_factory=lambda: os.getenv("DIP_MODE", "support").strip().lower())
+    dip_zone: tuple = field(default_factory=lambda: tuple(
+        float(x) / 100 for x in os.getenv("DIP_ZONE", "8,18").split(",") if x.strip()))
+    support_tol: float = field(default_factory=lambda: _f("SUPPORT_TOL", 1.5) / 100)
+    pivot_days: int = field(default_factory=lambda: _i("PIVOT_DAYS", 3))
+    support_lookback: int = field(default_factory=lambda: _i("SUPPORT_LOOKBACK", 60))
+    max_buys: int = field(default_factory=lambda: _i("MAX_BUYS", 3))
+    break_pct: float = field(default_factory=lambda: _f("BREAK_PCT", 3) / 100)
+    break_stop: bool = field(default_factory=lambda: _b("BREAK_STOP", False))
     dip_levels: tuple = field(default_factory=lambda: tuple(
         float(x) / 100 for x in os.getenv("DIP_LEVELS", "8,13,18").split(",") if x.strip()))
     take_profit: float = field(default_factory=lambda: _f("TAKE_PROFIT", 5) / 100)
@@ -78,8 +87,10 @@ class Config:
 
     def dip_params(self):
         from .dip import DipParams
-        return DipParams(levels=self.dip_levels, take_profit=self.take_profit,
-                         stop_loss=self.stop_loss, max_hold_days=self.max_hold_days)
+        return DipParams(mode=self.dip_mode, levels=self.dip_levels, zone=self.dip_zone,
+                         support_tol=self.support_tol, pivot_k=self.pivot_days, lookback=self.support_lookback,
+                         max_buys=self.max_buys, break_pct=self.break_pct, break_stop=self.break_stop,
+                         take_profit=self.take_profit, stop_loss=self.stop_loss, max_hold_days=self.max_hold_days)
 
     def strategy_params(self):
         from .strategy import StrategyParams
