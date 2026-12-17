@@ -23,6 +23,10 @@ def status(eng: DipEngine, cfg: Config):
     sess = eng.current_session(now)
     date = sess.date if sess else now.date().isoformat()
     print(f"현재 세션: {sess.label if sess else '장 쉬는 시간'} / 설정: {eng.p.label()}\n")
+    try:
+        eng.user_held = set(eng.broker.get_holdings()) - set(eng.positions)
+    except Exception:  # noqa: BLE001
+        pass
     for sym in cfg.symbols:
         d = eng.daily(sym, date)
         ref = prev_close(d, date)
