@@ -68,6 +68,13 @@ def levels_hit(p: DipParams, anchor: float, low: float, filled: list) -> list[in
     return [i for i, lv in enumerate(p.levels) if i not in filled and low <= level_price(anchor, lv)]
 
 
+MAX_SANE_DROP = 0.45   # 하루 -45% 넘는 하락은 액면분할/데이터 오류로 보고 매수하지 않음
+
+
+def abnormal_drop(ref: float | None, price: float) -> bool:
+    return bool(ref) and price < ref * (1 - MAX_SANE_DROP)
+
+
 def held_days(opened: str, today: str) -> int:
     return int(np.busday_count(opened, today)) if opened and today else 0
 
@@ -179,6 +186,8 @@ def run_dip_backtest(data: dict[str, pd.DataFrame], daily: dict[str, pd.Series],
                 anchor = pos.anchor if pos else refs[sym]
                 if not anchor:
                     continue
+                if abnormal_drop(refs[sym], l):
+                    continue  # 비정상 하락(분할/오류 의심) → 매수 안 함
                 for i in levels_hit(p, anchor, l, pos.filled if pos else []):
                     fill = min(o, level_price(anchor, p.levels[i])) * (1 + slip)
                     invested = sum(x.cost for x in positions.values())
@@ -214,6 +223,7 @@ class DipEngine:
         self._sessions: list[Session] = []
         self._sessions_at = 0.0
         self._refs: dict[str, tuple[str, float | None]] = {}
+        self._warned: dict[str, str] = {}
         self._load()
 
     def _save(self):
@@ -284,8 +294,15 @@ class DipEngine:
                     continue
             if self.cooldown.get(sym) == sess.date:
                 continue
-            anchor = pos.anchor if pos else self.ref_price(sym, sess.date)
+            ref = self.ref_price(sym, sess.date)
+            anchor = pos.anchor if pos else ref
             if not anchor:
+                continue
+            if abnormal_drop(ref, px):
+                if self._warned.get(sym) != sess.date:
+                    self._warned[sym] = sess.date
+                    self.notifier.send(f"⚠️ {sym} 전날 종가 {ref:.2f} 대비 {px / ref - 1:.0%} — 액면분할/데이터 오류 의심, "
+                                       f"매수하지 않음. 토스 앱에서 직접 확인하세요.")
                 continue
             hits = levels_hit(self.p, anchor, px, pos.filled if pos else [])
             if not hits:

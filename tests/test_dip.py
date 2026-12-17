@@ -147,3 +147,20 @@ def test_engine_never_touches_user_holdings(tmp_path, monkeypatch):
     eng = DipEngine(_cfg(), b, DipParams())
     eng.step(sess.start + timedelta(minutes=5))
     assert b.orders == [] and "SOXL" in eng.user_held
+
+
+def test_abnormal_drop_not_bought():
+    s1 = regular_only("2026-12-14")
+    # 전날 100 → 오늘 48 (분할처럼 보이는 -52%) : 매수하면 안 됨
+    res = run_dip_backtest({"SOXL": bars(s1, [50, 49, 48])}, {"SOXL": daily(**{"2026_12_11": 100.0})},
+                           [s1], DipParams(), capital=900, commission=0, slippage=0, ext_slippage=0)
+    assert not res.trades and not res.open_positions
+
+
+def test_engine_abnormal_drop_alert(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    sess = regular_only("2026-12-14")
+    b = FakeBroker(sess, [50])
+    eng = DipEngine(_cfg(), b, DipParams())
+    eng.step(sess.start + timedelta(minutes=5))
+    assert b.orders == [] and eng._warned["SOXL"] == "2026-12-14"
