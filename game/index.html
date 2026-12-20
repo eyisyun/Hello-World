@@ -16,6 +16,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #hud{position:absolute;inset:0 0 auto 0;padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;pointer-events:none}
 #score{font:44px/1 "Black Han Sans",sans-serif;color:var(--gold);text-shadow:0 3px 0 #0006}
 #best{font-size:13px;opacity:.9}
+#tbadge{display:inline-block;margin-top:4px;background:var(--mint);color:#0b4d33;text-shadow:none;font-weight:800;font-size:12px;border-radius:6px;padding:1px 8px}
+#tbadge[hidden]{display:none}
 #hud{text-shadow:0 1px 3px #000c,0 0 2px #000}
 #mute{background:#0006!important}
 #mute{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:0;background:#ffffff1a;color:var(--ink);font:800 13px "Noto Sans KR",sans-serif;cursor:pointer}
@@ -91,7 +93,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="stage">
   <canvas id="c"></canvas>
   <div id="hud">
-    <div><div id="score">0</div><div id="best">최고 0</div></div>
+    <div><div id="score">0</div><div id="best">최고 0</div><div id="tbadge" hidden>테스트 중 · 코인/기록 없음</div></div>
     <button id="mute" aria-label="소리 켜기/끄기">소리</button>
     <div class="bars">
       <div class="bar" id="sb">스트레스<div><i></i></div></div>
@@ -141,7 +143,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         <button role="tab" id="tab-fx" aria-selected="true">터치 효과</button>
         <button role="tab" id="tab-bg" aria-selected="false">배경</button>
       </div>
-      <div class="tbar"><p id="tnote">테스트 모드: 코인 없이 모든 효과를 장착하고, 미리보기를 직접 문질러 볼 수 있어요. 구매 기록은 바뀌지 않아요.</p><button class="sw" id="testSw" aria-pressed="false">테스트 끔</button></div>
+      <div class="tbar"><p id="tnote">테스트 모드: 코인 없이 모든 효과를 장착해 게임에서 바로 써볼 수 있어요. 켜져 있는 동안은 코인과 기록이 쌓이지 않고, 끄면 원래 장착으로 돌아가요.</p><button class="sw" id="testSw" aria-pressed="false">테스트 끔</button></div>
       <button class="go alt" id="practice" hidden>연습 플레이 (무적, 코인 없음)</button>
       <div class="grid" id="grid"></div>
       <button class="go close" id="closeShop">닫기</button>
@@ -211,7 +213,7 @@ const pool=Object.entries(T).filter(([,v])=>v.w);
 let save={best:0,coins:0,fx:'basic',bg:'office',own:['fx:basic','bg:office']};
 try{const s=JSON.parse(localStorage.getItem('tg-save')||'null');if(s)Object.assign(save,s);else save.best=+localStorage.getItem('tg-best')||0;}catch(e){}
 let test=false;const tsel={fx:'basic',bg:'office'};
-const tOn=()=>test&&(state!=='play'||S.practice),curFx=()=>tOn()?tsel.fx:save.fx,curBg=()=>tOn()?tsel.bg:save.bg;
+const tOn=()=>test,curFx=()=>tOn()?tsel.fx:save.fx,curBg=()=>tOn()?tsel.bg:save.bg;
 function persist(){try{localStorage.setItem('tg-save',JSON.stringify(save));}catch(e){}}
 
 /* ---------- touch effects ---------- */
@@ -398,11 +400,11 @@ function update(rdt){
   if(S.stress>=100){S.stress=100;gameOver();}
 }
 const cheapest=()=>[...Object.entries(FX).map(([k,v])=>['fx:'+k,v]),...Object.entries(BG).map(([k,v])=>['bg:'+k,v])].filter(([k])=>!save.own.includes(k)).sort((a,b)=>a[1].p-b[1].p)[0];
-function gameOver(){state='over';sfx.over();const nb=S.score>save.best;if(nb)save.best=S.score;
-  const earned=Math.floor(S.score/15)+S.bonus;save.coins+=earned;persist();
+function gameOver(){state='over';sfx.over();const nb=!test&&S.score>save.best;if(nb)save.best=S.score;
+  const earned=test?0:Math.floor(S.score/15)+S.bonus;save.coins+=earned;persist();
   $('otitle').textContent=S.score>=25000?'오늘은 칼퇴!':'멘탈 붕괴';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent='직급: '+rankOf(S.score);
   $('obest').textContent=nb?'신기록이다!':'최고 기록 '+save.best.toLocaleString();$('s1').textContent=S.smashed;$('s2').textContent=S.maxCombo;$('s3').textContent=Math.floor(S.time)+'초';
-  $('oearn').textContent='이번 판 월급 +'+earned.toLocaleString()+' 코인';
+  $('oearn').textContent=test?'테스트 모드라 코인과 기록은 쌓이지 않았어요':'이번 판 월급 +'+earned.toLocaleString()+' 코인';
   const ch=cheapest();$('nudge').textContent=!ch?'모든 아이템을 모았다!':save.coins>=ch[1].p?`「${ch[1].n}」 살 수 있다!`:`「${ch[1].n}」까지 ${(ch[1].p-save.coins).toLocaleString()} 코인`;
   coinUI();setTimeout(()=>{if(state==='over'&&$('shop').hidden){$('over').hidden=false;$('again').focus();}},700);}
 
@@ -476,7 +478,7 @@ $('tab-fx').onclick=()=>{tab='fx';renderShop();};$('tab-bg').onclick=()=>{tab='b
 $('shop0').onclick=()=>openShop('start');$('shop1').onclick=()=>openShop('over');$('closeShop').onclick=closeShop;
 coinUI();
 
-function begin(pr){pr=pr===true;audio();newGame();S.practice=pr;$('ptools').hidden=!pr;state='play';$('start').hidden=true;$('over').hidden=true;$('shop').hidden=true;last=performance.now();}
+function begin(pr){pr=pr===true;audio();newGame();S.practice=pr;$('ptools').hidden=!pr;$('tbadge').hidden=!test;state='play';$('start').hidden=true;$('over').hidden=true;$('shop').hidden=true;last=performance.now();}
 $('play').onclick=()=>begin();$('again').onclick=()=>begin();
 function endPractice(){state='menu';S.items=[];S.feverT=0;S.combo=0;$('ptools').hidden=true;shopFrom='start';$('shop').hidden=false;renderShop();}
 $('ptools').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||state!=='play')return;
