@@ -231,8 +231,18 @@ meet(c){rr(c,-32,-32,64,66,7);shape(c,'#fff');c.save();rr(c,-32,-32,64,20,7);c.c
   txt(c,'회의',0,-21,14,'#fff');txt(c,'또?',0,12,26,OUT);c.fillStyle=OUT;c.fillRect(-18,-38,5,12);c.fillRect(13,-38,5,12);},
 ot(c){c.rotate(.06);rr(c,-34,-34,68,68,3);shape(c,'#ffd23f');c.fillStyle='#e8b923';c.fillRect(-31,-31,62,9);
   txt(c,'오늘도',0,-10,12,'#7a5a00');txt(c,'야근',0,14,28,'#e0342a');},
-chat(c){c.beginPath();c.ellipse(0,-4,40,26,0,0,7);c.moveTo(-14,18);c.lineTo(-24,34);c.lineTo(0,20);shape(c,'#cfe8ff');
-  txt(c,'잠깐',0,-12,14,OUT);txt(c,'시간 돼?',0,6,14,OUT);},
+chat(c){const x0=-40,x1=42,y0=-34,y1=12,r=15;
+  c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x1,y0,x1,y1,r);c.arcTo(x1,y1,x0,y1,r);c.lineTo(x0+22,y1);c.quadraticCurveTo(x0+12,y1+12,x0-4,y1+17);c.quadraticCurveTo(x0+4,y1+6,x0,y1-12);c.arcTo(x0,y0,x1,y0,r);c.closePath();
+  const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#f4faff');g.addColorStop(1,'#b5d9ff');c.fillStyle=g;c.fill();c.lineWidth=3;c.lineJoin='round';c.strokeStyle=OUT;c.stroke();
+  c.fillStyle='rgba(255,255,255,.9)';rr(c,x0+10,y0+5,34,4,2);c.fill();c.beginPath();c.arc(x0+50,y0+7,2,0,7);c.fill();
+  txt(c,'잠깐',1,-21,12,'#4a5a78');txt(c,'시간 돼?',1,-3,17,OUT);
+  c.beginPath();c.arc(x1-2,y0+2,9,0,7);shape(c,'#e0342a',2.5);txt(c,'1',x1-2,y0+3,11,'#fff');
+  rr(c,x1-42,y1+6,42,13,6.5);c.fillStyle='rgba(20,22,30,.72)';c.fill();txt(c,'오후 5:59',x1-21,y1+13,9,'#fff');
+  c.save();c.translate(-41,33);c.fillStyle='#3a4a6b';c.beginPath();c.arc(0,15,13,Math.PI,0);c.fill();
+  c.beginPath();c.arc(0,0,11,0,7);shape(c,'#ffd8b0',2.5);
+  c.fillStyle=OUT;c.beginPath();c.arc(0,-1,11,Math.PI*1.08,Math.PI*1.92);c.quadraticCurveTo(2,-7,-9,-6);c.closePath();c.fill();
+  c.lineWidth=1.8;c.beginPath();c.moveTo(-6,-3);c.lineTo(-2,-1.5);c.moveTo(6,-3);c.lineTo(2,-1.5);c.stroke();
+  c.beginPath();c.arc(-3.5,1.5,1.3,0,7);c.arc(3.5,1.5,1.3,0,7);c.fill();c.beginPath();c.moveTo(-3,6);c.quadraticCurveTo(0,4.5,3,6);c.stroke();c.restore();},
 boss(c,o){rr(c,-56,-36,40,14,4);shape(c,'#a5162a');rr(c,-56,-28,112,72,8);shape(c,'#d7263d');
   const lb=o&&o.label||'긴급';txt(c,lb,0,4,lb.length>2?24:36,'#fff');txt(c,o&&o.sub||'오늘까지',0,30,12,'#ffd9de');
   if(o){const f=o.hp/o.max;rr(c,-46,52,92,10,5);shape(c,'#00000066',2);if(f>0){rr(c,-44,54,88*f,6,3);c.fillStyle='#ffd23f';c.fill();}}},
