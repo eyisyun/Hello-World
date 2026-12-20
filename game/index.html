@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>퇴근 박살</title>
-<meta name="claude:search" content="직장인 스트레스 해소용 아케이드 게임. 위에서 쏟아지는 보고서, 메일, 회의, 야근 쪽지를 탭하거나 드래그로 베어 부수며 콤보와 피버를 쌓고, 연차는 지켜야 한다. 판마다 코인을 모아 상점에서 불꽃, 번개, 벚꽃 같은 터치 효과와 노을, 해변, 우주 같은 배경을 사서 장착한다. 과일 베기류 캐주얼 슬래시 게임과 비슷하다.">
+<meta name="claude:search" content="직장인 스트레스 해소용 아케이드 게임. 위에서 쏟아지는 보고서, 메일, 회의, 야근 쪽지를 탭하거나 드래그로 베어 부수며 콤보와 피버를 쌓고, 연차는 지켜야 한다. 월요일부터 금요일까지 요일별 스테이지를 깨고 매일 18시 보스를 처리해 퇴근하며, 코인을 모아 상점에서 불꽃, 번개, 벚꽃 같은 터치 효과와 노을, 해변, 우주 같은 배경을 사서 장착한다. 과일 베기류 캐주얼 슬래시 게임과 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -28,6 +28,24 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #vib[aria-pressed=false]{opacity:.5;text-decoration:line-through}
 #toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:#000c;color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:800;pointer-events:none;max-width:90%;text-align:center}
 #toast[hidden]{display:none}
+.dayrow{grid-column:1/-1;display:flex;align-items:center;gap:8px;max-width:560px;font-size:14px;font-weight:800}
+.dayrow b{font:20px/1 "Black Han Sans",sans-serif;color:#fff}
+#clock{color:var(--gold);min-width:5.5em}
+.dbar{flex:1;height:8px;border-radius:4px;background:#00000055;overflow:hidden}
+.dbar i{display:block;height:100%;width:0;background:#8fd3ff;border-radius:4px}
+.dayrow.boss #clock{color:#ff8a7a}.dayrow.boss .dbar i{background:var(--hot)}
+#banner{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:min(92%,520px)}
+#banner[hidden]{display:none}
+#banner b{display:block;font:56px/1.05 "Black Han Sans",sans-serif;color:#fff;text-shadow:0 4px 0 #0008}
+#banner span{display:inline-block;margin-top:10px;background:#000b;color:var(--gold);border-radius:12px;padding:8px 14px;font-weight:800;font-size:15px}
+.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0 8px}
+.days button{min-height:56px;border:0;border-radius:12px;background:#fff;color:#1b1b1b;font:22px/1 "Black Han Sans",sans-serif;cursor:pointer;padding:4px 0}
+.days button small{display:block;font:800 10px/1.3 "Noto Sans KR",sans-serif;margin-top:3px;color:#888}
+.days button.done small{color:#1f8a5b}
+.days button[aria-pressed=true]{background:#1b1b1b;color:var(--gold)}
+.days button[aria-pressed=true] small{color:#ddd}
+.days button:disabled{opacity:.35;cursor:not-allowed}
+#dtip{font-size:14px;min-height:2.6em;margin:0 0 6px}
 .stack2{display:grid;gap:10px;margin-top:14px}
 .stack2 .go{width:100%}
 button{-webkit-tap-highlight-color:transparent}
@@ -109,22 +127,36 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <div class="bar" id="sb">스트레스<div><i></i></div></div>
       <div class="bar" id="fb">피버<div><i></i></div></div>
     </div>
+    <div class="dayrow" id="dayrow"><b id="dayName">월요일</b><span id="clock">09:00</span><div class="dbar"><i id="dfill"></i></div></div>
   </div>
   <div id="toast" hidden></div>
+  <div id="banner" hidden><b id="bn1"></b><span id="bn2"></span></div>
   <div id="ptools" hidden>
-    <button data-a="fever">피버</button><button data-a="boss">긴급</button><button data-a="quit">사직서</button><button data-a="coffee">커피</button><button data-a="gold">월급</button><button data-a="vac">연차</button><button data-a="stress">스트레스 0</button><button class="end" data-a="end">종료</button>
+    <button data-a="fever">피버</button><button data-a="boss">긴급</button><button data-a="quit">사직서</button><button data-a="coffee">커피</button><button data-a="gold">월급</button><button data-a="vac">연차</button><button data-a="stack">뭉치</button><button data-a="ping">알림</button><button data-a="call">전화</button><button data-a="skip">18시로</button><button data-a="stress">스트레스 0</button><button class="end" data-a="end">종료</button>
   </div>
   <div class="ov" id="start">
     <div class="card">
       <h1>퇴근 박살</h1>
       <p>쏟아지는 업무를 <b>탭하거나 드래그로 베어</b> 부숴라.<br>바닥에 떨어지면 스트레스가 쌓인다.</p>
+      <div class="days" id="days"></div>
+      <p id="dtip"></p>
       <div class="legend" id="legend"></div>
       <div><span class="coins" id="c0">0</span></div>
       <div class="row">
         <button class="go" id="play">부수러 가기</button>
         <button class="go alt" id="shop0">상점</button>
       </div>
-      <p class="note">콤보를 이으면 점수 배율이 오르고, 피버가 차면 7초간 3배. 판이 끝나면 점수만큼 코인을 받는다.</p>
+      <p class="note">월요일부터 금요일까지, 매일 18시에 나오는 보스를 처리하면 퇴근. 콤보 배율은 최대 4배, 피버는 6초간 2배. 퇴근하거나 쓰러지면 점수만큼 코인을 받는다.</p>
+    </div>
+  </div>
+  <div class="ov" id="clearOv" hidden>
+    <div class="card">
+      <h2 id="ctitle">퇴근!</h2>
+      <div class="big" id="cscore">0</div>
+      <div class="earn" id="cearn"></div>
+      <div><span class="coins" id="c3">0</span></div>
+      <p id="cnext"></p>
+      <div class="stack2"><button class="go" id="nextDay">다음 날 출근</button><button class="go alt" id="clearMenu">메뉴로 나가기</button></div>
     </div>
   </div>
   <div class="ov" id="pauseOv" hidden>
@@ -202,8 +234,17 @@ ot(c){c.rotate(.06);rr(c,-34,-34,68,68,3);shape(c,'#ffd23f');c.fillStyle='#e8b92
 chat(c){c.beginPath();c.ellipse(0,-4,40,26,0,0,7);c.moveTo(-14,18);c.lineTo(-24,34);c.lineTo(0,20);shape(c,'#cfe8ff');
   txt(c,'잠깐',0,-12,14,OUT);txt(c,'시간 돼?',0,6,14,OUT);},
 boss(c,o){rr(c,-56,-36,40,14,4);shape(c,'#a5162a');rr(c,-56,-28,112,72,8);shape(c,'#d7263d');
-  txt(c,'긴급',0,4,36,'#fff');txt(c,'오늘까지',0,30,12,'#ffd9de');
+  const lb=o&&o.label||'긴급';txt(c,lb,0,4,lb.length>2?24:36,'#fff');txt(c,o&&o.sub||'오늘까지',0,30,12,'#ffd9de');
   if(o){const f=o.hp/o.max;rr(c,-46,52,92,10,5);shape(c,'#00000066',2);if(f>0){rr(c,-44,54,88*f,6,3);c.fillStyle='#ffd23f';c.fill();}}},
+stack(c){for(let i=2;i>=0;i--){c.save();c.translate(i*5-5,6-i*6);c.rotate((i-1)*.08);rr(c,-30,-36,60,72,4);shape(c,'#fbf8f0');c.fillStyle='#c9c3b2';for(let j=0;j<3;j++)c.fillRect(-20,-8+j*10,40,3);c.restore();}
+  txt(c,'뭉치',-5,-20,15,OUT);c.beginPath();c.arc(26,-34,13,0,7);shape(c,'#ff5a36',2.5);txt(c,'x3',26,-33,12,'#fff');},
+ping(c){c.beginPath();c.moveTo(-22,16);c.quadraticCurveTo(-22,-26,0,-26);c.quadraticCurveTo(22,-26,22,16);c.lineTo(28,22);c.lineTo(-28,22);c.closePath();shape(c,'#ffb347');
+  c.beginPath();c.arc(0,27,6,0,7);shape(c,'#ffb347',2.5);txt(c,'알림',0,0,14,OUT);c.beginPath();c.arc(20,-22,12,0,7);shape(c,'#e0342a',2.5);txt(c,'+1',20,-21,11,'#fff');},
+call(c){c.strokeStyle='#ffd23f';c.lineWidth=3;for(const a of[0,Math.PI]){c.beginPath();c.arc(0,0,40,a-.5,a+.5);c.stroke();c.beginPath();c.arc(0,0,48,a-.4,a+.4);c.stroke();}
+  rr(c,-22,-36,44,72,8);shape(c,'#2b2f3a');rr(c,-17,-28,34,50,3);c.fillStyle='#e0342a';c.fill();txt(c,'전화',0,-12,13,'#fff');txt(c,'긴급',0,6,11,'#ffd9de');c.beginPath();c.arc(0,29,3.5,0,7);c.fillStyle='#999';c.fill();},
+fboss(c,o){rr(c,-80,-52,56,18,5);shape(c,'#7a0f1d');rr(c,-80,-40,160,100,10);shape(c,'#b0172b');
+  txt(c,'금요일',0,-16,22,'#ffd9de');txt(c,'17:59',0,14,40,'#fff');txt(c,'긴급 업무',0,44,14,'#ffd23f');
+  if(o){const f=o.hp/o.max;rr(c,-66,70,132,12,6);shape(c,'#00000066',2);if(f>0){rr(c,-64,72,128*f,8,4);c.fillStyle='#ffd23f';c.fill();}}},
 coffee(c){c.beginPath();c.moveTo(-22,-14);c.lineTo(22,-14);c.lineTo(16,30);c.lineTo(-16,30);c.closePath();shape(c,'#fff');
   c.fillStyle='#8a5a3b';c.fillRect(-19,-2,38,14);c.beginPath();c.arc(26,6,9,-1.3,1.3);c.lineWidth=4;c.stroke();
   c.strokeStyle='#ffffffaa';c.lineWidth=3;for(let i=-1;i<2;i++){c.beginPath();c.moveTo(i*10,-20);c.quadraticCurveTo(i*10+6,-28,i*10,-36);c.stroke();}
@@ -228,12 +269,16 @@ coffee:{r:34,pts:20,miss:0,w:3,col:['#8a5a3b','#fff']},
 quit:{r:38,pts:50,miss:0,w:1.4,min:20,col:['#fff','#e0342a']},
 gold:{r:40,pts:300,miss:0,w:2.6,col:['#ffc93c','#fff3b0','#fff']},
 vac:{r:40,pts:0,miss:-8,w:5,min:12,col:['#3ddc97','#0b4d33']},
-boss:{r:62,pts:250,miss:35,w:0,col:['#d7263d','#a5162a','#fff']}
+boss:{r:62,pts:250,miss:35,w:0,col:['#d7263d','#a5162a','#fff']},
+stack:{r:46,pts:15,miss:12,w:0,col:['#fbf8f0','#d9d4c4','#ff5a36']},
+ping:{r:34,pts:20,miss:8,w:0,col:['#ffb347','#e0342a','#fff']},
+call:{r:40,pts:20,miss:12,w:0,col:['#e0342a','#2b2f3a','#ffd23f']},
+fboss:{r:84,pts:3000,miss:45,w:0,col:['#b0172b','#7a0f1d','#ffd23f','#fff']}
 };
 const pool=Object.entries(T).filter(([,v])=>v.w);
 
 /* ---------- save ---------- */
-let save={vib:true,best:0,coins:0,fx:'basic',bg:'office',own:['fx:basic','bg:office']};
+let save={cleared:-1,vib:true,best:0,coins:0,fx:'basic',bg:'office',own:['fx:basic','bg:office']};
 try{const s=JSON.parse(localStorage.getItem('tg-save')||'null');if(s)Object.assign(save,s);else save.best=+localStorage.getItem('tg-best')||0;}catch(e){}
 let test=false;const tsel={fx:'basic',bg:'office'};
 const tOn=()=>test,curFx=()=>tOn()?tsel.fx:save.fx,curBg=()=>tOn()?tsel.bg:save.bg;
@@ -344,45 +389,66 @@ addEventListener('resize',resize);resize();
 
 /* ---------- state ---------- */
 let S=null,state='menu';
-function newGame(){S={practice:false,items:[],parts:[],floats:[],trail:[],score:0,combo:0,maxCombo:0,comboT:0,stress:0,fever:0,feverT:0,slowT:0,spawnT:.5,bossT:30,time:0,smashed:0,shake:0,flash:0,redFlash:0,stop:0,bonus:0};}
+const P1={report:26,mail:22,chat:18,meet:14,coffee:3,gold:2.5,vac:4};
+const DAYS=[
+{n:'월요일',s:'월',len:45,spd:[130,210],iv:[.7,.45],dbl:.05,mid:6,pool:P1,boss:['주간 회의','월요일 18시',15],bonus:50,tip:'월요병 출근. 18시에 주간 회의를 처리하면 퇴근!'},
+{n:'화요일',s:'화',len:55,spd:[160,250],iv:[.55,.36],dbl:.15,mid:10,pool:{...P1,ot:12,stack:10,quit:1},boss:['보고서 마감','화요일 18시',22],bonus:80,tip:'새 업무: 보고서 뭉치. 부수면 세 장으로 갈라진다'},
+{n:'수요일',s:'수',len:60,spd:[190,290],iv:[.45,.3],dbl:.22,mid:13,pool:{...P1,ot:12,stack:9,ping:14,quit:1.2},boss:['임원 보고','수요일 18시',30],bonus:120,tip:'새 업무: 알림. 좌우로 흔들리며 떨어진다'},
+{n:'목요일',s:'목',len:65,spd:[220,330],iv:[.38,.25],dbl:.3,mid:16,pool:{...P1,ot:13,stack:9,ping:12,call:13,quit:1.2},boss:['고객 클레임','목요일 18시',38],bonus:160,tip:'새 업무: 긴급 전화. 떨어질수록 빨라진다'},
+{n:'금요일',s:'금',len:75,spd:[250,380],iv:[.32,.2],dbl:.38,mid:18,pool:{...P1,ot:14,stack:10,ping:13,call:14,quit:1.4},final:true,bonus:300,tip:'최종 보스: 금요일 17시 59분의 긴급 업무. 버티면 주말!'}];
+const ENDLESS={n:'무한 야근',s:'야',pool:{...DAYS[4].pool,vac:5},tip:'끝없는 야근. 시간이 갈수록 계속 빨라진다'};
+const dayOf=i=>DAYS[i]||ENDLESS;
+const pad=n=>String(n).padStart(2,'0');
+function clock(){const d=DAYS[S.day];if(!d)return pad(Math.floor(S.dtime/60))+':'+pad(Math.floor(S.dtime%60));const m=Math.floor(540+Math.min(1,S.dtime/d.len)*540);return pad(Math.floor(m/60))+':'+pad(m%60);}
+function curSpeed(){const d=DAYS[S.day];if(!d)return Math.min(560,280+S.dtime*2.5);const p=Math.min(1,S.dtime/d.len);return d.spd[0]+(d.spd[1]-d.spd[0])*p;}
+function curIv(){const d=DAYS[S.day];if(!d)return Math.max(.14,.3-S.dtime*.002);const p=Math.min(1,S.dtime/d.len);return d.iv[0]+(d.iv[1]-d.iv[0])*p;}
+function newGame(sd){S={day:sd|0,dtime:0,phase:'work',midDone:false,settled:0,clearT:0,practice:false,items:[],parts:[],floats:[],trail:[],score:0,combo:0,maxCombo:0,comboT:0,stress:0,fever:0,feverT:0,slowT:0,spawnT:.5,bossT:30,time:0,smashed:0,shake:0,flash:0,redFlash:0,stop:0,bonus:0};}
 newGame();
 
 const MSG=[[10,'속 시원!'],[20,'개운하다!'],[30,'이게 힐링이지'],[50,'퇴근 각!'],[75,'무적의 직장인'],[100,'전설의 칼퇴'],[150,'회사가 무너진다'],[200,'퇴사의 신']];
-const RANK=[[0,'인턴'],[1500,'사원'],[4000,'대리'],[8000,'과장'],[15000,'차장'],[25000,'부장'],[40000,'이사'],[60000,'사장'],[100000,'퇴사의 신']];
+const RANK=[[0,'인턴'],[5000,'사원'],[15000,'대리'],[30000,'과장'],[50000,'차장'],[80000,'부장'],[120000,'이사'],[170000,'사장'],[250000,'퇴사의 신']];
 const rankOf=s=>RANK.filter(r=>s>=r[0]).pop()[1];
 
-function pick(){const avail=pool.filter(([,v])=>!v.min||S.time>=v.min),tot=avail.reduce((a,[,v])=>a+v.w,0);let r=R()*tot;for(const[k,v]of avail){if((r-=v.w)<=0)return k;}return 'report';}
-function spawn(kind){const t=kind||pick(),m=T[t].r,speed=Math.min(300,70+S.time*2.2)*(.8+R()*.4);
-  const it={t,x:m+R()*(W-m*2),y:-m-10,vx:(R()-.5)*40,vy:speed,rot:(R()-.5)*.6,vr:(R()-.5)*1.5,hp:1,max:1,cd:0,flash:0,sc:Math.min(1.15,Math.max(.8,W/520))};
-  if(t==='boss'){it.hp=it.max=8+Math.floor(S.time/40)*2;it.vy=45+S.time*.3;it.vr=0;it.rot=0;it.x=W/2+(R()-.5)*(W-160)*.6;}
-  S.items.push(it);}
+function pick(){const pl=dayOf(S.day).pool;let tot=0;for(const k in pl)tot+=pl[k];let r=R()*tot;for(const k in pl){if((r-=pl[k])<=0)return k;}return 'report';}
+function spawn(kind,o){const t=kind||pick(),m=T[t].r,speed=curSpeed()*(.8+R()*.4);
+  const it={t,x:m+R()*Math.max(1,W-m*2),y:-m-10,vx:(R()-.5)*40,vy:speed,rot:(R()-.5)*.6,vr:(R()-.5)*1.5,hp:1,max:1,cd:0,flash:0,sc:Math.min(1.15,Math.max(.8,W/520)),age:0};
+  if(t==='ping'){it.amp=40+R()*40;it.bx=Math.max(m+it.amp,Math.min(W-m-it.amp,it.x));it.ph=R()*6;it.vx=0;it.vy*=.85;}
+  if(t==='call'){it.vy*=.45;it.acc=260;it.vmax=speed*2.2;it.vr=0;}
+  if(t==='boss'){it.hp=it.max=o&&o.hp||(6+(S.day|0)*2);it.vy=45+(S.day|0)*6;it.vr=0;it.rot=0;it.x=W/2+(R()-.5)*(W-160)*.6;
+    if(o){it.label=o.label;it.sub=o.sub;it.dayBoss=!!o.day;if(o.day){it.cruise=36+S.day*5;it.vy=160;it.entry=true;}}}
+  if(t==='fboss'){it.hp=it.max=60;it.vy=160;it.cruise=20;it.entry=true;it.vx=110;it.vr=0;it.rot=0;it.x=W/2;it.dayBoss=true;it.shoot=1.5;}
+  S.items.push(it);return it;}
 
 function burst(x,y,cols,n,pow){for(let i=0;i<n;i++){const a=R()*6.28,s=(.3+R())*pow;S.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-pow*.4,life:.7+R()*.6,c:cols[i%cols.length],w:4+R()*9,h:3+R()*6,r:R()*6,vr:(R()-.5)*14,g:900});}}
 function fxBurst(parts,x,y,n,pow,id){const f=FX[id||curFx()];if(!f.sp)return;for(let i=0;i<n;i++){const a=R()*6.28,s=(.2+R())*pow,o=f.sp();parts.push(Object.assign({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.g>0?pow*.3:0),life:.6+R()*.7,r:R()*6,vr:(R()-.5)*8},o));}}
 function float(x,y,s,color,size){S.floats.push({x,y,s,color,size:size||22,life:1});}
 function shake(a){if(!reduce)S.shake=Math.max(S.shake,a);}
-const mult=()=>(1+Math.floor(S.combo/8))*(S.feverT>0?3:1);
+const mult=()=>Math.min(4,1+Math.floor(S.combo/25))*(S.feverT>0?2:1);
 
-function destroy(it){
+const isBoss=o=>o.t==='boss'||o.t==='fboss';
+function destroy(it,quiet){
   const i=S.items.indexOf(it);if(i<0)return;S.items.splice(i,1);
-  const d=T[it.t],sc=it.sc;
-  if(it.t==='vac'){S.combo=0;S.stress=Math.min(100,S.stress+18);S.redFlash=.5;burst(it.x,it.y,d.col,24,380);float(it.x,it.y,'연차를 부수다니!','#ff8a7a',24);sfx.bad();shake(10);return;}
+  const d=T[it.t],sc=it.sc,big=isBoss(it);
+  if(it.t==='vac'){burst(it.x,it.y,d.col,quiet?12:24,380);if(quiet)return;S.combo=0;S.stress=Math.min(100,S.stress+18);S.redFlash=.5;float(it.x,it.y,'연차를 부수다니!','#ff8a7a',24);sfx.bad();shake(10);return;}
   S.combo++;S.comboT=1.6;S.maxCombo=Math.max(S.maxCombo,S.combo);S.smashed++;
-  const pts=d.pts*mult();S.score+=pts;
-  S.stress=Math.max(0,S.stress-(it.t==='boss'?15:1.5));
-  if(S.feverT<=0){S.fever+=it.t==='boss'?40:4;if(S.fever>=100){S.fever=0;S.feverT=7;sfx.fever();float(W/2,H*.42,'피버 타임!','#ffd23f',54);shake(14);}}
-  burst(it.x,it.y,d.col,it.t==='boss'?70:22+Math.min(20,S.combo),it.t==='boss'?700:420*sc);
-  fxBurst(S.parts,it.x,it.y,it.t==='boss'?40:14,it.t==='boss'?600:380);
-  float(it.x,it.y-20,'+'+pts,S.feverT>0?'#ffd23f':'#fff',it.t==='gold'?34:22);
-  sfx.smash(S.combo);shake(it.t==='boss'?22:5);S.flash=Math.max(S.flash,.08);
-  if(it.t==='boss'){S.stop=.12;sfx.boom();float(it.x,it.y-60,'긴급 업무 처리!','#ffd23f',34);}
+  const base=it.t==='fboss'?2000:it.dayBoss?200*(S.day+1):d.pts,pts=base*mult();S.score+=pts;
+  S.stress=Math.max(0,S.stress-(it.dayBoss?15:big?8:.4));
+  if(S.feverT<=0){S.fever+=big?30:3;if(S.fever>=100){S.fever=0;S.feverT=6;sfx.fever();float(W/2,H*.42,'피버 타임!','#ffd23f',54);shake(14);}}
+  burst(it.x,it.y,d.col,big?80:20+Math.min(16,S.combo),big?750:420*sc);
+  fxBurst(S.parts,it.x,it.y,big?40:12,big?600:380);
+  float(it.x,it.y-20,'+'+pts,S.feverT>0?'#ffd23f':'#fff',it.t==='gold'||big?34:22);
+  if(quiet)return;
+  sfx.smash(S.combo);shake(big?24:5);S.flash=Math.max(S.flash,.08);
+  if(big){S.stop=.14;sfx.boom();float(it.x,it.y-60,it.dayBoss?'퇴근이다!':'긴급 업무 처리!','#ffd23f',36);}
+  if(it.dayBoss){S.clearT=1.4;S.flash=.5;for(const o of S.items.slice())destroy(o,true);return;}
+  if(it.t==='stack'){for(let k=0;k<3;k++){const q=spawn('report');q.x=it.x;q.y=it.y;q.vy=-200-R()*80;q.acc=520;q.vmax=curSpeed();q.vx=(k-1)*140;q.sc=it.sc*.8;}float(it.x,it.y+24,'갈라졌다!','#fff',18);}
   if(it.t==='gold'){sfx.coin();S.bonus+=20;burst(it.x,it.y,['#ffd23f','#fff3b0'],30,500);float(it.x,it.y+24,'+20코인','#ffd23f',18);}
   if(it.t==='coffee'){S.slowT=4.5;sfx.slow();float(W/2,H*.5,'카페인 충전','#e8c39e',38);}
   if(it.t==='quit'){sfx.boom();shake(30);S.flash=.35;float(W/2,H*.45,'사직서 투척!','#fff',50);
-    for(const o of S.items.slice())if(o.t!=='vac'){if(o.t==='boss')o.hp=0;destroy(o);}}
+    for(const o of S.items.slice())if(o.t!=='vac'){if(isBoss(o)){o.hp-=8;o.flash=.2;if(o.hp>0)continue;}destroy(o);}}
   for(const[n,m]of MSG)if(S.combo===n){float(W/2,H*.34,m,'#ffd23f',44);S.flash=.15;vib([25,30,25,30,50]);}
 }
-function hit(it){if(it.cd>0)return;if(it.t==='boss'&&it.hp>1){it.hp--;it.cd=.08;it.flash=.08;sfx.hit();burst(it.x,it.y,T.boss.col,6,300);fxBurst(S.parts,it.x,it.y,4,250);shake(4);S.comboT=1.6;S.score+=5*mult();return;}destroy(it);}
+function hit(it){if(it.cd>0||S.clearT>0)return;if(isBoss(it)&&it.hp>1){it.hp--;it.cd=.08;it.flash=.08;sfx.hit();burst(it.x,it.y,T[it.t].col,6,300);fxBurst(S.parts,it.x,it.y,4,250);shake(4);S.comboT=1.6;S.score+=5*mult();return;}destroy(it);}
 
 /* ---------- input ---------- */
 let down=false,lx=0,ly=0;
@@ -416,26 +482,55 @@ let last=performance.now();
 function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='play')update(dt);draw(dt);if(!$('shop').hidden)drawShop(dt);requestAnimationFrame(step);}
 function update(rdt){
   if(S.stop>0){S.stop-=rdt;return;}
+  if(S.clearT>0){S.clearT-=rdt;if(S.clearT<=0)dayClear();return;}
   S.slowT=Math.max(0,S.slowT-rdt);const dt=rdt*(S.slowT>0?.4:1);
-  S.time+=dt;
+  S.time+=dt;S.dtime+=dt;
   if(S.feverT>0)S.feverT-=rdt;
   if(S.comboT>0){S.comboT-=rdt;if(S.comboT<=0)S.combo=0;}
-  S.spawnT-=dt;if(S.spawnT<=0){spawn();const iv=Math.max(.26,1.05-S.time*.011);S.spawnT=iv*(S.feverT>0?.45:1)*(.7+R()*.6);if(S.time>40&&R()<.18)spawn();}
-  S.bossT-=dt;if(S.bossT<=0){spawn('boss');S.bossT=24+R()*8;}
-  for(const it of S.items.slice()){it.x+=it.vx*dt;it.y+=it.vy*dt;it.rot+=it.vr*dt;it.cd-=rdt;it.flash-=rdt;
-    if(it.x<40||it.x>W-40)it.vx*=-1;
-    if(it.y-T[it.t].r>H){S.items.splice(S.items.indexOf(it),1);const m=T[it.t].miss;
+  const d=DAYS[S.day];
+  if(d&&S.phase==='work'&&S.dtime>=d.len){S.phase='boss';if(d.final)spawn('fboss');else spawn('boss',{label:d.boss[0],sub:d.boss[1],hp:d.boss[2],day:true});
+    banner('18:00',d.final?'최종 업무 등장! 처리하면 주말이다':'퇴근 직전 업무! 처리해야 퇴근');sfx.boom();shake(12);vib([60,40,60]);}
+  if(d&&d.mid&&!S.midDone&&S.phase==='work'&&S.dtime>=d.len*.5){S.midDone=true;spawn('boss',{hp:d.mid});}
+  if(!d){S.bossT-=dt;if(S.bossT<=0){spawn('boss',{hp:10+Math.floor(S.dtime/15)*2,label:'야근',sub:'끝이 없다'});S.bossT=18+R()*6;}}
+  S.spawnT-=dt;if(S.spawnT<=0){spawn();S.spawnT=curIv()*(S.phase==='boss'?1.3:1)*(S.feverT>0?.5:1)*(.7+R()*.6);
+    const dbl=d?(d.dbl?.05+d.dbl*Math.min(1,S.dtime/d.len):0):Math.min(.5,.25+S.dtime*.002);if(R()<dbl)spawn();}
+  const mm=1+(S.day|0)*.12;
+  for(const it of S.items.slice()){it.age+=dt;
+    if(it.acc)it.vy=Math.min(it.vmax,it.vy+it.acc*dt);
+    if(it.entry&&it.y>H*.2){it.entry=false;it.vy=it.cruise;}
+    if(it.t==='ping')it.x=it.bx+Math.sin(it.age*4+it.ph)*it.amp;else it.x+=it.vx*dt;
+    it.y+=it.vy*dt;it.rot+=it.vr*dt;it.cd-=rdt;it.flash-=rdt;
+    const e=Math.min(T[it.t].r*it.sc,W/2-1);if((it.x<e&&it.vx<0)||(it.x>W-e&&it.vx>0))it.vx*=-1;
+    if(it.t==='fboss'&&!it.entry){it.shoot-=dt;if(it.shoot<=0){it.shoot=.8;const q=spawn(R()<.5?'report':'mail');q.x=it.x;q.y=it.y+40;q.vy=-150;q.acc=500;q.vmax=curSpeed();q.vx=(R()-.5)*240;}}
+    if(it.y-T[it.t].r*it.sc>H){
+      if(it.dayBoss){it.y=-T[it.t].r*it.sc-20;it.entry=true;it.vy=160;S.stress+=T[it.t].miss;S.redFlash=.5;S.combo=0;sfx.thud();shake(14);float(W/2,H-90,'업무가 다시 올라왔다!','#ff8a7a',24);continue;}
+      S.items.splice(S.items.indexOf(it),1);const m=T[it.t].miss;
       if(m<0){S.stress=Math.max(0,S.stress+m);float(it.x,H-60,'연차 사수!','#3ddc97',26);sfx.coin();}
-      else if(m>0&&S.feverT<=0){S.stress+=m;S.redFlash=.35;S.combo=0;sfx.thud();shake(8);float(it.x,H-60,'+스트레스','#ff8a7a',20);}}}
+      else if(m>0&&S.feverT<=0){S.stress+=m*mm;S.redFlash=.35;S.combo=0;sfx.thud();shake(8);float(it.x,H-60,'+스트레스','#ff8a7a',20);}}}
   if(S.practice&&S.stress>95)S.stress=95;
   if(S.stress>=100){S.stress=100;gameOver();}
 }
+function banner(a,b){$('bn1').textContent=a;$('bn2').textContent=b||'';$('bn2').hidden=!b;$('banner').hidden=false;clearTimeout(banner.h);banner.h=setTimeout(()=>$('banner').hidden=true,2600);}
+function dayIntro(){const d=dayOf(S.day);banner(d.n,d.tip);}
+const noEarn=()=>test||S.practice;
+function dayClear(){const d=DAYS[S.day];state='clear';down=false;$('banner').hidden=true;
+  const earn=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus+d.bonus;S.settled=S.score;S.bonus=0;
+  if(!noEarn()){save.coins+=earn;save.cleared=Math.max(save.cleared,S.day);if(S.score>save.best)save.best=S.score;persist();}
+  sfx.fever();vib([40,40,40,40,120]);
+  $('ctitle').textContent=d.final?'주말이다!':d.n+' 퇴근!';$('cscore').textContent=S.score.toLocaleString();
+  $('cearn').textContent=noEarn()?'테스트·연습 중이라 코인은 쌓이지 않아요':'퇴근 수당 +'+earn.toLocaleString()+' 코인 (보너스 '+d.bonus+' 포함)';
+  $('cnext').textContent=d.final?'일주일을 버텨냈다! 무한 야근 모드가 열렸어요.':'내일은 '+DAYS[S.day+1].n+'. 스트레스 '+Math.round(S.stress*.7)+'에서 시작해요.';
+  $('nextDay').textContent=d.final?'메뉴로':DAYS[S.day+1].n+' 출근';$('clearMenu').hidden=!!d.final;
+  coinUI();$('ptools').hidden=true;$('clearOv').hidden=false;$('nextDay').focus();}
+function nextDay(){$('clearOv').hidden=true;if(DAYS[S.day].final){toMenu();return;}
+  S.day++;S.dtime=0;S.phase='work';S.midDone=false;S.items=[];S.stress=Math.round(S.stress*.7);S.combo=0;S.feverT=0;S.slowT=0;S.spawnT=1;
+  state='play';$('ptools').hidden=!S.practice;last=performance.now();dayIntro();}
 const cheapest=()=>[...Object.entries(FX).map(([k,v])=>['fx:'+k,v]),...Object.entries(BG).map(([k,v])=>['bg:'+k,v])].filter(([k])=>!save.own.includes(k)).sort((a,b)=>a[1].p-b[1].p)[0];
-function gameOver(){state='over';sfx.over();const nb=!test&&S.score>save.best;if(nb)save.best=S.score;
-  const earned=test?0:Math.floor(S.score/15)+S.bonus;save.coins+=earned;persist();
-  $('otitle').textContent=S.score>=25000?'오늘은 칼퇴!':'멘탈 붕괴';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent='직급: '+rankOf(S.score);
-  $('obest').textContent=nb?'신기록이다!':'최고 기록 '+save.best.toLocaleString();$('s1').textContent=S.smashed;$('s2').textContent=S.maxCombo;$('s3').textContent=Math.floor(S.time)+'초';
-  $('oearn').textContent=test?'테스트 모드라 코인과 기록은 쌓이지 않았어요':'이번 판 월급 +'+earned.toLocaleString()+' 코인';
+function gameOver(){state='over';sfx.over();const nb=!noEarn()&&S.score>save.best;if(nb)save.best=S.score;
+  const earned=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus;save.coins+=earned;persist();if(DAYS[S.day])selDay=S.day;
+  $('otitle').textContent='멘탈 붕괴';$('again').textContent=DAYS[S.day]?DAYS[S.day].n+'부터 다시':'한 판 더';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent='직급: '+rankOf(S.score);
+  $('obest').textContent=nb?'신기록이다!':'최고 기록 '+save.best.toLocaleString();$('s1').textContent=S.smashed;$('s2').textContent=S.maxCombo;$('s3').textContent=(DAYS[S.day]?DAYS[S.day].s+' ':'')+clock();
+  $('oearn').textContent=noEarn()?'테스트·연습 중이라 코인과 기록은 쌓이지 않았어요':'이번 판 월급 +'+earned.toLocaleString()+' 코인';
   const ch=cheapest();$('nudge').textContent=!ch?'모든 아이템을 모았다!':save.coins>=ch[1].p?`「${ch[1].n}」 살 수 있다!`:`「${ch[1].n}」까지 ${(ch[1].p-save.coins).toLocaleString()} 코인`;
   coinUI();setTimeout(()=>{if(state==='over'&&$('shop').hidden){$('over').hidden=false;$('again').focus();}},700);}
 
@@ -444,8 +539,8 @@ function pauseGame(){if(state!=='play')return;state='pause';down=false;$('pscore
   $('ptools').hidden=true;$('pauseOv').hidden=false;$('resume').focus();}
 function resumeGame(){if(state!=='pause')return;$('pauseOv').hidden=true;$('ptools').hidden=!S.practice;state='play';last=performance.now();}
 function toMenu(){$('pauseOv').hidden=true;$('ptools').hidden=true;
-  if(!test&&!S.practice){const e=Math.floor(S.score/15)+S.bonus;save.coins+=e;if(S.score>save.best)save.best=S.score;persist();}
-  state='menu';S.items=[];S.trail=[];S.feverT=0;S.combo=0;S.stress=0;S.redFlash=0;coinUI();$('start').hidden=false;$('play').focus();}
+  $('clearOv').hidden=true;$('banner').hidden=true;if(!noEarn()){const e=Math.floor((S.score-S.settled)/30)+S.bonus;S.settled=S.score;S.bonus=0;save.coins+=e;if(S.score>save.best)save.best=S.score;persist();}
+  state='menu';S.items=[];S.trail=[];S.feverT=0;S.combo=0;S.stress=0;S.redFlash=0;coinUI();renderDays();$('start').hidden=false;$('play').focus();}
 $('pause').onclick=pauseGame;$('resume').onclick=resumeGame;$('toMenu').onclick=toMenu;
 $('restart').onclick=()=>{$('pauseOv').hidden=true;begin(S.practice);};
 let hudCache='';
@@ -472,14 +567,15 @@ function draw(dt){
   if(rf>0){const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(255,40,30,0)');v.addColorStop(1,`rgba(255,40,30,${Math.min(.8,rf)})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H);}
   S.redFlash-=dt;
   $('pause').hidden=state!=='play';
-  const h=S.score+'|'+save.best+'|'+Math.round(S.stress)+'|'+Math.round(S.fever)+'|'+fev;
+  const ck=DAYS[S.day]?(S.phase==='boss'?'18:00 퇴근 직전!':clock()):clock(),h=S.score+'|'+save.best+'|'+Math.round(S.stress)+'|'+Math.round(S.fever)+'|'+fev+'|'+S.day+ck;
   if(h!==hudCache){hudCache=h;$('score').textContent=S.score.toLocaleString();$('best').textContent='최고 '+Math.max(save.best,S.score).toLocaleString()+' · '+rankOf(S.score);
-    $('sb').querySelector('i').style.width=S.stress+'%';$('fb').querySelector('i').style.width=(fev?100:S.fever)+'%';$('fb').classList.toggle('on',fev);}
+    $('sb').querySelector('i').style.width=S.stress+'%';$('fb').querySelector('i').style.width=(fev?100:S.fever)+'%';$('fb').classList.toggle('on',fev);
+    $('dayName').textContent=dayOf(S.day).n;$('clock').textContent=ck;$('dfill').style.width=(DAYS[S.day]?Math.min(100,S.dtime/DAYS[S.day].len*100):100)+'%';$('dayrow').classList.toggle('boss',S.phase==='boss');}
 }
 
 /* ---------- shop ---------- */
 let tab='fx',shopFrom='start';const prev={};
-function coinUI(){['c0','c1','c2'].forEach(i=>$(i).textContent=save.coins.toLocaleString());}
+function coinUI(){['c0','c1','c2','c3'].forEach(i=>$(i).textContent=save.coins.toLocaleString());}
 function renderShop(){const L=tab==='fx'?FX:BG;
   $('grid').innerHTML=Object.entries(L).map(([k,v])=>{const key=tab+':'+k,own=save.own.includes(key),on=(test?tsel[tab]:save[tab])===k;
     const btn=test?(on?'<button class="using" disabled>테스트 중</button>':`<button class="eq" data-k="${k}">테스트 장착</button>`)
@@ -519,13 +615,21 @@ $('tab-fx').onclick=()=>{tab='fx';renderShop();};$('tab-bg').onclick=()=>{tab='b
 $('shop0').onclick=()=>openShop('start');$('shop1').onclick=()=>openShop('over');$('closeShop').onclick=closeShop;
 coinUI();
 
-function begin(pr){pr=pr===true;audio();newGame();S.practice=pr;$('ptools').hidden=!pr;$('tbadge').hidden=!test;state='play';$('start').hidden=true;$('over').hidden=true;$('shop').hidden=true;$('pauseOv').hidden=true;last=performance.now();}
+let selDay=Math.min(4,save.cleared+1);
+function renderDays(){const unl=i=>i<5?i<=save.cleared+1:save.cleared>=4;if(!unl(selDay))selDay=Math.min(4,save.cleared+1);
+  $('days').innerHTML=[...DAYS,ENDLESS].map((d,i)=>`<button data-day="${i}" aria-pressed="${i===selDay}" ${unl(i)?'':'disabled'} class="${i<=save.cleared&&i<5?'done':''}">${d.s}<small>${!unl(i)?'잠김':i<5&&i<=save.cleared?'클리어':i===5?'무한':'도전'}</small></button>`).join('');
+  const d=dayOf(selDay);$('dtip').textContent=(selDay<5?d.n+'부터 금요일까지. ':'')+d.tip;$('play').textContent=selDay<5?d.n+' 출근':'무한 야근 시작';}
+$('days').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b||b.disabled)return;selDay=+b.dataset.day;sfx.hit();renderDays();});
+renderDays();
+function begin(pr){pr=pr===true;audio();newGame(selDay);S.practice=pr;$('ptools').hidden=!pr;$('tbadge').hidden=!test;state='play';$('start').hidden=true;$('over').hidden=true;$('shop').hidden=true;$('pauseOv').hidden=true;$('clearOv').hidden=true;last=performance.now();dayIntro();}
+$('nextDay').onclick=nextDay;$('clearMenu').onclick=toMenu;
 $('play').onclick=()=>begin();$('again').onclick=()=>begin();
-function endPractice(){state='menu';S.items=[];S.feverT=0;S.combo=0;$('ptools').hidden=true;shopFrom='start';$('shop').hidden=false;renderShop();}
+function endPractice(){$('banner').hidden=true;state='menu';S.items=[];S.feverT=0;S.combo=0;$('ptools').hidden=true;shopFrom='start';$('shop').hidden=false;renderShop();}
 $('ptools').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||state!=='play')return;
   if(a==='end')return endPractice();
-  if(a==='fever'){S.fever=0;S.feverT=7;sfx.fever();float(W/2,H*.42,'피버 타임!','#ffd23f',54);}
+  if(a==='fever'){S.fever=0;S.feverT=6;sfx.fever();float(W/2,H*.42,'피버 타임!','#ffd23f',54);}
   else if(a==='stress')S.stress=0;
+  else if(a==='skip'){if(DAYS[S.day]&&S.phase==='work')S.dtime=DAYS[S.day].len;}
   else spawn(a);});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shop').hidden){closeShop();return;}
   if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(state==='play'){pauseGame();return;}if(state==='pause'){resumeGame();return;}}
