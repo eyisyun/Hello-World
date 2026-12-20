@@ -24,8 +24,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .hbtn{display:flex;gap:8px;align-items:start}
 #pause{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:0;background:#0006;color:var(--ink);font:800 14px "Noto Sans KR",sans-serif;cursor:pointer;letter-spacing:-2px}
 #pause[hidden]{display:none}
+#vib{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:0;background:#0006;color:var(--ink);font:800 13px "Noto Sans KR",sans-serif;cursor:pointer}
+#vib[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+#toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:#000c;color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:800;pointer-events:none;max-width:90%;text-align:center}
+#toast[hidden]{display:none}
 .stack2{display:grid;gap:10px;margin-top:14px}
 .stack2 .go{width:100%}
+button{-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bars{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:560px}
 .bar{font-size:13px;font-weight:800}
@@ -99,12 +104,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <canvas id="c"></canvas>
   <div id="hud">
     <div><div id="score">0</div><div id="best">최고 0</div><div id="tbadge" hidden>테스트 중 · 코인/기록 없음</div></div>
-    <div class="hbtn"><button id="pause" aria-label="일시정지" hidden>❚❚</button><button id="mute" aria-label="소리 켜기/끄기">소리</button></div>
+    <div class="hbtn"><button id="pause" aria-label="일시정지" hidden>❚❚</button><button id="vib" aria-label="진동 켜기/끄기">진동</button><button id="mute" aria-label="소리 켜기/끄기">소리</button></div>
     <div class="bars">
       <div class="bar" id="sb">스트레스<div><i></i></div></div>
       <div class="bar" id="fb">피버<div><i></i></div></div>
     </div>
   </div>
+  <div id="toast" hidden></div>
   <div id="ptools" hidden>
     <button data-a="fever">피버</button><button data-a="boss">긴급</button><button data-a="quit">사직서</button><button data-a="coffee">커피</button><button data-a="gold">월급</button><button data-a="vac">연차</button><button data-a="stress">스트레스 0</button><button class="end" data-a="end">종료</button>
   </div>
@@ -227,7 +233,7 @@ boss:{r:62,pts:250,miss:35,w:0,col:['#d7263d','#a5162a','#fff']}
 const pool=Object.entries(T).filter(([,v])=>v.w);
 
 /* ---------- save ---------- */
-let save={best:0,coins:0,fx:'basic',bg:'office',own:['fx:basic','bg:office']};
+let save={vib:true,best:0,coins:0,fx:'basic',bg:'office',own:['fx:basic','bg:office']};
 try{const s=JSON.parse(localStorage.getItem('tg-save')||'null');if(s)Object.assign(save,s);else save.best=+localStorage.getItem('tg-best')||0;}catch(e){}
 let test=false;const tsel={fx:'basic',bg:'office'};
 const tOn=()=>test,curFx=()=>tOn()?tsel.fx:save.fx,curBg=()=>tOn()?tsel.bg:save.bg;
@@ -310,19 +316,27 @@ function tone(f,dur,type,vol,slide){if(!AC||muted)return;const t=AC.currentTime,
 let noiseBuf=null;
 function noise(dur,vol,hp){if(!AC||muted)return;if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;}
   const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=hp||800;g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(AC.destination);s.start(t);s.stop(t+dur);}
+const canVib=typeof navigator.vibrate==='function';let vibLast=0,vibWarned=false;
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600);}
+function vib(pat,throttle){if(!save.vib||!canVib)return;const n=performance.now();if(throttle&&n-vibLast<throttle)return;vibLast=n;
+  let ok=false;try{ok=navigator.vibrate(pat);}catch(e){}
+  if(!ok&&!vibWarned){vibWarned=true;toast('이 화면에서는 브라우저가 진동을 막고 있어요');}}
 const sfx={
-smash(combo){const f=260*Math.pow(2,Math.min(combo,24)/12);tone(f,.12,'square',.09,.5);tone(f*1.5,.08,'triangle',.07,.7);noise(.12,.18,1500);
+smash(combo){vib(combo>=20?20:12,45);const f=260*Math.pow(2,Math.min(combo,24)/12);tone(f,.12,'square',.09,.5);tone(f*1.5,.08,'triangle',.07,.7);noise(.12,.18,1500);
   const fx=curFx();if(fx==='bolt')noise(.15,.12,4000);if(fx==='laser')tone(1400,.15,'sawtooth',.05,.3);if(fx==='money')tone(1600,.06,'square',.04);},
-thud(){tone(110,.25,'sawtooth',.14,.4);noise(.2,.12,200);},
-boom(){tone(80,.5,'sawtooth',.2,.3);noise(.6,.3,100);},
-coin(){tone(988,.08,'square',.08);setTimeout(()=>tone(1319,.25,'square',.08),70);},
-buy(){[784,988,1319,1568].forEach((f,i)=>setTimeout(()=>tone(f,.15,'square',.08),i*60));},
-bad(){tone(300,.3,'sawtooth',.12,.5);setTimeout(()=>tone(200,.35,'sawtooth',.12,.5),120);},
-fever(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18,'square',.08),i*70));},
-hit(){tone(180,.06,'square',.08,.6);noise(.05,.1,2000);},
+thud(){vib(60);tone(110,.25,'sawtooth',.14,.4);noise(.2,.12,200);},
+boom(){vib([80,40,120]);tone(80,.5,'sawtooth',.2,.3);noise(.6,.3,100);},
+coin(){vib(15,45);tone(988,.08,'square',.08);setTimeout(()=>tone(1319,.25,'square',.08),70);},
+buy(){vib([20,30,40]);[784,988,1319,1568].forEach((f,i)=>setTimeout(()=>tone(f,.15,'square',.08),i*60));},
+bad(){vib([50,50,50]);tone(300,.3,'sawtooth',.12,.5);setTimeout(()=>tone(200,.35,'sawtooth',.12,.5),120);},
+fever(){vib([30,30,30,30,80]);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18,'square',.08),i*70));},
+hit(){vib(8,40);tone(180,.06,'square',.08,.6);noise(.05,.1,2000);},
 slow(){tone(600,.6,'sine',.12,.3);},
-over(){[392,330,262,196].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.12),i*160));}
+over(){vib([200,100,300]);[392,330,262,196].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.12),i*160));}
 };
+function vibUI(){const b=$('vib');b.setAttribute('aria-pressed',canVib&&save.vib);b.title=canVib?'':'이 기기는 진동을 지원하지 않아요';}
+$('vib').onclick=()=>{if(!canVib){toast('이 기기·브라우저는 진동을 지원하지 않아요 (아이폰 등)');return;}save.vib=!save.vib;persist();vibUI();if(save.vib){vibWarned=false;vib([30,40,30]);}};
+vibUI();
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'음소거':'소리';};
 
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;}
@@ -366,7 +380,7 @@ function destroy(it){
   if(it.t==='coffee'){S.slowT=4.5;sfx.slow();float(W/2,H*.5,'카페인 충전','#e8c39e',38);}
   if(it.t==='quit'){sfx.boom();shake(30);S.flash=.35;float(W/2,H*.45,'사직서 투척!','#fff',50);
     for(const o of S.items.slice())if(o.t!=='vac'){if(o.t==='boss')o.hp=0;destroy(o);}}
-  for(const[n,m]of MSG)if(S.combo===n){float(W/2,H*.34,m,'#ffd23f',44);S.flash=.15;}
+  for(const[n,m]of MSG)if(S.combo===n){float(W/2,H*.34,m,'#ffd23f',44);S.flash=.15;vib([25,30,25,30,50]);}
 }
 function hit(it){if(it.cd>0)return;if(it.t==='boss'&&it.hp>1){it.hp--;it.cd=.08;it.flash=.08;sfx.hit();burst(it.x,it.y,T.boss.col,6,300);fxBurst(S.parts,it.x,it.y,4,250);shake(4);S.comboT=1.6;S.score+=5*mult();return;}destroy(it);}
 
