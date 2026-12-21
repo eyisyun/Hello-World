@@ -30,12 +30,19 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #bgm[aria-pressed=false]{opacity:.5;text-decoration:line-through}
 #toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:#000c;color:#fff;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:800;pointer-events:none;max-width:90%;text-align:center}
 #toast[hidden]{display:none}
-.dayrow{grid-column:1/-1;display:flex;align-items:center;gap:8px;max-width:560px;font-size:14px;font-weight:800}
-.dayrow b{font:20px/1 "Black Han Sans",sans-serif;color:#fff}
-#clock{color:var(--gold);min-width:5.5em}
-.dbar{flex:1;height:8px;border-radius:4px;background:#00000055;overflow:hidden}
-.dbar i{display:block;height:100%;width:0;background:#8fd3ff;border-radius:4px}
-.dayrow.boss #clock{color:#ff8a7a}.dayrow.boss .dbar i{background:var(--hot)}
+.dayrow{grid-column:1/-1;display:flex;align-items:center;gap:10px;max-width:560px;font-size:14px;font-weight:800;background:#08161acc;border:1px solid #ffffff1c;border-radius:14px;padding:6px 12px 6px 6px;box-shadow:0 4px 14px #0006,inset 0 1px 0 #ffffff14;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dayrow b{font:17px/1 "Black Han Sans",sans-serif;color:#1b1b1b;background:linear-gradient(#fff,#d9e6f2);border-radius:9px;padding:6px 9px 5px;text-shadow:none;box-shadow:inset 0 -2px 0 #0002}
+#clock{color:var(--gold);min-width:4.2em;font:16px/1 "Black Han Sans",sans-serif;letter-spacing:.5px}
+.dbar{position:relative;flex:1;height:12px;border-radius:6px;background:linear-gradient(#00000088,#00000055);box-shadow:inset 0 2px 3px #000a,inset 0 -1px 0 #ffffff12;margin-right:30px}
+.dbar::before{content:"";position:absolute;inset:0;border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 calc(11.11% - 1.5px),#ffffff2a calc(11.11% - 1.5px) 11.11%);pointer-events:none}
+.dbar i{position:relative;display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#4aa8ff,#8fd3ff);box-shadow:0 0 10px #8fd3ff88;transition:width .4s linear}
+.dbar i::before{content:"";position:absolute;inset:1px 3px 50% 3px;border-radius:4px;background:#ffffff59}
+.dbar i::after{content:"";position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#cfe8ff 60%,#7fb6e6);box-shadow:0 0 0 2px #0b2030,0 0 10px #8fd3ffaa}
+.dbar em{position:absolute;right:-31px;top:50%;transform:translateY(-50%);font:12px/1 "Black Han Sans",sans-serif;font-style:normal;color:#ffd23f}
+.dayrow.boss{border-color:#ff5a3699;animation:bossrow 1s ease-in-out infinite}
+.dayrow.boss #clock{color:#ff8a7a}.dayrow.boss .dbar i{background:linear-gradient(90deg,#ff3a2a,#ff8a5a);box-shadow:0 0 12px #ff5a36aa}
+.dayrow.boss .dbar i::after{background:radial-gradient(circle at 35% 35%,#fff,#ffb4a0 60%,#e0342a);box-shadow:0 0 0 2px #3a0c08,0 0 12px #ff5a36}
+@keyframes bossrow{50%{box-shadow:0 4px 14px #0006,0 0 18px #ff3a2a88}}
 #banner{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:min(92%,520px)}
 #banner[hidden]{display:none}
 #banner b{display:block;font:56px/1.05 "Black Han Sans",sans-serif;color:#fff;text-shadow:0 4px 0 #0008}
@@ -53,12 +60,35 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 button{-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bars{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:560px}
-.bar{font-size:13px;font-weight:800}
-.bar div{height:12px;border-radius:6px;background:#00000055;overflow:hidden;margin-top:3px}
-.bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .15s}
-#sb i{background:linear-gradient(90deg,#ff9b54,var(--hot))}
-#fb i{background:linear-gradient(90deg,#fff3b0,var(--gold))}
-#fb.on i{animation:pulse .3s infinite alternate}
+.bar{font-size:13px;font-weight:800;background:#08161acc;border:1px solid #ffffff1c;border-radius:14px;padding:7px 10px 9px;box-shadow:0 4px 14px #0006,inset 0 1px 0 #ffffff14;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:border-color .3s}
+.bar .hd{display:flex;align-items:center;gap:6px;line-height:1}
+.bar svg{width:18px;height:18px;flex:none;filter:drop-shadow(0 1px 1px #0008)}
+.bar .v{margin-left:auto;font:15px/1 "Black Han Sans",sans-serif;font-variant-numeric:tabular-nums}
+.bar .tr{position:relative;height:14px;border-radius:7px;margin-top:6px;background:linear-gradient(#00000088,#00000055);box-shadow:inset 0 2px 3px #000a,inset 0 -1px 0 #ffffff12;overflow:hidden}
+.bar .tr::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),#0000005e calc(10% - 1.5px) 10%);pointer-events:none}
+.bar i{position:relative;display:block;height:100%;width:0;border-radius:7px;transition:width .25s cubic-bezier(.2,.8,.2,1)}
+.bar i::before{content:"";position:absolute;inset:1px 3px 55% 3px;border-radius:5px;background:linear-gradient(#ffffff80,#ffffff10)}
+.bar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:6px;border-radius:0 7px 7px 0;background:#fff;opacity:.55;filter:blur(2px)}
+#sb{--h:140}
+#sb svg{color:hsl(var(--h) 85% 58%)}
+#sb .v{color:hsl(var(--h) 90% 66%)}
+#sb i{background:linear-gradient(90deg,hsl(calc(var(--h) + 20) 80% 42%),hsl(var(--h) 95% 56%));box-shadow:0 0 12px hsl(var(--h) 95% 55% / .6)}
+#sb.warn{border-color:#ffb34766}
+#sb.danger{border-color:#ff3a2aaa;animation:throb .6s ease-in-out infinite}
+#sb.danger svg{animation:shk .25s linear infinite}
+@keyframes throb{50%{box-shadow:0 4px 14px #0006,0 0 20px #ff2a1a99,inset 0 0 12px #ff2a1a55}}
+@keyframes shk{25%{transform:translate(-1px,1px) rotate(-6deg)}75%{transform:translate(1px,-1px) rotate(6deg)}}
+#fb svg{color:#ffb020}
+#fb .v{color:var(--gold)}
+#fb i{background:repeating-linear-gradient(-45deg,#ffffff38 0 6px,transparent 6px 12px),linear-gradient(90deg,#ff9a1a,#ffd23f 70%,#fff1a0);background-size:17px 17px,100% 100%;box-shadow:0 0 12px #ffc23f88;animation:stripes .8s linear infinite}
+@keyframes stripes{to{background-position:17px 0,0 0}}
+#fb.ready{border-color:#ffd23f88}
+#fb.ready svg{animation:shk .4s linear infinite}
+#fb.on{border-color:#ffd23f;animation:fevglow .5s ease-in-out infinite alternate}
+#fb.on #fl{color:#fff;font-family:"Black Han Sans",sans-serif;font-size:15px}
+#fb.on i{transition:width .1s linear;background:repeating-linear-gradient(-45deg,#ffffff50 0 6px,transparent 6px 12px),linear-gradient(90deg,#ff3b5c,#ffc22e,#3ee07a,#36b4ff,#9a5cff,#ff3b5c);background-size:17px 17px,200% 100%;animation:stripes .4s linear infinite,rbw 1.2s linear infinite}
+@keyframes rbw{to{background-position:17px 0,-200% 0}}
+@keyframes fevglow{to{box-shadow:0 4px 14px #0006,0 0 22px #ffd23faa}}
 @keyframes pulse{to{filter:brightness(1.6)}}
 .ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#0f2a2ecc;backdrop-filter:blur(3px)}
 .ov[hidden]{display:none}
@@ -116,7 +146,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #ptools{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #ptools button{border:0;border-radius:12px;min-height:44px;padding:0 14px;font:800 14px "Noto Sans KR",sans-serif;background:#000a;color:#fff;cursor:pointer}
 #ptools .end{background:var(--hot)}
-@media(prefers-reduced-motion:reduce){#fb.on i,.item.pop{animation:none}}
+@media(prefers-reduced-motion:reduce){#fb i,#fb.on,#fb.on i,#fb.ready svg,#sb.danger,#sb.danger svg,.dayrow.boss,.item.pop{animation:none}}
 </style>
 </head>
 <body>
@@ -126,10 +156,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div><div id="score">0</div><div id="best">최고 0</div><div id="tbadge" hidden>테스트 중 · 코인/기록 없음</div></div>
     <div class="hbtn"><button id="pause" aria-label="일시정지" hidden>❚❚</button><button id="vib" aria-label="진동 켜기/끄기">진동</button><button id="bgm" aria-label="배경음악 켜기/끄기">음악</button><button id="mute" aria-label="소리 켜기/끄기">소리</button></div>
     <div class="bars">
-      <div class="bar" id="sb">스트레스<div><i></i></div></div>
-      <div class="bar" id="fb">피버<div><i></i></div></div>
+      <div class="bar" id="sb"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M6.5 8.2l4 1.6M17.5 8.2l-4 1.6" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="12" r="1.4" fill="#1b1b1b"/><circle cx="15" cy="12" r="1.4" fill="#1b1b1b"/><path d="M8.5 17q3.5-2.6 7 0" stroke="#1b1b1b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>스트레스<span class="v" id="sv">0%</span></div><div class="tr"><i></i></div></div>
+      <div class="bar" id="fb"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.6 1.4-4 2.4-5 .2 1.8 1 2.8 2 3.2C11 8.5 11.5 5 12 2z" fill="currentColor"/><path d="M12 13c.8 1.5 2.4 2 2.4 4a2.4 2.4 0 0 1-4.8 0c0-1.2.8-2 1.4-2.6.2.6.5 1 1 1.2-.2-1 0-1.8 0-2.6z" fill="#fff6c8"/></svg><span id="fl">피버</span><span class="v" id="fv">0%</span></div><div class="tr"><i></i></div></div>
     </div>
-    <div class="dayrow" id="dayrow"><b id="dayName">월요일</b><span id="clock">09:00</span><div class="dbar"><i id="dfill"></i></div></div>
+    <div class="dayrow" id="dayrow"><b id="dayName">월요일</b><span id="clock">09:00</span><div class="dbar"><i id="dfill"></i><em>18시</em></div></div>
   </div>
   <div id="toast" hidden></div>
   <div id="banner" hidden><b id="bn1"></b><span id="bn2"></span></div>
@@ -1286,9 +1316,10 @@ function draw(dt){
   if(rf>0){const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(255,40,30,0)');v.addColorStop(1,`rgba(255,40,30,${Math.min(.8,rf)})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H);}
   S.redFlash-=dt;
   $('pause').hidden=state!=='play';
-  const ck=DAYS[S.day]?(S.phase==='boss'?'18:00 퇴근 직전!':clock()):clock(),h=S.score+'|'+save.best+'|'+Math.round(S.stress)+'|'+Math.round(S.fever)+'|'+fev+'|'+S.day+ck;
+  const ck=DAYS[S.day]?(S.phase==='boss'?'18:00 퇴근 직전!':clock()):clock(),h=S.score+'|'+save.best+'|'+Math.round(S.stress)+'|'+Math.round(S.fever)+'|'+fev+'|'+Math.round(S.feverT*20)+'|'+S.day+ck;
   if(h!==hudCache){hudCache=h;$('score').textContent=S.score.toLocaleString();$('best').textContent='최고 '+Math.max(save.best,S.score).toLocaleString()+' · '+rankOf(S.score);
-    $('sb').querySelector('i').style.width=S.stress+'%';$('fb').querySelector('i').style.width=(fev?100:S.fever)+'%';$('fb').classList.toggle('on',fev);
+    {const st=Math.round(S.stress),sb=$('sb');sb.querySelector('i').style.width=st+'%';sb.style.setProperty('--h',Math.round(Math.max(0,140-st*1.65)));$('sv').textContent=st+'%';sb.classList.toggle('warn',st>=50&&st<75);sb.classList.toggle('danger',st>=75);
+    const fp=fev?Math.max(0,S.feverT/6*100):S.fever,fb=$('fb');fb.querySelector('i').style.width=fp+'%';fb.classList.toggle('on',fev);fb.classList.toggle('ready',!fev&&S.fever>=80);$('fl').textContent=fev?'피버 타임!':'피버';$('fv').textContent=fev?S.feverT.toFixed(1)+'초':Math.round(S.fever)+'%';}
     $('dayName').textContent=dayOf(S.day).n;$('clock').textContent=ck;$('dfill').style.width=(DAYS[S.day]?Math.min(100,S.dtime/DAYS[S.day].len*100):100)+'%';$('dayrow').classList.toggle('boss',S.phase==='boss');}
 }
 
