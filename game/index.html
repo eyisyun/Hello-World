@@ -157,19 +157,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="hbtn"><button id="pause" aria-label="일시정지" hidden>❚❚</button><button id="vib" aria-label="진동 켜기/끄기">진동</button><button id="bgm" aria-label="배경음악 켜기/끄기">음악</button><button id="mute" aria-label="소리 켜기/끄기">소리</button></div>
     <div class="bars">
       <div class="bar" id="sb"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M6.5 8.2l4 1.6M17.5 8.2l-4 1.6" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="12" r="1.4" fill="#1b1b1b"/><circle cx="15" cy="12" r="1.4" fill="#1b1b1b"/><path d="M8.5 17q3.5-2.6 7 0" stroke="#1b1b1b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>스트레스<span class="v" id="sv">0%</span></div><div class="tr"><i></i></div></div>
-      <div class="bar" id="fb"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.6 1.4-4 2.4-5 .2 1.8 1 2.8 2 3.2C11 8.5 11.5 5 12 2z" fill="currentColor"/><path d="M12 13c.8 1.5 2.4 2 2.4 4a2.4 2.4 0 0 1-4.8 0c0-1.2.8-2 1.4-2.6.2.6.5 1 1 1.2-.2-1 0-1.8 0-2.6z" fill="#fff6c8"/></svg><span id="fl">피버</span><span class="v" id="fv">0%</span></div><div class="tr"><i></i></div></div>
+      <div class="bar" id="fb"><div class="hd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.6 1.4-4 2.4-5 .2 1.8 1 2.8 2 3.2C11 8.5 11.5 5 12 2z" fill="currentColor"/><path d="M12 13c.8 1.5 2.4 2 2.4 4a2.4 2.4 0 0 1-4.8 0c0-1.2.8-2 1.4-2.6.2.6.5 1 1 1.2-.2-1 0-1.8 0-2.6z" fill="#fff6c8"/></svg><span id="fl">잭팟</span><span class="v" id="fv">0%</span></div><div class="tr"><i></i></div></div>
     </div>
     <div class="dayrow" id="dayrow"><b id="dayName">월요일</b><span id="clock">09:00</span><div class="dbar"><i id="dfill"></i><em>18시</em></div></div>
   </div>
   <div id="toast" hidden></div>
   <div id="banner" hidden><b id="bn1"></b><span id="bn2"></span></div>
   <div id="ptools" hidden>
-    <button data-a="fever">피버</button><button data-a="boss">긴급</button><button data-a="quit">사직서</button><button data-a="coffee">커피</button><button data-a="gold">월급</button><button data-a="vac">연차</button><button data-a="stack">뭉치</button><button data-a="ping">알림</button><button data-a="call">전화</button><button data-a="skip">18시로</button><button data-a="stress">스트레스 0</button><button class="end" data-a="end">종료</button>
+    <button data-a="fever">피버</button><button data-a="boss">긴급</button><button data-a="slot">잭팟</button><button data-a="sk:quit">사직서</button><button data-a="sk:coffee">커피</button><button data-a="sk:gold">월급</button><button data-a="sk:vac">연차</button><button data-a="vac">연차</button><button data-a="stack">뭉치</button><button data-a="ping">알림</button><button data-a="call">전화</button><button data-a="skip">18시로</button><button data-a="stress">스트레스 0</button><button class="end" data-a="end">종료</button>
   </div>
   <div class="ov" id="start">
     <div class="card">
       <h1>퇴근 박살</h1>
-      <p>쏟아지는 업무를 <b>탭하거나 드래그로 베어</b> 부숴라.<br>바닥에 떨어지면 스트레스가 쌓인다.</p>
+      <p>쏟아지는 업무를 <b>탭하거나 드래그로 베어</b> 부숴라.<br>바닥에 떨어지면 스트레스가 쌓인다.<br><b>잭팟 게이지</b>가 차면 슬롯이 돈다. 같은 그림 3개면 스킬 발동!</p>
       <div class="days" id="days"></div>
       <p id="dtip"></p>
       <div class="legend" id="legend"></div>
@@ -383,9 +383,9 @@ mail:{r:40,pts:10,miss:6,w:22,col:['#e3efff','#e0342a','#fff']},
 meet:{r:38,pts:15,miss:10,w:16,col:['#fff','#ff5a36']},
 ot:{r:40,pts:25,miss:15,w:12,col:['#ffd23f','#e8b923','#e0342a']},
 chat:{r:42,pts:10,miss:6,w:18,col:['#cfe8ff','#fff']},
-coffee:{r:34,pts:20,miss:0,w:3,col:['#8a5a3b','#fff']},
-quit:{r:38,pts:50,miss:0,w:1.4,min:20,col:['#fff','#e0342a']},
-gold:{r:40,pts:300,miss:0,w:2.6,col:['#ffc93c','#fff3b0','#fff']},
+coffee:{r:34,pts:20,miss:0,w:0,col:['#8a5a3b','#fff']},
+quit:{r:38,pts:50,miss:0,w:0,col:['#fff','#e0342a']},
+gold:{r:40,pts:300,miss:0,w:0,col:['#ffc93c','#fff3b0','#fff']},
 vac:{r:40,pts:0,miss:-8,w:5,min:12,col:['#3ddc97','#0b4d33']},
 boss:{r:62,pts:250,miss:35,w:0,col:['#d7263d','#a5162a','#fff']},
 stack:{r:46,pts:15,miss:12,w:0,col:['#fbf8f0','#d9d4c4','#ff5a36']},
@@ -1055,8 +1055,14 @@ fire:{n:'불타는 회사',p:5000,d:'다 타버려라. 최종 해금 배경',dra
   fs.bottom();fs.embers();}}
 };
 
+D.seven=c=>{c.beginPath();c.arc(0,0,36,0,7);c.fillStyle=lg(c,0,-36,0,36,'#fff27a','#ffb81c','#e0342a');c.fill();c.lineWidth=3;c.strokeStyle=OUT;c.stroke();
+  c.beginPath();c.arc(0,0,28,0,7);c.fillStyle=lg(c,0,-28,0,28,'#ff6a3d','#c8102e','#8a0a1c');c.fill();c.lineWidth=2;c.stroke();
+  c.save();c.translate(-19.2,-25);c.scale(1.6,1.6);c.fillStyle=lg(c,0,2,0,18,'#fff27a','#ffb81c');c.fill(new Path2D('M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.6 1.4-4 2.4-5 .2 1.8 1 2.8 2 3.2C11 8.5 11.5 5 12 2z'));
+  c.fillStyle='#fff6c8';c.fill(new Path2D('M12 13c.8 1.5 2.4 2 2.4 4a2.4 2.4 0 0 1-4.8 0c0-1.2.8-2 1.4-2.6.2.6.5 1 1 1.2-.2-1 0-1.8 0-2.6z'));c.restore();
+  c.save();c.lineWidth=3;c.strokeStyle='#5a0610';c.font='13px '+FONT;c.textAlign='center';c.textBaseline='middle';c.strokeText('피버',0,17);c.restore();txt(c,'피버',0,17,13,'#fff');
+  gloss(c,-17,-31,34,6,.4);c.fillStyle='#fff';star(c,29,-29,6);star(c,-31,25,4);};
 /* legend */
-const LG=[['report','업무','부숴'],['ot','야근','꼭 부숴'],['boss','긴급','연타'],['coffee','커피','슬로우'],['quit','사직서','전부 폭파'],['gold','월급','+300'],['vac','연차','부수지 마']];
+const LG=[['report','업무','부숴'],['ot','야근','꼭 부숴'],['boss','긴급','연타'],['vac','연차','부수지 마'],['coffee','커피 3개','슬로우'],['quit','사직서 3개','전부 폭파'],['gold','월급 3개','+30코인'],['vac','연차 3개','스트레스 -30'],['seven','피버 3개','피버 타임']];
 $('legend').innerHTML=LG.map(([k,n,d])=>`<div><canvas data-k="${k}" width="112" height="112"></canvas><b>${n}</b>${d}</div>`).join('');
 function drawLegend(){document.querySelectorAll('#legend canvas').forEach(el=>{const c=el.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,112,112);c.translate(56,56);const s=el.dataset.k==='boss'?.75:1.05;c.scale(s,s);D[el.dataset.k](c);});}
 drawLegend();FONTP.then(drawLegend);document.fonts&&document.fonts.ready.then(drawLegend);
@@ -1096,6 +1102,7 @@ laser:{slice(c){vo(1900,180,.22,'sawtooth',.08,0,.002);vo(950,90,.22,'square',.0
   swish(v){vo(180,260,.16,'sawtooth',.03+v*.03,0,.02);vo(90,120,.16,'sine',.06,0,.02);}}
 };
 let swishLast=0;function swish(v,id){const n=performance.now();if(n-swishLast<110)return;swishLast=n;(SND[id||curFx()]||SND.basic).swish(Math.min(1,v));}
+let tickL=0;
 const sfx={
 smash(combo,id){vib(combo>=20?20:12,45);const f=200*Math.pow(2,Math.min(combo,24)/12);vo(f,f*.5,.1,'square',.05);nz(.08,.1,'bandpass',900,300,1);(SND[id||curFx()]||SND.basic).slice(combo||1);},
 thud(){vib(60);tone(110,.25,'sawtooth',.14,.4);noise(.2,.12,200);},
@@ -1106,6 +1113,13 @@ bad(){vib([50,50,50]);tone(300,.3,'sawtooth',.12,.5);setTimeout(()=>tone(200,.35
 fever(){vib([30,30,30,30,80]);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18,'square',.08),i*70));},
 hit(){vib(8,40);tone(180,.06,'square',.08,.6);noise(.05,.1,2000);const s=SND[curFx()];s&&s.swish(.6);},
 slow(){tone(600,.6,'sine',.12,.3);},
+tick(){const n=performance.now();if(n-tickL<45)return;tickL=n;vo(2400,0,.015,'square',.015);},
+reel(i){vo(330-i*30,160,.09,'square',.07);nz(.06,.08,'lowpass',900);},
+slotGo(){[392,523,659,784].forEach((f,i)=>vo(f,0,.08,'square',.05,i*.04));},
+reach(){[523,659,784,988,1175].forEach((f,i)=>vo(f,0,.12,'square',.05,i*.06));},
+heart(){vo(70,45,.18,'sine',.3);vo(70,45,.15,'sine',.22,.16);},
+jackpot(){vib([40,30,40,30,120]);[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>vo(f,0,.16,'square',.06,i*.07));nz(.5,.06,'highpass',6000,0,1,.3);},
+miss(){vo(392,330,.18,'triangle',.09);vo(330,247,.3,'triangle',.09,.18);},
 over(){vib([200,100,300]);[392,330,262,196].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.12),i*160));}
 };
 function vibUI(){const b=$('vib');b.setAttribute('aria-pressed',canVib&&save.vib);b.title=canVib?'':'이 기기는 진동을 지원하지 않아요';}
@@ -1152,14 +1166,14 @@ addEventListener('resize',resize);resize();
 
 /* ---------- state ---------- */
 let S=null,state='menu';
-const P1={report:26,mail:22,chat:18,meet:14,coffee:1,gold:1.4,vac:4};
+const P1={report:26,mail:22,chat:18,meet:14,vac:4};
 const DAYS=[
 {n:'월요일',s:'월',len:45,spd:[150,240],iv:[.62,.4],dbl:.1,mid:8,pool:P1,boss:['주간 회의','월요일 18시',18],bonus:50,tip:'월요병 출근. 18시에 주간 회의를 처리하면 퇴근!'},
-{n:'화요일',s:'화',len:55,spd:[180,280],iv:[.5,.32],dbl:.2,mid:12,pool:{...P1,ot:12,stack:10,coffee:.8,gold:1.2,quit:.5},boss:['보고서 마감','화요일 18시',26],bonus:80,tip:'새 업무: 보고서 뭉치. 부수면 세 장으로 갈라진다'},
-{n:'수요일',s:'수',len:60,spd:[215,325],iv:[.4,.27],dbl:.28,mid:16,pool:{...P1,ot:13,stack:10,ping:14,coffee:.7,gold:1,quit:.5},boss:['임원 보고','수요일 18시',36],bonus:120,tip:'새 업무: 알림. 좌우로 흔들리며 떨어진다'},
-{n:'목요일',s:'목',len:65,spd:[245,370],iv:[.34,.22],dbl:.36,mid:20,pool:{...P1,ot:14,stack:10,ping:13,call:14,coffee:.6,gold:.9,quit:.5},boss:['고객 클레임','목요일 18시',46],bonus:160,tip:'새 업무: 긴급 전화. 떨어질수록 빨라진다'},
-{n:'금요일',s:'금',len:75,spd:[280,420],iv:[.28,.18],dbl:.45,mid:24,pool:{...P1,ot:15,stack:11,ping:14,call:15,coffee:.5,gold:.8,quit:.5},final:true,bonus:300,tip:'최종 보스: 금요일 17시 59분의 긴급 업무. 버티면 주말!'}];
-const ENDLESS={n:'무한 야근',s:'야',pool:{...DAYS[4].pool,vac:5,coffee:.4},tip:'끝없는 야근. 시간이 갈수록 계속 빨라진다'};
+{n:'화요일',s:'화',len:55,spd:[180,280],iv:[.5,.32],dbl:.2,mid:12,pool:{...P1,ot:12,stack:10},boss:['보고서 마감','화요일 18시',26],bonus:80,tip:'새 업무: 보고서 뭉치. 부수면 세 장으로 갈라진다'},
+{n:'수요일',s:'수',len:60,spd:[215,325],iv:[.4,.27],dbl:.28,mid:16,pool:{...P1,ot:13,stack:10,ping:14},boss:['임원 보고','수요일 18시',36],bonus:120,tip:'새 업무: 알림. 좌우로 흔들리며 떨어진다'},
+{n:'목요일',s:'목',len:65,spd:[245,370],iv:[.34,.22],dbl:.36,mid:20,pool:{...P1,ot:14,stack:10,ping:13,call:14},boss:['고객 클레임','목요일 18시',46],bonus:160,tip:'새 업무: 긴급 전화. 떨어질수록 빨라진다'},
+{n:'금요일',s:'금',len:75,spd:[280,420],iv:[.28,.18],dbl:.45,mid:24,pool:{...P1,ot:15,stack:11,ping:14,call:15},final:true,bonus:300,tip:'최종 보스: 금요일 17시 59분의 긴급 업무. 버티면 주말!'}];
+const ENDLESS={n:'무한 야근',s:'야',pool:{...DAYS[4].pool,vac:5},tip:'끝없는 야근. 시간이 갈수록 계속 빨라진다'};
 const dayOf=i=>DAYS[i]||ENDLESS;
 const pad=n=>String(n).padStart(2,'0');
 function clock(){const d=DAYS[S.day];if(!d)return pad(Math.floor(S.dtime/60))+':'+pad(Math.floor(S.dtime%60));const m=Math.floor(540+Math.min(1,S.dtime/d.len)*540);return pad(Math.floor(m/60))+':'+pad(m%60);}
@@ -1172,9 +1186,7 @@ const MSG=[[10,'속 시원!'],[20,'개운하다!'],[30,'이게 힐링이지'],[5
 const RANK=[[0,'인턴'],[5000,'사원'],[15000,'대리'],[30000,'과장'],[50000,'차장'],[80000,'부장'],[120000,'이사'],[170000,'사장'],[250000,'퇴사의 신']];
 const rankOf=s=>RANK.filter(r=>s>=r[0]).pop()[1];
 
-const ITCD={coffee:22,quit:30,gold:8};
-function pick(){const pl=dayOf(S.day).pool;S.cd=S.cd||{};let tot=0;const ok=k=>!ITCD[k]||(S.time>=(S.cd[k]||0)&&!(k==='coffee'&&S.slowT>0)&&!S.items.some(o=>o.t===k));
-  for(const k in pl)if(ok(k))tot+=pl[k];let r=R()*tot;for(const k in pl){if(!ok(k))continue;if((r-=pl[k])<=0){if(ITCD[k])S.cd[k]=S.time+ITCD[k];return k;}}return 'report';}
+function pick(){const pl=dayOf(S.day).pool;let tot=0;for(const k in pl)tot+=pl[k];let r=R()*tot;for(const k in pl){if((r-=pl[k])<=0)return k;}return 'report';}
 function spawn(kind,o){const t=kind||pick(),m=T[t].r,speed=curSpeed()*(.8+R()*.4);
   const it={t,x:m+R()*Math.max(1,W-m*2),y:-m-10,vx:(R()-.5)*40,vy:speed,rot:(R()-.5)*.6,vr:(R()-.5)*1.5,hp:1,max:1,cd:0,flash:0,sc:Math.min(1.15,Math.max(.8,W/520)),age:0};
   if(t==='ping'){it.amp=40+R()*40;it.bx=Math.max(m+it.amp,Math.min(W-m-it.amp,it.x));it.ph=R()*6;it.vx=0;it.vy*=.85;}
@@ -1198,23 +1210,88 @@ function destroy(it,quiet){
   S.combo++;S.comboT=1.6;S.maxCombo=Math.max(S.maxCombo,S.combo);S.smashed++;
   const base=it.t==='fboss'?2000:it.dayBoss?200*(S.day+1):d.pts,pts=base*mult();S.score+=pts;
   S.stress=Math.max(0,S.stress-(it.dayBoss?15:big?8:.4));
-  if(S.feverT<=0){S.fever+=big?30:3;if(S.fever>=100){S.fever=0;S.feverT=6;sfx.fever();float(W/2,H*.42,'피버 타임!','#ffd23f',54);shake(14);}}
+  if(S.feverT<=0&&!S.slot){S.fever+=big?20:2;if(S.fever>=100){S.fever=0;startSlot();}}
   burst(it.x,it.y,d.col,big?80:20+Math.min(16,S.combo),big?750:420*sc);
   fxBurst(S.parts,it.x,it.y,big?40:12,big?600:380);
   {const ang=quiet?R()*Math.PI:slashAng;fxImpact(S.parts,it.x,it.y,big,ang);if(!reduce&&S.halves.length<40)addHalves(S.halves,it,ang);}
-  float(it.x,it.y-20,'+'+pts,S.feverT>0?'#ffd23f':'#fff',it.t==='gold'||big?34:22);
+  float(it.x,it.y-20,'+'+pts,S.feverT>0?'#ffd23f':'#fff',big?34:22);
   if(quiet)return;
   sfx.smash(S.combo);shake(big?24:5);S.flash=Math.max(S.flash,.08);
   if(big){S.stop=.14;sfx.boom();float(it.x,it.y-60,it.dayBoss?'퇴근이다!':'긴급 업무 처리!','#ffd23f',36);}
   if(it.dayBoss){S.clearT=1.4;S.flash=.5;for(const o of S.items.slice())destroy(o,true);return;}
   if(it.t==='stack'){for(let k=0;k<3;k++){const q=spawn('report');q.x=it.x;q.y=it.y;q.vy=-200-R()*80;q.acc=520;q.vmax=curSpeed();q.vx=(k-1)*140;q.sc=it.sc*.8;}float(it.x,it.y+24,'갈라졌다!','#fff',18);}
-  if(it.t==='gold'){sfx.coin();S.bonus+=20;burst(it.x,it.y,['#ffd23f','#fff3b0'],30,500);float(it.x,it.y+24,'+20코인','#ffd23f',18);}
-  if(it.t==='coffee'){S.slowT=2.8;sfx.slow();float(W/2,H*.5,'카페인 충전','#e8c39e',38);}
-  if(it.t==='quit'){sfx.boom();shake(30);S.flash=.35;float(W/2,H*.45,'사직서 투척!','#fff',50);
-    for(const o of S.items.slice())if(o.t!=='vac'){if(isBoss(o)){o.hp-=8;o.flash=.2;if(o.hp>0)continue;}destroy(o);}}
   for(const[n,m]of MSG)if(S.combo===n){float(W/2,H*.34,m,'#ffd23f',44);S.flash=.15;vib([25,30,25,30,50]);}
 }
 function hit(it){if(it.cd>0||S.clearT>0)return;if(isBoss(it)&&it.hp>1){it.hp--;it.cd=.08;it.flash=.08;sfx.hit();burst(it.x,it.y,T[it.t].col,6,300);fxBurst(S.parts,it.x,it.y,4,250);fxImpact(S.parts,it.x,it.y,false,slashAng);shake(4);S.comboT=1.6;S.score+=5*mult();return;}destroy(it);}
+
+/* ---------- jackpot slot ---------- */
+const SLOT=['coffee','quit','gold','vac','seven'],SLW={coffee:24,quit:18,gold:22,vac:22,seven:14};
+const SKN={coffee:'카페인 충전',quit:'사직서 투척',gold:'월급날',vac:'연차 사용',seven:'피버 타임'};
+function wpick(...ex){let tot=0;for(const k of SLOT)if(!ex.includes(k))tot+=SLW[k];let r=R()*tot;for(const k of SLOT){if(ex.includes(k))continue;if((r-=SLW[k])<=0)return k;}return SLOT.find(k=>!ex.includes(k));}
+function startSlot(){const r=R(),a=wpick();let res;
+  if(r<.34)res=[a,a,a];else if(r<.74)res=[a,a,wpick(a)];else{const b=wpick(a);res=[a,b,wpick(a,b)];}
+  const reach=res[0]===res[1];
+  const reels=res.map((sym,i)=>{const target=14+i*5+(i===2&&reach?9:0),strip=[];for(let k=0;k<target+4;k++)strip.push(SLOT[(R()*SLOT.length)|0]);
+    strip[target]=sym;if(i===2&&reach&&sym!==res[0]){strip[target+1]=res[0];strip[target-1]=wpick(res[0]);}
+    return {strip,target,p:0,lf:0,st:i===2?(reach?3.2:1.8):.85+i*.45,ex:i===2&&reach?5:3,done:false,land:0};});
+  S.slot={t:0,res,reels,reach:false,spin:true,hb:0,end:0,win:false,near:false};
+  sfx.slotGo();vib([20,30,20]);}
+function updSlot(rdt){const s=S.slot;s.t+=rdt;
+  for(let i=0;i<3;i++){const r=s.reels[i];if(r.done)continue;const u=Math.min(1,s.t/r.st);r.p=r.target*(1-Math.pow(1-u,r.ex));
+    const fp=Math.floor(r.p);if(fp!==r.lf){r.lf=fp;sfx.tick();}
+    if(u>=1){r.done=true;r.land=s.t;r.p=r.target;sfx.reel(i);vib(15);if(i===1&&s.res[0]===s.res[1]){s.reach=true;sfx.reach();vib([30,40,30]);}}}
+  if(s.reach&&!s.reels[2].done){s.hb-=rdt;if(s.hb<=0){s.hb=.45;sfx.heart();}}
+  if(s.spin&&s.reels[2].done&&s.t>s.reels[2].land+.2){s.spin=false;s.end=s.t;const[a,b,c]=s.res;s.win=a===b&&b===c;
+    if(s.win){sfx.jackpot();S.flash=.45;shake(16);vib([40,30,40,30,120]);skill(a);}
+    else{s.near=a===b;sfx.miss();S.fever=s.near?40:20;float(W/2,Math.min(H-90,H*.42+180),s.near?'아깝다! 게이지 40% 유지':'꽝! 게이지 20% 유지','#fff',24);}}
+  if(!s.spin&&s.t>s.end+1.2)S.slot=null;
+  return s.spin?.25:1;}
+function skill(k){const y=Math.min(H-90,H*.42+180);
+  if(k==='coffee'){S.slowT=4;sfx.slow();float(W/2,y,'카페인 충전! 4초 슬로우','#e8c39e',30);}
+  else if(k==='gold'){sfx.coin();S.bonus+=30;const p=500*mult();S.score+=p;burst(W/2,H*.4,['#ffd23f','#fff3b0','#e8a21c'],60,700);float(W/2,y,'월급날! +30코인 +'+p,'#ffd23f',30);}
+  else if(k==='quit'){sfx.boom();shake(30);S.flash=.4;float(W/2,y,'사직서 투척! 전부 폭파','#fff',32);
+    for(const o of S.items.slice())if(o.t!=='vac'){if(isBoss(o)){o.hp-=8;o.flash=.2;if(o.hp>0)continue;}destroy(o);}}
+  else if(k==='vac'){S.stress=Math.max(0,S.stress-30);sfx.coin();burst(W/2,H*.4,['#3ddc97','#bff5dc','#fff'],40,600);float(W/2,y,'연차 사용! 스트레스 -30','#3ddc97',30);}
+  else if(k==='seven'){S.feverT=6;sfx.fever();float(W/2,y,'피버 타임!','#ffd23f',54);shake(14);}}
+function drawSlot(c,t){const s=S.slot,pw=Math.min(W-24,390),gap=8,cw=(pw-40-gap*2)/3,ch=Math.min(cw*1.45,150),ph=ch+108,
+    x0=W/2-pw/2,y0=Math.max(150,H*.42-ph/2);
+  const ap=Math.min(1,s.t/.28),pop=ap<1?.6+.4*(1+2.7*Math.pow(ap-1,3)+1.7*Math.pow(ap-1,2)):1,fade=s.spin?1:Math.max(0,Math.min(1,(s.end+1.2-s.t)/.3));
+  c.save();c.globalAlpha=fade*.45*Math.min(1,s.t/.2);c.fillStyle='#000';c.fillRect(0,0,W,H);c.globalAlpha=fade;
+  c.translate(W/2,y0+ph/2);c.scale(pop,pop);c.translate(-W/2,-(y0+ph/2));
+  const win=!s.spin&&s.win,blink=Math.floor(t*(win?14:s.reach?10:5));
+  // cabinet
+  c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=24;c.shadowOffsetY=8;rr(c,x0,y0,pw,ph,22);c.fillStyle=lg(c,0,y0,0,y0+ph,'#e8263f','#b0122a','#6e0a1a');c.fill();c.shadowColor='transparent';
+  c.lineWidth=6;c.strokeStyle=lg(c,0,y0,0,y0+ph,'#fff3a0','#ffc22a','#b8780a');c.stroke();rr(c,x0+7,y0+7,pw-14,ph-14,17);c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.25)';c.stroke();
+  // bulbs
+  const per=2*(pw+ph),nb=Math.floor(per/22);for(let i=0;i<nb;i++){let d=i/nb*per,bx,by;
+    if(d<pw){bx=x0+d;by=y0;}else if((d-=pw)<ph){bx=x0+pw;by=y0+d;}else if((d-=ph)<pw){bx=x0+pw-d;by=y0+ph;}else{d-=pw;bx=x0;by=y0+ph-d;}
+    const on=win?(i+blink)%3===0:s.reach?(i+blink)%2===0:(i+blink)%4<2;c.beginPath();c.arc(bx,by,on?4.2:3.2,0,7);
+    c.fillStyle=on?(win?hsl((i*30+t*400)%360,95,65,1):'#fffbe0'):'#7a4a10';if(on){c.shadowColor=win?'#fff':'#ffd23f';c.shadowBlur=10;}c.fill();c.shadowBlur=0;}
+  // title plate
+  const tt=s.spin?(s.reach?'리치!!':'잭팟 타임'):s.win?SKN[s.res[0]]+'!':s.near?'아깝다!':'꽝',ty=y0+30;
+  rr(c,W/2-pw*.34,ty-19,pw*.68,38,19);c.fillStyle=lg(c,0,ty-19,0,ty+19,'#3a0a12','#1a0408');c.fill();c.lineWidth=2.5;c.strokeStyle='#ffd23f';c.stroke();
+  const tc=s.reach&&s.spin?(blink%2?'#ff4a4a':'#ffe14a'):win?hsl((t*360)%360,95,65,1):'#ffd23f';
+  c.save();c.shadowColor=tc;c.shadowBlur=14;txt(c,tt,W/2,ty+1,24,tc);c.restore();
+  // reels
+  const ry=y0+60;for(let i=0;i<3;i++){const r=s.reels[i],rx=x0+20+i*(cw+gap);
+    let p=r.p;if(r.done){const dt=s.t-r.land;p=r.target-Math.sin(dt*20)*Math.exp(-dt*9)*.22;}
+    rr(c,rx-2,ry-2,cw+4,ch+4,12);c.fillStyle='#1a0408';c.fill();
+    c.save();rr(c,rx,ry,cw,ch,10);c.clip();c.fillStyle=lg(c,0,ry,0,ry+ch,'#c9c3b4','#fffdf6','#fffdf6','#c9c3b4');c.fillRect(rx,ry,cw,ch);
+    const cell=ch*.62,cy=ry+ch/2,fast=!r.done&&(s.t/r.st)<.8,b=Math.floor(p),sc=Math.min(cw,cell)*.86/84;
+    for(let k=b-1;k<=b+2;k++){if(k<0||k>=r.strip.length)continue;const y=cy+(k-p)*cell;if(y<ry-cell||y>ry+ch+cell)continue;
+      c.save();c.translate(rx+cw/2,y);c.scale(sc,sc*(fast?1.25:1));c.globalAlpha=fast?.55:1;
+      const hl=win&&k===r.target;if(hl){c.shadowColor='#ffd23f';c.shadowBlur=24+Math.sin(t*12)*10;}
+      D[r.strip[k]](c);c.restore();}
+    c.globalAlpha=1;const sh=c.createLinearGradient(0,ry,0,ry+ch);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(.25,'rgba(0,0,0,0)');sh.addColorStop(.75,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=sh;c.fillRect(rx,ry,cw,ch);
+    if(s.reach&&s.spin&&i===2){c.fillStyle=`rgba(255,60,60,${.12+.1*Math.sin(t*14)})`;c.fillRect(rx,ry,cw,ch);}
+    c.restore();
+    if(win){rr(c,rx,ry,cw,ch,10);c.lineWidth=3;c.strokeStyle=hsl((t*360+i*60)%360,95,60,1);c.stroke();}}
+  // payline
+  const py=ry+ch/2;c.strokeStyle=win?'rgba(255,225,74,.6)':'rgba(255,40,60,.4)';c.lineWidth=2;c.beginPath();c.moveTo(x0+14,py);c.lineTo(x0+pw-14,py);c.stroke();
+  c.fillStyle=win?'#ffe14a':'#ff3048';for(const sgn of[-1,1]){const ax=sgn<0?x0+10:x0+pw-10;c.beginPath();c.moveTo(ax,py-8);c.lineTo(ax-sgn*10,py);c.lineTo(ax,py+8);c.closePath();c.fill();}
+  // footer
+  const fy=ry+ch+24;txt(c,s.spin?'같은 그림 3개면 스킬 발동':s.win?'스킬 발동!':'다음 잭팟을 노려라',W/2,fy,15,'#ffe9b0');
+  c.restore();}
 
 /* ---------- input ---------- */
 let down=false,lx=0,ly=0,slashAng=0,pid=null;
@@ -1233,10 +1310,11 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='p
 function update(rdt){
   if(S.stop>0){S.stop-=rdt;return;}
   if(S.clearT>0){S.clearT-=rdt;if(S.clearT<=0)dayClear();return;}
-  S.slowT=Math.max(0,S.slowT-rdt);const dt=rdt*(S.slowT>0?.6:1);
+  const ws=S.slot?updSlot(rdt):1,spin=ws<1;
+  S.slowT=Math.max(0,S.slowT-rdt);const dt=rdt*(S.slowT>0?.55:1)*ws;
   S.time+=dt;S.dtime+=dt;
-  if(S.feverT>0)S.feverT-=rdt;
-  if(S.comboT>0){S.comboT-=rdt;if(S.comboT<=0)S.combo=0;}
+  if(S.feverT>0&&!spin)S.feverT-=rdt;
+  if(S.comboT>0&&!spin){S.comboT-=rdt;if(S.comboT<=0)S.combo=0;}
   const d=DAYS[S.day];
   if(d&&S.phase==='work'&&S.dtime>=d.len){S.phase='boss';if(d.final)spawn('fboss');else spawn('boss',{label:d.boss[0],sub:d.boss[1],hp:d.boss[2],day:true});
     banner('18:00',d.final?'최종 업무 등장! 처리하면 주말이다':'퇴근 직전 업무! 처리해야 퇴근');sfx.boom();shake(12);vib([60,40,60]);}
@@ -1263,7 +1341,7 @@ function update(rdt){
 function banner(a,b){$('bn1').textContent=a;$('bn2').textContent=b||'';$('bn2').hidden=!b;$('banner').hidden=false;clearTimeout(banner.h);banner.h=setTimeout(()=>$('banner').hidden=true,2600);}
 function dayIntro(){const d=dayOf(S.day);banner(d.n,d.tip);}
 const noEarn=()=>test||S.practice;
-function dayClear(){const d=DAYS[S.day];state='clear';down=false;$('banner').hidden=true;
+function dayClear(){const d=DAYS[S.day];state='clear';S.slot=null;down=false;$('banner').hidden=true;
   const earn=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus+d.bonus;S.settled=S.score;S.bonus=0;
   if(!noEarn()){save.coins+=earn;save.cleared=Math.max(save.cleared,S.day);if(S.score>save.best)save.best=S.score;persist();}
   sfx.fever();vib([40,40,40,40,120]);
@@ -1273,10 +1351,10 @@ function dayClear(){const d=DAYS[S.day];state='clear';down=false;$('banner').hid
   $('nextDay').textContent=d.final?'메뉴로':DAYS[S.day+1].n+' 출근';$('clearMenu').hidden=!!d.final;
   coinUI();$('ptools').hidden=true;$('clearOv').hidden=false;$('nextDay').focus();}
 function nextDay(){$('clearOv').hidden=true;if(DAYS[S.day].final){toMenu();return;}
-  S.day++;S.dtime=0;S.phase='work';S.midDone=false;S.items=[];S.stress=Math.round(S.stress*.7);S.combo=0;S.feverT=0;S.slowT=0;S.spawnT=1;
+  S.day++;S.dtime=0;S.phase='work';S.midDone=false;S.items=[];S.stress=Math.round(S.stress*.7);S.combo=0;S.feverT=0;S.slowT=0;S.spawnT=1;S.slot=null;S.fever=0;
   state='play';$('ptools').hidden=!S.practice;last=performance.now();dayIntro();}
 const cheapest=()=>[...Object.entries(FX).map(([k,v])=>['fx:'+k,v]),...Object.entries(BG).map(([k,v])=>['bg:'+k,v])].filter(([k])=>!save.own.includes(k)).sort((a,b)=>a[1].p-b[1].p)[0];
-function gameOver(){state='over';sfx.over();const nb=!noEarn()&&S.score>save.best;if(nb)save.best=S.score;
+function gameOver(){state='over';S.slot=null;sfx.over();const nb=!noEarn()&&S.score>save.best;if(nb)save.best=S.score;
   const earned=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus;save.coins+=earned;persist();if(DAYS[S.day])selDay=S.day;
   $('otitle').textContent='멘탈 붕괴';$('again').textContent=DAYS[S.day]?DAYS[S.day].n+'부터 다시':'한 판 더';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent='직급: '+rankOf(S.score);
   $('obest').textContent=nb?'신기록이다!':'최고 기록 '+save.best.toLocaleString();$('s1').textContent=S.smashed;$('s2').textContent=S.maxCombo;$('s3').textContent=(DAYS[S.day]?DAYS[S.day].s+' ':'')+clock();
@@ -1290,7 +1368,7 @@ function pauseGame(){if(state!=='play')return;state='pause';down=false;$('pscore
 function resumeGame(){if(state!=='pause')return;$('pauseOv').hidden=true;$('ptools').hidden=!S.practice;state='play';last=performance.now();}
 function toMenu(){$('pauseOv').hidden=true;$('ptools').hidden=true;
   $('clearOv').hidden=true;$('banner').hidden=true;if(!noEarn()){const e=Math.floor((S.score-S.settled)/30)+S.bonus;S.settled=S.score;S.bonus=0;save.coins+=e;if(S.score>save.best)save.best=S.score;persist();}
-  state='menu';S.items=[];S.trail=[];S.feverT=0;S.combo=0;S.stress=0;S.redFlash=0;coinUI();renderDays();$('start').hidden=false;$('play').focus();}
+  state='menu';S.slot=null;S.items=[];S.trail=[];S.feverT=0;S.combo=0;S.stress=0;S.redFlash=0;coinUI();renderDays();$('start').hidden=false;$('play').focus();}
 $('pause').onclick=pauseGame;$('resume').onclick=resumeGame;$('toMenu').onclick=toMenu;
 $('restart').onclick=()=>{$('pauseOv').hidden=true;begin(S.practice);};
 let hudCache='';
@@ -1302,7 +1380,6 @@ function draw(dt){
   ctx.save();
   if(S.shake>0){ctx.translate((R()-.5)*S.shake,(R()-.5)*S.shake);S.shake=Math.max(0,S.shake-dt*60);}
   for(const it of S.items){ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);let s=it.sc;if(it.flash>0)s*=1.08;ctx.scale(s,s);
-    if(it.t==='gold'||it.t==='quit'||it.t==='coffee'){ctx.shadowColor=it.t==='gold'?'#ffd23f':'#fff';ctx.shadowBlur=18+Math.sin(t*8)*6;}
     D[it.t](ctx,it);ctx.restore();}
   drawHalves(ctx,S.halves,state==='play'&&S.stop<=0?dt:dt*.2);
   drawParts(ctx,S.parts,state==='play'&&S.stop<=0?dt:dt*.2);
@@ -1310,7 +1387,8 @@ function draw(dt){
   for(let i=S.floats.length-1;i>=0;i--){const f=S.floats[i];f.life-=dt*.9;f.y-=40*dt;if(f.life<=0){S.floats.splice(i,1);continue;}
     const pop=f.life>.85?1+(f.life-.85)*3:1;ctx.globalAlpha=Math.min(1,f.life*2);ctx.lineWidth=6;ctx.strokeStyle='#0008';ctx.font=(f.size*pop)+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeText(f.s,f.x,f.y);txt(ctx,f.s,f.x,f.y,f.size*pop,f.color);ctx.globalAlpha=1;}
   ctx.restore();
-  if(state==='play'&&S.combo>=3){const sz=40+Math.min(40,S.combo*.8),y=H*.24+60;ctx.globalAlpha=Math.min(1,S.comboT);ctx.lineWidth=8;ctx.strokeStyle='#0009';ctx.font=sz+'px '+FONT;ctx.textAlign='center';ctx.strokeText(S.combo+' 콤보',W/2,y);txt(ctx,S.combo+' 콤보',W/2,y,sz,S.combo>=30?'#ff5a36':'#fff');
+  if(S.slot&&state!=='menu')drawSlot(ctx,t);
+  if(state==='play'&&S.combo>=3&&!S.slot){const sz=40+Math.min(40,S.combo*.8),y=H*.24+60;ctx.globalAlpha=Math.min(1,S.comboT);ctx.lineWidth=8;ctx.strokeStyle='#0009';ctx.font=sz+'px '+FONT;ctx.textAlign='center';ctx.strokeText(S.combo+' 콤보',W/2,y);txt(ctx,S.combo+' 콤보',W/2,y,sz,S.combo>=30?'#ff5a36':'#fff');
     txt(ctx,'x'+mult(),W/2,y+sz*.75,22,'#ffd23f');ctx.globalAlpha=1;}
   if(S.slowT>0){ctx.fillStyle='rgba(138,90,59,.12)';ctx.fillRect(0,0,W,H);}
   if(S.flash>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(.6,S.flash)})`;ctx.fillRect(0,0,W,H);S.flash-=dt;}
@@ -1318,10 +1396,10 @@ function draw(dt){
   if(rf>0){const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(255,40,30,0)');v.addColorStop(1,`rgba(255,40,30,${Math.min(.8,rf)})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H);}
   S.redFlash-=dt;
   $('pause').hidden=state!=='play';
-  const ck=DAYS[S.day]?(S.phase==='boss'?'18:00 퇴근 직전!':clock()):clock(),h=S.score+'|'+save.best+'|'+Math.round(S.stress)+'|'+Math.round(S.fever)+'|'+fev+'|'+Math.round(S.feverT*20)+'|'+S.day+ck;
+  const ck=DAYS[S.day]?(S.phase==='boss'?'18:00 퇴근 직전!':clock()):clock(),h=S.score+'|'+save.best+'|'+Math.round(S.stress)+'|'+Math.round(S.fever)+'|'+fev+'|'+(S.slot?1:0)+'|'+Math.round(S.feverT*20)+'|'+S.day+ck;
   if(h!==hudCache){hudCache=h;$('score').textContent=S.score.toLocaleString();$('best').textContent='최고 '+Math.max(save.best,S.score).toLocaleString()+' · '+rankOf(S.score);
     {const st=Math.round(S.stress),sb=$('sb');sb.querySelector('i').style.width=st+'%';sb.style.setProperty('--h',Math.round(Math.max(0,140-st*1.65)));$('sv').textContent=st+'%';sb.classList.toggle('warn',st>=50&&st<75);sb.classList.toggle('danger',st>=75);
-    const fp=fev?Math.max(0,S.feverT/6*100):S.fever,fb=$('fb');fb.querySelector('i').style.width=fp+'%';fb.classList.toggle('on',fev);fb.classList.toggle('ready',!fev&&S.fever>=80);$('fl').textContent=fev?'피버 타임!':'피버';$('fv').textContent=fev?S.feverT.toFixed(1)+'초':Math.round(S.fever)+'%';}
+    const fp=fev?Math.max(0,S.feverT/6*100):S.fever,fb=$('fb');fb.querySelector('i').style.width=fp+'%';fb.classList.toggle('on',fev);fb.classList.toggle('ready',!fev&&(S.fever>=80||!!S.slot));if(S.slot)fb.querySelector('i').style.width='100%';$('fl').textContent=fev?'피버 타임!':S.slot?'잭팟 회전!':'잭팟';$('fv').textContent=fev?S.feverT.toFixed(1)+'초':S.slot?'MAX':Math.round(S.fever)+'%';}
     $('dayName').textContent=dayOf(S.day).n;$('clock').textContent=ck;$('dfill').style.width=(DAYS[S.day]?Math.min(100,S.dtime/DAYS[S.day].len*100):100)+'%';$('dayrow').classList.toggle('boss',S.phase==='boss');}
 }
 
@@ -1382,10 +1460,12 @@ renderDays();
 function begin(pr){pr=pr===true;audio();newGame(selDay);S.practice=pr;$('ptools').hidden=!pr;$('tbadge').hidden=!test;state='play';$('start').hidden=true;$('over').hidden=true;$('shop').hidden=true;$('pauseOv').hidden=true;$('clearOv').hidden=true;last=performance.now();dayIntro();}
 $('nextDay').onclick=nextDay;$('clearMenu').onclick=toMenu;
 $('play').onclick=()=>begin();$('again').onclick=()=>begin();
-function endPractice(){$('banner').hidden=true;state='menu';S.items=[];S.feverT=0;S.combo=0;$('ptools').hidden=true;shopFrom='start';$('shop').hidden=false;renderShop();}
+function endPractice(){$('banner').hidden=true;state='menu';S.slot=null;S.items=[];S.feverT=0;S.combo=0;$('ptools').hidden=true;shopFrom='start';$('shop').hidden=false;renderShop();}
 $('ptools').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||state!=='play')return;
   if(a==='end')return endPractice();
   if(a==='fever'){S.fever=0;S.feverT=6;sfx.fever();float(W/2,H*.42,'피버 타임!','#ffd23f',54);}
+  else if(a==='slot'){if(!S.slot)startSlot();}
+  else if(a.startsWith('sk:'))skill(a.slice(3));
   else if(a==='stress')S.stress=0;
   else if(a==='skip'){if(DAYS[S.day]&&S.phase==='work')S.dtime=DAYS[S.day].len;}
   else spawn(a);});
