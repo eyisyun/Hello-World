@@ -1152,14 +1152,14 @@ addEventListener('resize',resize);resize();
 
 /* ---------- state ---------- */
 let S=null,state='menu';
-const P1={report:26,mail:22,chat:18,meet:14,coffee:3,gold:2.5,vac:4};
+const P1={report:26,mail:22,chat:18,meet:14,coffee:1,gold:1.4,vac:4};
 const DAYS=[
-{n:'월요일',s:'월',len:45,spd:[130,210],iv:[.7,.45],dbl:.05,mid:6,pool:P1,boss:['주간 회의','월요일 18시',15],bonus:50,tip:'월요병 출근. 18시에 주간 회의를 처리하면 퇴근!'},
-{n:'화요일',s:'화',len:55,spd:[160,250],iv:[.55,.36],dbl:.15,mid:10,pool:{...P1,ot:12,stack:10,quit:1},boss:['보고서 마감','화요일 18시',22],bonus:80,tip:'새 업무: 보고서 뭉치. 부수면 세 장으로 갈라진다'},
-{n:'수요일',s:'수',len:60,spd:[190,290],iv:[.45,.3],dbl:.22,mid:13,pool:{...P1,ot:12,stack:9,ping:14,quit:1.2},boss:['임원 보고','수요일 18시',30],bonus:120,tip:'새 업무: 알림. 좌우로 흔들리며 떨어진다'},
-{n:'목요일',s:'목',len:65,spd:[220,330],iv:[.38,.25],dbl:.3,mid:16,pool:{...P1,ot:13,stack:9,ping:12,call:13,quit:1.2},boss:['고객 클레임','목요일 18시',38],bonus:160,tip:'새 업무: 긴급 전화. 떨어질수록 빨라진다'},
-{n:'금요일',s:'금',len:75,spd:[250,380],iv:[.32,.2],dbl:.38,mid:18,pool:{...P1,ot:14,stack:10,ping:13,call:14,quit:1.4},final:true,bonus:300,tip:'최종 보스: 금요일 17시 59분의 긴급 업무. 버티면 주말!'}];
-const ENDLESS={n:'무한 야근',s:'야',pool:{...DAYS[4].pool,vac:5},tip:'끝없는 야근. 시간이 갈수록 계속 빨라진다'};
+{n:'월요일',s:'월',len:45,spd:[150,240],iv:[.62,.4],dbl:.1,mid:8,pool:P1,boss:['주간 회의','월요일 18시',18],bonus:50,tip:'월요병 출근. 18시에 주간 회의를 처리하면 퇴근!'},
+{n:'화요일',s:'화',len:55,spd:[180,280],iv:[.5,.32],dbl:.2,mid:12,pool:{...P1,ot:12,stack:10,coffee:.8,gold:1.2,quit:.5},boss:['보고서 마감','화요일 18시',26],bonus:80,tip:'새 업무: 보고서 뭉치. 부수면 세 장으로 갈라진다'},
+{n:'수요일',s:'수',len:60,spd:[215,325],iv:[.4,.27],dbl:.28,mid:16,pool:{...P1,ot:13,stack:10,ping:14,coffee:.7,gold:1,quit:.5},boss:['임원 보고','수요일 18시',36],bonus:120,tip:'새 업무: 알림. 좌우로 흔들리며 떨어진다'},
+{n:'목요일',s:'목',len:65,spd:[245,370],iv:[.34,.22],dbl:.36,mid:20,pool:{...P1,ot:14,stack:10,ping:13,call:14,coffee:.6,gold:.9,quit:.5},boss:['고객 클레임','목요일 18시',46],bonus:160,tip:'새 업무: 긴급 전화. 떨어질수록 빨라진다'},
+{n:'금요일',s:'금',len:75,spd:[280,420],iv:[.28,.18],dbl:.45,mid:24,pool:{...P1,ot:15,stack:11,ping:14,call:15,coffee:.5,gold:.8,quit:.5},final:true,bonus:300,tip:'최종 보스: 금요일 17시 59분의 긴급 업무. 버티면 주말!'}];
+const ENDLESS={n:'무한 야근',s:'야',pool:{...DAYS[4].pool,vac:5,coffee:.4},tip:'끝없는 야근. 시간이 갈수록 계속 빨라진다'};
 const dayOf=i=>DAYS[i]||ENDLESS;
 const pad=n=>String(n).padStart(2,'0');
 function clock(){const d=DAYS[S.day];if(!d)return pad(Math.floor(S.dtime/60))+':'+pad(Math.floor(S.dtime%60));const m=Math.floor(540+Math.min(1,S.dtime/d.len)*540);return pad(Math.floor(m/60))+':'+pad(m%60);}
@@ -1172,7 +1172,9 @@ const MSG=[[10,'속 시원!'],[20,'개운하다!'],[30,'이게 힐링이지'],[5
 const RANK=[[0,'인턴'],[5000,'사원'],[15000,'대리'],[30000,'과장'],[50000,'차장'],[80000,'부장'],[120000,'이사'],[170000,'사장'],[250000,'퇴사의 신']];
 const rankOf=s=>RANK.filter(r=>s>=r[0]).pop()[1];
 
-function pick(){const pl=dayOf(S.day).pool;let tot=0;for(const k in pl)tot+=pl[k];let r=R()*tot;for(const k in pl){if((r-=pl[k])<=0)return k;}return 'report';}
+const ITCD={coffee:22,quit:30,gold:8};
+function pick(){const pl=dayOf(S.day).pool;S.cd=S.cd||{};let tot=0;const ok=k=>!ITCD[k]||(S.time>=(S.cd[k]||0)&&!(k==='coffee'&&S.slowT>0)&&!S.items.some(o=>o.t===k));
+  for(const k in pl)if(ok(k))tot+=pl[k];let r=R()*tot;for(const k in pl){if(!ok(k))continue;if((r-=pl[k])<=0){if(ITCD[k])S.cd[k]=S.time+ITCD[k];return k;}}return 'report';}
 function spawn(kind,o){const t=kind||pick(),m=T[t].r,speed=curSpeed()*(.8+R()*.4);
   const it={t,x:m+R()*Math.max(1,W-m*2),y:-m-10,vx:(R()-.5)*40,vy:speed,rot:(R()-.5)*.6,vr:(R()-.5)*1.5,hp:1,max:1,cd:0,flash:0,sc:Math.min(1.15,Math.max(.8,W/520)),age:0};
   if(t==='ping'){it.amp=40+R()*40;it.bx=Math.max(m+it.amp,Math.min(W-m-it.amp,it.x));it.ph=R()*6;it.vx=0;it.vy*=.85;}
@@ -1207,7 +1209,7 @@ function destroy(it,quiet){
   if(it.dayBoss){S.clearT=1.4;S.flash=.5;for(const o of S.items.slice())destroy(o,true);return;}
   if(it.t==='stack'){for(let k=0;k<3;k++){const q=spawn('report');q.x=it.x;q.y=it.y;q.vy=-200-R()*80;q.acc=520;q.vmax=curSpeed();q.vx=(k-1)*140;q.sc=it.sc*.8;}float(it.x,it.y+24,'갈라졌다!','#fff',18);}
   if(it.t==='gold'){sfx.coin();S.bonus+=20;burst(it.x,it.y,['#ffd23f','#fff3b0'],30,500);float(it.x,it.y+24,'+20코인','#ffd23f',18);}
-  if(it.t==='coffee'){S.slowT=4.5;sfx.slow();float(W/2,H*.5,'카페인 충전','#e8c39e',38);}
+  if(it.t==='coffee'){S.slowT=2.8;sfx.slow();float(W/2,H*.5,'카페인 충전','#e8c39e',38);}
   if(it.t==='quit'){sfx.boom();shake(30);S.flash=.35;float(W/2,H*.45,'사직서 투척!','#fff',50);
     for(const o of S.items.slice())if(o.t!=='vac'){if(isBoss(o)){o.hp-=8;o.flash=.2;if(o.hp>0)continue;}destroy(o);}}
   for(const[n,m]of MSG)if(S.combo===n){float(W/2,H*.34,m,'#ffd23f',44);S.flash=.15;vib([25,30,25,30,50]);}
@@ -1231,7 +1233,7 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='p
 function update(rdt){
   if(S.stop>0){S.stop-=rdt;return;}
   if(S.clearT>0){S.clearT-=rdt;if(S.clearT<=0)dayClear();return;}
-  S.slowT=Math.max(0,S.slowT-rdt);const dt=rdt*(S.slowT>0?.4:1);
+  S.slowT=Math.max(0,S.slowT-rdt);const dt=rdt*(S.slowT>0?.6:1);
   S.time+=dt;S.dtime+=dt;
   if(S.feverT>0)S.feverT-=rdt;
   if(S.comboT>0){S.comboT-=rdt;if(S.comboT<=0)S.combo=0;}
@@ -1242,7 +1244,7 @@ function update(rdt){
   if(!d){S.bossT-=dt;if(S.bossT<=0){spawn('boss',{hp:10+Math.floor(S.dtime/15)*2,label:'야근',sub:'끝이 없다'});S.bossT=18+R()*6;}}
   S.spawnT-=dt;if(S.spawnT<=0){spawn();S.spawnT=curIv()*(S.phase==='boss'?1.3:1)*(S.feverT>0?.5:1)*(.7+R()*.6);
     const dbl=d?(d.dbl?.05+d.dbl*Math.min(1,S.dtime/d.len):0):Math.min(.5,.25+S.dtime*.002);if(R()<dbl)spawn();}
-  const mm=1+(S.day|0)*.12;
+  const mm=1+(S.day|0)*.15;
   for(const it of S.items.slice()){it.age+=dt;
     if(it.acc)it.vy=Math.min(it.vmax,it.vy+it.acc*dt);
     if(it.entry&&it.y>H*.2){it.entry=false;it.vy=it.cruise;}
