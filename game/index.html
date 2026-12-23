@@ -1481,8 +1481,8 @@ function nextDay(){$('clearOv').hidden=true;if(DAYS[S.day].final){toMenu();retur
   state='play';$('ptools').hidden=!S.practice;last=performance.now();dayIntro();}
 const cheapest=()=>[...Object.entries(FX).map(([k,v])=>['fx:'+k,v]),...Object.entries(BG).map(([k,v])=>['bg:'+k,v])].filter(([k])=>!save.own.includes(k)).sort((a,b)=>a[1].p-b[1].p)[0];
 function gameOver(){state='over';S.slot=null;sfx.over();const nb=!noEarn()&&S.score>save.best;if(nb)save.best=S.score;
-  const earned=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus;save.coins+=earned;persist();if(DAYS[S.day])selDay=S.day;
-  $('otitle').textContent='멘탈 붕괴';$('again').textContent=DAYS[S.day]?DAYS[S.day].n+'부터 다시':'한 판 더';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent='직급: '+rankOf(S.score);
+  const earned=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus;save.coins+=earned;persist();if(DAYS[S.day])selDay=0;
+  $('otitle').textContent='멘탈 붕괴';$('again').textContent=DAYS[S.day]?'월요일부터 다시':'한 판 더';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent='직급: '+rankOf(S.score);
   $('obest').textContent=nb?'신기록이다!':'최고 기록 '+save.best.toLocaleString();$('s1').textContent=S.smashed;$('s2').textContent=S.maxCombo;$('s3').textContent=(DAYS[S.day]?DAYS[S.day].s+' ':'')+clock();
   $('oearn').textContent=noEarn()?'테스트·연습 중이라 코인과 기록은 쌓이지 않았어요':'이번 판 월급 +'+earned.toLocaleString()+' 코인';
   const ch=cheapest();$('nudge').textContent=!ch?'모든 아이템을 모았다!':save.coins>=ch[1].p?`「${ch[1].n}」 살 수 있다!`:`「${ch[1].n}」까지 ${(ch[1].p-save.coins).toLocaleString()} 코인`;
@@ -1579,10 +1579,10 @@ $('tab-fx').onclick=()=>{tab='fx';renderShop();};$('tab-bg').onclick=()=>{tab='b
 $('shop0').onclick=()=>openShop('start');$('shop1').onclick=()=>openShop('over');$('closeShop').onclick=closeShop;
 coinUI();
 
-let selDay=Math.min(4,save.cleared+1);
-function renderDays(){const unl=i=>i<5?i<=save.cleared+1:save.cleared>=4;if(!unl(selDay))selDay=Math.min(4,save.cleared+1);
-  $('days').innerHTML=[...DAYS,ENDLESS].map((d,i)=>`<button data-day="${i}" aria-pressed="${i===selDay}" ${unl(i)?'':'disabled'} class="${i<=save.cleared&&i<5?'done':''}">${d.s}<small>${!unl(i)?'잠김':i<5&&i<=save.cleared?'클리어':i===5?'무한':'도전'}</small></button>`).join('');
-  const d=dayOf(selDay);$('dtip').textContent=(selDay<5?d.n+'부터 금요일까지. ':'')+d.tip;$('play').textContent=selDay<5?d.n+' 출근':'무한 야근 시작';}
+let selDay=0;
+function renderDays(){const unl=i=>i===0||(i===5&&save.cleared>=4);if(!unl(selDay))selDay=0;
+  $('days').innerHTML=[...DAYS,ENDLESS].map((d,i)=>`<button data-day="${i}" aria-pressed="${i===selDay}" ${unl(i)?'':'disabled'} class="${i<=save.cleared&&i<5?'done':''}">${d.s}<small>${i===0?'출근':i===5?(unl(i)?'무한':'잠김'):i<=save.cleared?'클리어':'잠김'}</small></button>`).join('');
+  const d=dayOf(selDay);$('dtip').textContent=(selDay<5?'월요일부터 금요일까지 한 번에! 실패하면 월요일부터 다시. ':'')+d.tip;$('play').textContent=selDay<5?d.n+' 출근':'무한 야근 시작';}
 $('days').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b||b.disabled)return;selDay=+b.dataset.day;sfx.hit();renderDays();});
 renderDays();
 function begin(pr){pr=pr===true;audio();newGame(selDay);S.practice=pr;$('ptools').hidden=!pr;$('tbadge').hidden=!test;state='play';$('start').hidden=true;$('over').hidden=true;$('shop').hidden=true;$('pauseOv').hidden=true;$('clearOv').hidden=true;last=performance.now();dayIntro();}
