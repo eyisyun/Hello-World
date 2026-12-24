@@ -1152,10 +1152,10 @@ const BGM=(()=>{let bus=null,mus,drm,dly,timer=null,step=0,nextT=0,on=false;cons
     if(L>1&&[2,6,10,13].includes(s))for(const n of ch)osc(t,mt(n),spb*.7,{type:'square',v:.026,cut:2400,r:.05});
     if(L>2&&LEAD[b][s])osc(t,mt(LEAD[b][s]),spb*1.6,{type:'square',v:.045,det:[-6,6],cut:3600,r:.1,send:.4});}
   function level(){if(state==='play')return S&&(S.feverT>0||S.phase==='boss')?3:2;return 1;}
-  function vol(){return state==='pause'?0:state==='play'?.42:.3;}
+  function vol(){return state==='play'?.42:0;}
   function sched(){if(!AC)return;const spb=60/BPM/4;if(nextT<AC.currentTime-.2)nextT=AC.currentTime+.05;
     bus.gain.setTargetAtTime(muted||!save.music?.0001:Math.max(.0001,vol()),AC.currentTime,.25);
-    while(nextT<AC.currentTime+.12){if(!muted&&save.music&&state!=='pause')play(step,nextT,spb,level());nextT+=spb;step++;}}
+    while(nextT<AC.currentTime+.12){if(!muted&&save.music&&state==='play')play(step,nextT,spb,level());nextT+=spb;step++;}}
   return{start(){if(!AC||on||!save.music)return;setup();if(!noiseBuf)noise(.001,.0001);on=true;nextT=AC.currentTime+.08;timer=setInterval(sched,25);},
     stop(){on=false;clearInterval(timer);timer=null;if(bus)bus.gain.setTargetAtTime(.0001,AC.currentTime,.1);}};})();
 if(save.music===undefined)save.music=true;
