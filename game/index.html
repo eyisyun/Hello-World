@@ -1534,17 +1534,17 @@ addEventListener('resize',resize);resize();
 let S=null,state='menu';
 const P1={report:26,mail:22,chat:18,meet:14,vac:4};
 const DAYS=[
-{n:'월요일',s:'월',len:60,spd:[150,240],iv:[.62,.4],dbl:.1,mid:8,pool:P1,boss:['주간 회의','월요일 18시',18],bonus:50,tip:'월요병 출근. 18시에 주간 회의를 처리하면 퇴근!'},
-{n:'화요일',s:'화',len:72,spd:[180,280],iv:[.5,.32],dbl:.2,mid:12,pool:{...P1,ot:12,stack:10},boss:['보고서 마감','화요일 18시',26],bonus:80,tip:'새 업무: 보고서 뭉치. 부수면 세 장으로 갈라진다'},
-{n:'수요일',s:'수',len:80,spd:[215,325],iv:[.4,.27],dbl:.28,mid:16,pool:{...P1,ot:13,stack:10,ping:14},boss:['임원 보고','수요일 18시',36],bonus:120,tip:'새 업무: 알림. 좌우로 흔들리며 떨어진다'},
-{n:'목요일',s:'목',len:86,spd:[245,370],iv:[.34,.22],dbl:.36,mid:20,pool:{...P1,ot:14,stack:10,ping:13,call:14},boss:['고객 클레임','목요일 18시',46],bonus:160,tip:'새 업무: 긴급 전화. 떨어질수록 빨라진다'},
-{n:'금요일',s:'금',len:98,spd:[280,420],iv:[.28,.18],dbl:.45,mid:24,pool:{...P1,ot:15,stack:11,ping:14,call:15},final:true,bonus:300,tip:'최종 보스: 금요일 17시 59분의 긴급 업무. 버티면 주말!'}];
+{n:'월요일',s:'월',len:60,spd:[210,330],iv:[.46,.3],dbl:.2,mid:8,pool:P1,boss:['주간 회의','월요일 18시',18],bonus:50,tip:'월요병 출근. 18시에 주간 회의를 처리하면 퇴근!'},
+{n:'화요일',s:'화',len:72,spd:[250,385],iv:[.38,.25],dbl:.3,mid:12,pool:{...P1,ot:12,stack:10},boss:['보고서 마감','화요일 18시',26],bonus:80,tip:'새 업무: 보고서 뭉치. 부수면 세 장으로 갈라진다'},
+{n:'수요일',s:'수',len:80,spd:[290,435],iv:[.32,.21],dbl:.38,mid:16,pool:{...P1,ot:13,stack:10,ping:14},boss:['임원 보고','수요일 18시',36],bonus:120,tip:'새 업무: 알림. 좌우로 흔들리며 떨어진다'},
+{n:'목요일',s:'목',len:86,spd:[330,490],iv:[.27,.18],dbl:.46,mid:20,pool:{...P1,ot:14,stack:10,ping:13,call:14},boss:['고객 클레임','목요일 18시',46],bonus:160,tip:'새 업무: 긴급 전화. 떨어질수록 빨라진다'},
+{n:'금요일',s:'금',len:98,spd:[370,550],iv:[.23,.15],dbl:.55,mid:24,pool:{...P1,ot:15,stack:11,ping:14,call:15},final:true,bonus:300,tip:'최종 보스: 금요일 17시 59분의 긴급 업무. 버티면 주말!'}];
 const ENDLESS={n:'무한 야근',s:'야',pool:{...DAYS[4].pool,vac:5},tip:'끝없는 야근. 시간이 갈수록 계속 빨라진다'};
 const dayOf=i=>DAYS[i]||ENDLESS;
 const pad=n=>String(n).padStart(2,'0');
 function clock(){const d=DAYS[S.day];if(!d)return pad(Math.floor(S.dtime/60))+':'+pad(Math.floor(S.dtime%60));const m=Math.floor(540+Math.min(1,S.dtime/d.len)*540);return pad(Math.floor(m/60))+':'+pad(m%60);}
-function curSpeed(){const d=DAYS[S.day];if(!d)return Math.min(560,280+S.dtime*2.5);const p=Math.min(1,S.dtime/d.len);return d.spd[0]+(d.spd[1]-d.spd[0])*p;}
-function curIv(){const d=DAYS[S.day];if(!d)return Math.max(.14,.3-S.dtime*.002);const p=Math.min(1,S.dtime/d.len);return d.iv[0]+(d.iv[1]-d.iv[0])*p;}
+function curSpeed(){const d=DAYS[S.day];if(!d)return Math.min(700,380+S.dtime*3);const p=Math.min(1,S.dtime/d.len);return d.spd[0]+(d.spd[1]-d.spd[0])*p;}
+function curIv(){const d=DAYS[S.day];if(!d)return Math.max(.12,.24-S.dtime*.002);const p=Math.min(1,S.dtime/d.len);return d.iv[0]+(d.iv[1]-d.iv[0])*p;}
 function newGame(sd){S={day:sd|0,dtime:0,phase:'work',midDone:false,settled:0,clearT:0,practice:false,items:[],parts:[],halves:[],floats:[],trail:[],score:0,combo:0,maxCombo:0,comboT:0,stress:0,fever:0,feverT:0,slowT:0,spawnT:.5,bossT:30,time:0,smashed:0,shake:0,flash:0,redFlash:0,stop:0,bonus:0};}
 newGame();
 
@@ -1783,7 +1783,7 @@ function drawShield(c,t){if(!(S.shieldT>0))return;const y=H-118,rise=Math.min(1,
   c.shadowBlur=0;c.font='14px '+FONT;c.textAlign='right';c.fillStyle='#bfffe0';c.fillText('연차의 가호 '+S.shieldT.toFixed(1)+'초',W-12,yy+22);c.restore();}
 
 /* ---------- boss fight ---------- */
-const BOSSHP=[110,145,180,220,290];
+const BOSSHP=[150,200,250,300,400];
 const bossR=()=>Math.min(W*.29,120);
 const hudB=()=>{const e=$('dayrow');return e?e.getBoundingClientRect().bottom-cv.getBoundingClientRect().top:130;};
 let BBUF=null;
@@ -1828,9 +1828,9 @@ function updBoss(rdt,dt){const b=S.bf;if(!b)return;const R0=bossR(),by=Math.max(
     if(b.t>2.9){b.phase='fight';b.t=0;b.say={s:TAUNT[b.k][0],life:2.2};b.sayT=4;float(W/2,by+R0+50,'부숴라!','#ffd23f',44);sfx.fever();}return;}
   if(b.say){b.say.life-=rdt;if(b.say.life<=0)b.say=null;}
   if(b.phase==='fight'){b.t+=dt;b.sayT=(b.sayT||1.2)-dt;if(b.sayT<=0){const L=TAUNT[b.k];b.say={s:L[(R()*L.length)|0],life:2.2};b.sayT=3.6+R()*1.6;sfx.taunt();}b.ph=(b.ph||0)+dt*(b.rage?1.3:.9);b.x=W/2+Math.sin(b.ph)*W*.24;b.y=by+Math.sin(b.t*1.7)*12;
-    b.gT=(b.gT==null?3.5:b.gT)-dt;if(b.guard>0)b.guard-=dt;if(b.gT<=0&&!(b.guard>0)){b.guard=1.1+b.k*.08;b.gT=(b.rage?3.6:5.2)+R()*1.4;b.say={s:['안 들려~','방어!','회의 중이라~','바빠서 못 봐~'][(R()*4)|0],life:1};sfx.taunt();}
-    const rate=(2.1-b.k*.2)*(b.rage?.55:1);b.atk-=dt;
-    if(b.atk<=0){b.atk=rate;const n=3+Math.floor(b.k/2)+(b.rage?2:0);sfx.whoosh();b.open=1;
+    b.gT=(b.gT==null?3.5:b.gT)-dt;if(b.guard>0)b.guard-=dt;if(b.gT<=0&&!(b.guard>0)){b.guard=1.3+b.k*.1;b.gT=(b.rage?2.8:4.2)+R()*1.2;b.say={s:['안 들려~','방어!','회의 중이라~','바빠서 못 봐~'][(R()*4)|0],life:1};sfx.taunt();}
+    const rate=(1.7-b.k*.16)*(b.rage?.5:1);b.atk-=dt;
+    if(b.atk<=0){b.atk=rate;const n=4+Math.floor(b.k/2)+(b.rage?2:0);sfx.whoosh();b.open=1;
       for(let i=0;i<n;i++){const q=spawn(pick());q.x=b.x+(R()-.5)*R0;q.y=b.y+R0*.3;q.vy=-240-R()*160;q.acc=470;q.vmax=curSpeed();q.vx=(R()-.5)*360;}}
     return;}
   if(b.phase==='finish'){b.ft+=rdt;const f=b.ft;
