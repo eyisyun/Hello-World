@@ -892,7 +892,7 @@ const SUN_L={"sky":["data:image/webp;base64,UklGRkwdAABXRUJQVlA4IEAdAAAwYgGdASpA
 const SSL={};for(const k in SUN_L){const im=new Image();im.src=SUN_L[k][0];const o=SUN_L[k][1];SSL[k]={im,ox:o[0],oy:o[1]};}
 const sslOk=()=>{for(const k in SSL){const i=SSL[k].im;if(!i.complete||!i.naturalWidth)return false;}return true;};
 const SUNSET_V={key:'ss',label:'노을 예쁘다',lamp:false,wall:'#2a1c24',tint:'rgba(255,120,60,.16)',ok:()=>sslOk(),
- back(c,w,h,t,G,dpr,k){const{Ys,C0,A1}=G,H=A1+(C0-A1)*.8,cs=w*1.7/1344,ns=h*.2/363,ne=SSL.near,nx=w+30-(1170-ne.ox)*ns,ny=H+(Ys-H)*.25-(580-ne.oy)*ns,su=SSL.sun,us=w*.46/416,ux=w*.42,uy=H-(592-475)*cs;
+ back(c,w,h,t,G,dpr,k){const{Ys,C0,A1}=G,H=A1+(C0-A1)*.8,cs=w*1.7/1344,ns=h*.16/363,ne=SSL.near,nx=w+16-(1170-ne.ox)*ns,ny=H+2-(578-ne.oy)*ns,su=SSL.sun,us=w*.46/416,ux=w*.42,uy=H-(592-475)*cs;
   c.drawImage(layer('ssSky',w,h,dpr,(c,w,h)=>{const s=Math.max(w/1344,H/756),sw=w/s;c.drawImage(SSL.sky.im,(1344-sw)/2,0,sw,756,0,H-756*s,w,756*s);if(H-756*s>0){c.fillStyle='#463c7e';c.fillRect(0,0,w,H-756*s+1);}}),0,0,w,h);
   // sun with breathing glow
   {c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.35+.12*Math.sin(t*.8);const gs=w*1.3;c.drawImage(glowSpr('#ff9a40'),ux-gs/2,uy-gs/2,gs,gs);c.restore();
@@ -903,13 +903,14 @@ c.drawImage(su.im,ux-208*us,uy-(568-su.oy)*us,416*us,su.im.naturalHeight*us);}
   // city on the horizon
   const ci=SSL.city,cy=H-(592-ci.oy)*cs;c.drawImage(ci.im,w/2-1344*cs/2,cy,1344*cs,ci.im.naturalHeight*cs);
   {c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.25+.25*Math.sin(t*1.1);c.drawImage(SSL.cityL.im,w/2-1344*cs/2,cy,1344*cs,ci.im.naturalHeight*cs);c.restore();}
+  // near towers with shimmering reflections
+  c.drawImage(ne.im,nx,ny,ne.im.naturalWidth*ns,ne.im.naturalHeight*ns);
+  {c.save();c.globalCompositeOperation='lighter';const L=SSL.nearL.im,n3=L.naturalWidth/3;for(let q=0;q<3;q++){c.globalAlpha=Math.max(0,.2+.25*Math.sin(t*(.6+q*.2)+q*2));c.drawImage(L,q*n3,0,n3,L.naturalHeight,nx+q*n3*ns,ny,n3*ns,L.naturalHeight*ns);}c.restore();}
   // sea: rippling strips + glittering sun path
   {const se=SSL.sea,sy=(Ys+8-H)/(se.im.naturalHeight-4),sxs=sy*1.4,cw=w/sxs,x0=ux/sxs+700-ux/sxs-cw/2+(ux-w/2)/sxs*0,st=3;
    for(let y=0;y<Ys+8-H;y+=st){const q=y/(Ys-H),off=Math.sin(t*1.3+y*.35/k)*(1+q*4)*k;c.drawImage(se.im,Math.max(0,700-cw/2-off/sxs),4+y/sy,cw,st/sy,0,H+y,w,st+.5);}
    c.save();c.globalCompositeOperation='lighter';for(let j=0;j<2;j++){c.globalAlpha=.35+.3*Math.sin(t*2.3+j*Math.PI);const sh=(j?1:-1)*(3+2*Math.sin(t*.7))*k/sxs;c.drawImage(SSL.seaL.im,700-cw/2+sh,4,cw,se.im.naturalHeight-4,0,H,w,Ys+8-H);}c.restore();}
-  // near towers with shimmering reflections
-  c.drawImage(ne.im,nx,ny,ne.im.naturalWidth*ns,ne.im.naturalHeight*ns);
-  {c.save();c.globalCompositeOperation='lighter';const L=SSL.nearL.im,n3=L.naturalWidth/3;for(let q=0;q<3;q++){c.globalAlpha=Math.max(0,.2+.25*Math.sin(t*(.6+q*.2)+q*2));c.drawImage(L,q*n3,0,n3,L.naturalHeight,nx+q*n3*ns,ny,n3*ns,L.naturalHeight*ns);}c.restore();}
+
  },
  fx(c,w,h,t,G,k){// slanted sun beams and floating dust
   c.save();c.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const a=.05+.03*Math.sin(t*.5+i*1.7),x=w*(.15+i*.22)+Math.sin(t*.13+i)*10*k,bw=w*(.06+.03*(i%2));c.globalAlpha=a;const g=c.createLinearGradient(0,G.T0,0,G.Yd+40*k);g.addColorStop(0,'rgba(255,190,120,0)');g.addColorStop(.35,'rgba(255,190,120,1)');g.addColorStop(1,'rgba(255,170,100,0)');c.fillStyle=g;c.beginPath();c.moveTo(x+w*.25,G.T0);c.lineTo(x+w*.25+bw,G.T0);c.lineTo(x-w*.05+bw*1.8,G.Yd+40*k);c.lineTo(x-w*.05,G.Yd+40*k);c.closePath();c.fill();}
