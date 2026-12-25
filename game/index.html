@@ -892,7 +892,7 @@ const SUN_L={"sky":["data:image/webp;base64,UklGRkwdAABXRUJQVlA4IEAdAAAwYgGdASpA
 const SSL={};for(const k in SUN_L){const im=new Image();im.src=SUN_L[k][0];const o=SUN_L[k][1];SSL[k]={im,ox:o[0],oy:o[1]};}
 const sslOk=()=>{for(const k in SSL){const i=SSL[k].im;if(!i.complete||!i.naturalWidth)return false;}return true;};
 const SUNSET_V={key:'ss',label:'노을 예쁘다',lamp:false,wall:'#2a1c24',tint:'rgba(255,120,60,.16)',ok:()=>sslOk(),
- back(c,w,h,t,G,dpr,k){const{Ys,C0,A1}=G,H=A1+(C0-A1)*.8,cs=w*1.7/1344,ns=h*.16/363,ne=SSL.near,nx=w+16-(1170-ne.ox)*ns,ny=H+2-(578-ne.oy)*ns,su=SSL.sun,us=w*.46/416,ux=w*.42,uy=H-(592-475)*cs;
+ back(c,w,h,t,G,dpr,k){const{Ys,C0,A1}=G,H=A1+(C0-A1)*.8,cs=w*1.7/1344,ns=h*.16/363,ne=SSL.near,nx=w+16-(1170-ne.ox)*ns,ny=H+2-(578-ne.oy)*ns,su=SSL.sun,us=w*.46/416,ux=w*.42,uy=H-(592-545)*cs;
   c.drawImage(layer('ssSky',w,h,dpr,(c,w,h)=>{const s=Math.max(w/1344,H/756),sw=w/s;c.drawImage(SSL.sky.im,(1344-sw)/2,0,sw,756,0,H-756*s,w,756*s);if(H-756*s>0){c.fillStyle='#463c7e';c.fillRect(0,0,w,H-756*s+1);}}),0,0,w,h);
   // sun with breathing glow
   {c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.35+.12*Math.sin(t*.8);const gs=w*1.3;c.drawImage(glowSpr('#ff9a40'),ux-gs/2,uy-gs/2,gs,gs);c.restore();
