@@ -839,7 +839,7 @@ function offGeo(w,h){const sd=w/744,Yd=h-184*sd,Ys=Yd-14*sd,sx=w/640,wsx=205,T0=
 function oSpr(k,s,dpr){const o=OFL[k],w=o.im.naturalWidth*s,h=o.im.naturalHeight*s;return {c:layer('of'+k+'_'+s.toFixed(3),w,h,dpr,(c,w,h)=>c.drawImage(o.im,0,0,w,h)),w,h,o};}
 function drawOfficeL(c,w,h,t,m){
   if(!oflOk()){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0b1430');g.addColorStop(.75,'#1a2a4a');g.addColorStop(.78,'#4a3424');g.addColorStop(1,'#2a1c14');c.fillStyle=g;c.fillRect(0,0,w,h);return;}
-  const dpr=Math.min(m.dpr||1,2),G=offGeo(w,h),{sd,Yd,Ys,sx,WY,DY,MX,MY}=G,k=w/420;
+  const dpr=Math.min(m.dpr||1,2),G=offGeo(w,h),{sd,Yd,Ys,sx,WY,DY,MX,MY}=G,k=w/420,DX0=x=>(x-300)*sd+w*.03+0*x;
   const lamp={x:w*.12,s:h*.19/367},LX=x=>lamp.x+(x-310)*lamp.s,LY=y=>DY(612)+(y-672)*lamp.s;
   // back: sky, moon, city, near buildings
   const cs=w*2.3/1344,cy=Ys-(568-OFL.city.oy)*cs-22*sx,ns=h*.25/367,nx=w+14-(1252-OFL.near.ox)*ns,ny=Ys-(568-OFL.near.oy)*ns-14*sx,mx=w*.7,my=G.A1+(G.C0-G.A1)*.28;
@@ -862,7 +862,7 @@ function drawOfficeL(c,w,h,t,m){
     const L=OFL.lamp;c.drawImage(L.im,LX(L.ox),LY(L.oy),L.im.naturalWidth*lamp.s,L.im.naturalHeight*lamp.s);
     const mo=OFL.mon,ms=G.msc;c.drawImage(mo.im,MX(mo.ox),MY(mo.oy),mo.im.naturalWidth*ms,mo.im.naturalHeight*ms);
     const pr=(kk,cx,by,s)=>{const o=OFL[kk],iw=o.im.naturalWidth*s,ih=o.im.naturalHeight*s;c.drawImage(o.im,cx-iw/2,by-ih,iw,ih);};
-    pr('paper',w*.215,DY(604),sd*.85);pr('mug',w*.81,DY(592),sd*.9);
+    pr('mug',w*.775,DY(598),sd*.9);
     const st=OFL.sticky,ss=ms*.55;c.save();c.translate(MX(890),MY(560));c.rotate(.12);c.drawImage(st.im,-st.im.naturalWidth*ss/2,-st.im.naturalHeight*ss/2,st.im.naturalWidth*ss,st.im.naturalHeight*ss);c.restore();}),0,0,w,h);
   // monitor screen
   {const sx=MX(445),sy=MY(307),sw=MX(900)-sx,sh=MY(570)-sy,ms=G.msc;c.save();c.beginPath();c.rect(sx,sy,sw,sh);c.clip();
@@ -878,11 +878,12 @@ function drawOfficeL(c,w,h,t,m){
     c.translate(px,py);c.scale(1,.32);const g=c.createRadialGradient(0,0,2,0,0,w*.2);g.addColorStop(0,'rgba(255,215,150,.6)');g.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,w*.2,0,7);c.fill();c.restore();
     c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.16*fl;const g2=c.createLinearGradient(hx,hy,px,py);g2.addColorStop(0,'rgba(255,220,160,1)');g2.addColorStop(1,'rgba(255,220,160,0)');c.fillStyle=g2;c.beginPath();c.moveTo(hx-14*k,hy-4*k);c.lineTo(hx+12*k,hy-10*k);c.lineTo(px+w*.17,py);c.lineTo(px-w*.15,py);c.closePath();c.fill();
     c.globalAlpha=.75*fl;const gs=40*k;c.drawImage(glowSpr('#ffd9a0'),hx-gs/2,hy-gs/2,gs,gs);c.restore();}
+  {const o=OFL.paper,s=sd*.72,iw=o.im.naturalWidth*s,ih=o.im.naturalHeight*s;c.drawImage(oSpr('paper',s,dpr).c,DX0(440)-iw,DY(716)-ih,iw,ih);}
   // plant with gentle sway
-  {const o=OFL.plant,s=sd*.95,iw=o.im.naturalWidth*s,ih=o.im.naturalHeight*s,bx=w*.93,by=DY(594),P=oSpr('plant',s,dpr),st=4;
+  {const o=OFL.plant,s=sd*.95,iw=o.im.naturalWidth*s,ih=o.im.naturalHeight*s,bx=w*.885,by=DY(620),P=oSpr('plant',s,dpr),st=4;
     for(let y=0;y<ih;y+=st){const q=1-y/ih,off=Math.sin(t*1.2)*2.2*k*q*q;c.drawImage(P.c,0,y*P.c.height/ih,P.c.width,(st+.5)*P.c.height/ih,bx-iw/2+off,by-ih+y,iw,st+.5);}}
   // coffee steam
-  {const ux=w*.81,uy=DY(592)-OFL.mug.im.naturalHeight*sd*.9;c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=2;c.lineCap='round';for(let i=0;i<2;i++){c.beginPath();for(let j=0;j<7;j++)c.lineTo(ux-3*k+i*6*k+Math.sin(t*1.6+i*2+j*.8)*3,uy-2*k-j*5*k);c.stroke();}}
+  {const ux=w*.775,uy=DY(598)-OFL.mug.im.naturalHeight*sd*.9;c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=2;c.lineCap='round';for(let i=0;i<2;i++){c.beginPath();for(let j=0;j<7;j++)c.lineTo(ux-3*k+i*6*k+Math.sin(t*1.6+i*2+j*.8)*3,uy-2*k-j*5*k);c.stroke();}}
 }
 /* ---------- beach pieces ---------- */
 function palm2(c,bx,by,ph,k){const tx=bx+ph*.05,ty=by-ph,cx=bx+ph*.07,cy=by-ph*.5,N=26,L=[],Rt=[],C=[];
