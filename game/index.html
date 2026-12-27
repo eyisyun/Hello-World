@@ -46,6 +46,23 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .go.sm{font-size:20px;padding:12px 20px;min-height:48px}
 .mtoast{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:#1b1b1bee;color:#fff;border-radius:14px;padding:10px 16px;font:16px "Black Han Sans",sans-serif;pointer-events:none;z-index:30;white-space:nowrap;transition:opacity .4s}
 .mtoast b{color:var(--gold)}
+.book0{left:62px;background:#7a4a2a}
+#start .card{padding-top:64px}
+.achsum{display:flex;align-items:center;gap:10px;margin:10px 0 6px;font:15px sans-serif}
+.achsum .mbar{flex:1;height:10px;border-radius:5px;background:#e2dccb;overflow:hidden;display:block}.achsum .mbar i{display:block;height:100%;background:#7a4a2a}
+.atabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.atabs button{border:0;border-radius:999px;padding:7px 12px;font:14px "Black Han Sans",sans-serif;background:#e2dccb;color:#555;cursor:pointer}
+.atabs button[aria-selected=true]{background:#1b1b1b;color:#fff}
+.ai{display:grid;grid-template-columns:42px 1fr auto;gap:2px 10px;align-items:center;background:#fff;border-radius:12px;padding:10px;text-align:left}
+.ai .md{grid-row:1/4;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:18px "Black Han Sans",sans-serif;color:#fff;box-shadow:inset 0 -4px 0 #0003}
+.ai .md.b1{background:#c07a44}.ai .md.b2{background:#9aa3ad}.ai .md.b3{background:#e0a91c}
+.ai.lock .md{background:#cfc8b8;color:#f4f1e8}.ai.lock .t{color:#888}
+.ai .t{font:600 15px/1.3 sans-serif}.ai .d{font:12px/1.35 sans-serif;color:#777}
+.ai .ttl{color:#7a4a2a;font-weight:700}
+.ai .mbar{display:block;height:6px;border-radius:3px;background:#e2dccb;overflow:hidden;grid-column:2}.ai .mbar i{display:block;height:100%;background:#7a4a2a}
+.ai button{grid-row:1/4;grid-column:3;font:15px "Black Han Sans",sans-serif;border:0;border-radius:10px;padding:9px 12px;background:#ccc;color:#fff;min-width:60px}
+.ai button.ok{background:var(--hot);cursor:pointer;box-shadow:0 3px 0 #a8321b}.ai.done{opacity:.6}
+.alist{display:grid;gap:8px}
 .setrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
 .setrow button{min-height:52px;border:0;border-radius:12px;background:#1b1b1b;color:#fff;font:800 15px "Noto Sans KR",sans-serif;cursor:pointer}
 .setrow button[aria-pressed=false],.setrow button.off{opacity:.45;text-decoration:line-through}
@@ -196,6 +213,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="card">
       <button id="gear0" class="gear0" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.78 4.73 9.71 2.06 14.29 2.06 14.22 4.73 15.57 5.29 17.41 3.35 20.65 6.59 18.71 8.43 19.27 9.78 21.94 9.71 21.94 14.29 19.27 14.22 18.71 15.57 20.65 17.41 17.41 20.65 15.57 18.71 14.22 19.27 14.29 21.94 9.71 21.94 9.78 19.27 8.43 18.71 6.59 20.65 3.35 17.41 5.29 15.57 4.73 14.22 2.06 14.29 2.06 9.71 4.73 9.78 5.29 8.43 3.35 6.59 6.59 3.35 8.43 5.29ZM15.1 12a3.1 3.1 0 1 0 -6.2 0a3.1 3.1 0 1 0 6.2 0Z"/></svg></button>
       <button id="daily0" class="gear0 cal0" aria-label="출근부"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zm12 8H5v10h14zm-9 2 1.4 1.4L10 15l-1.4-1.4zm5.3-.3 1.4 1.4-5 5-2.8-2.8 1.4-1.4 1.4 1.4z"/></svg><i class="dot" id="ddot" hidden></i></button>
+      <button id="ach0" class="gear0 book0" aria-label="사원 수첩"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 2v16h2V4zm4 3v2h6V7zm0 4v2h6v-2z"/></svg><i class="dot" id="adot" hidden></i></button>
       <h1>퇴근 박살</h1>
       <p>쏟아지는 업무를 <b>탭하거나 드래그로 베어</b> 부숴라.<br>바닥에 떨어지면 스트레스가 쌓인다.<br><b>각성 게이지</b>가 차면 마법진이 열린다. 같은 문양 3개면 필살기 발동!</p>
       <div class="days" id="days"></div>
@@ -252,6 +270,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         <button class="go alt" id="shop1">상점</button>
       </div>
       <button class="go gray close" id="overMenu">메인으로</button>
+    </div>
+  </div>
+  <div class="ov" id="ach" hidden>
+    <div class="card">
+      <div class="shead"><h2>사원 수첩</h2><span class="coins" id="c5">0</span></div>
+      <div class="achsum"><span id="acnt">0 / 0</span><span class="mbar"><i id="abar"></i></span></div>
+      <div class="atabs" role="tablist" id="atabs"></div>
+      <div class="alist" id="alist"></div>
+      <button class="go alt close" id="closeAch">닫기</button>
     </div>
   </div>
   <div class="ov" id="daily" hidden>
@@ -478,9 +505,59 @@ const mDef=m=>MPOOL.find(q=>q.k===m.k);
 const mGoal=m=>mDef(m).n[m.i],mRew=m=>mDef(m).r[m.i];
 let toastT=0;
 function mtoast(html){let e=document.querySelector('.mtoast');if(!e){e=document.createElement('div');e.className='mtoast';document.getElementById('c').parentNode.appendChild(e);}e.innerHTML=html;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2200);}
-function mis(k,v=1){if(typeof noEarn==='function'&&noEarn())return;const dm=ensureDaily();
+function mis(k,v=1){if(typeof noEarn==='function'&&noEarn())return;stat(k,v);const dm=ensureDaily();
   for(const m of dm.list){if(m.k!==k)continue;const g=mGoal(m);if(m.p>=g)continue;m.p=mDef(m).max?Math.max(m.p,v):m.p+v;
     if(m.p>=g){m.p=g;mtoast('오늘의 업무 완료! <b>'+mDef(m).t(g)+'</b>');persist();dailyDot();}}}
+/* ---------- 사원 수첩: lifetime stats + achievements ---------- */
+const STMAX=new Set(['combo','score','streak','clearDay']);
+function stat(k,v=1){if(typeof noEarn==='function'&&noEarn())return;save.st=save.st||{};const o=save.st[k]||0;save.st[k]=STMAX.has(k)?Math.max(o,v):o+v;achCheck();}
+const sv=k=>(save.st&&save.st[k])||0;
+const ACH=[
+ ['work','업무',[
+  ['s1','신입의 패기','업무 100개 부수기',()=>sv('smash'),100,1,50],
+  ['s2','일 좀 하네?','업무 1,000개 부수기',()=>sv('smash'),1000,2,200],
+  ['s3','업무 파괴자','업무 5,000개 부수기',()=>sv('smash'),5000,3,600,'업무 파괴자'],
+  ['s4','인간 파쇄기','업무 20,000개 부수기',()=>sv('smash'),20000,3,1500,'인간 파쇄기'],
+  ['r1','보고서 사냥꾼','보고서 500장 찢기',()=>sv('item:report'),500,2,250],
+  ['m1','받은편지함 0','메일 500통 삭제하기',()=>sv('item:mail'),500,2,250],
+  ['g1','회의는 메일로','회의 초대 300개 거절하기',()=>sv('item:meet'),300,2,250]]],
+ ['combo','콤보·점수',[
+  ['c1','손이 풀린다','콤보 30 달성',()=>sv('combo'),30,1,60],
+  ['c2','멈출 수 없어','콤보 60 달성',()=>sv('combo'),60,2,200],
+  ['c3','무아지경','콤보 100 달성',()=>sv('combo'),100,3,500,'무아지경'],
+  ['p1','실적 우수','한 판에 5,000점',()=>sv('score'),5000,1,100],
+  ['p2','이달의 사원','한 판에 20,000점',()=>sv('score'),20000,2,300,'이달의 사원'],
+  ['p3','전설의 실적','한 판에 60,000점',()=>sv('score'),60000,3,800,'전설의 실적']]],
+ ['boss','보스',[
+  ['b1','첫 하극상','보스 처음 처리하기',()=>sv('boss'),1,1,80],
+  ['b2','상사 길들이기','보스 10명 처리하기',()=>sv('boss'),10,2,300],
+  ['b3','보스 헌터','보스 50명 처리하기',()=>sv('boss'),50,3,1000,'보스 헌터'],
+  ['k1','필살 퇴근','필살기로 보스 마무리하기',()=>sv('bossSkill'),1,1,100],
+  ['k2','화려한 마무리','필살기로 보스 10번 마무리',()=>sv('bossSkill'),10,3,600,'마무리 장인'],
+  ['u1','각성자','필살기 30번 쓰기',()=>sv('skill'),30,2,250]]],
+ ['week','퇴근',[
+  ['d1','첫 퇴근','월요일 퇴근하기',()=>sv('clearDay')>=0&&save.st&&'clearDay' in save.st?1:0,1,1,50],
+  ['d2','수요일의 기적','수요일 퇴근하기',()=>sv('clearDay')>=2?1:0,1,2,200],
+  ['d3','주말이다!','금요일까지 퇴근하기',()=>sv('clearDay')>=4?1:0,1,3,600,'불금의 사나이'],
+  ['f1','칼퇴의 정석','스트레스 50% 넘지 않고 하루 퇴근',()=>sv('calm'),1,2,250],
+  ['v1','연차 수호자','연차를 하나도 안 부수고 하루 퇴근',()=>sv('vacSafe'),1,1,100],
+  ['w1','프로 퇴근러','퇴근 30번 하기',()=>sv('clear'),30,2,300]]],
+ ['life','회사 생활',[
+  ['a1','개근상 후보','3일 연속 출근',()=>sv('streak'),3,1,100],
+  ['a2','개근상','7일 연속 출근',()=>sv('streak'),7,3,500,'개근왕'],
+  ['q1','일 잘하는 사람','오늘의 업무 전부 완료',()=>sv('dmAll'),1,1,100],
+  ['q2','성실의 아이콘','오늘의 업무 10번 전부 완료',()=>sv('dmAll'),10,3,800,'성실의 아이콘'],
+  ['o1','쇼핑 중독','상점 아이템 5개 모으기',()=>(save.own||[]).length,5,2,300],
+  ['e1','월급 루팡','코인 누적 20,000 벌기',()=>sv('earn'),20000,3,800,'월급 루팡']]]];
+const ACHL=ACH.flatMap(g=>g[2]);
+function achCheck(){save.ach=save.ach||{};let n=0;for(const a of ACHL){if(save.ach[a[0]])continue;if(a[3]()>=a[4]){save.ach[a[0]]=1;n++;mtoast('업적 달성! <b>'+a[1]+'</b>');}}if(n){persist();achDot();}}
+function achDot(){const e=$('adot');if(e)e.hidden=!ACHL.some(a=>save.ach&&save.ach[a[0]]===1);}
+let aTab='all';
+function renderAch(){save.ach=save.ach||{};const got=ACHL.filter(a=>save.ach[a[0]]).length;$('acnt').textContent=`달성 ${got} / ${ACHL.length}`;$('abar').style.width=(got/ACHL.length*100)+'%';
+  $('atabs').innerHTML=[['all','전체'],...ACH.map(g=>[g[0],g[1]])].map(([k,n])=>`<button role="tab" data-t="${k}" aria-selected="${k===aTab}">${n}</button>`).join('');
+  const L=(aTab==='all'?ACHL:ACH.find(g=>g[0]===aTab)[2]).slice().sort((x,y)=>((save.ach[y[0]]===1)-(save.ach[x[0]]===1)));
+  $('alist').innerHTML=L.map(a=>{const st=save.ach[a[0]],v=Math.min(a[3](),a[4]),lock=!st;return `<div class="ai${lock?' lock':''}${st===2?' done':''}"><span class="md b${a[5]}">${['','동','은','금'][a[5]]}</span><span class="t">${a[1]}</span><span class="d">${a[2]}${a[7]?' · 칭호 <span class="ttl">「'+a[7]+'」</span>':''}</span>${a[4]>1?`<span class="mbar"><i style="width:${v/a[4]*100}%"></i></span>`:''}<button data-a="${a[0]}" class="${st===1?'ok':''}" ${st===1?'':'disabled'}>${st===2?'완료':st===1?'+'+a[6]:a[4]>1?v.toLocaleString()+'/'+a[4].toLocaleString():a[6]}</button></div>`;}).join('');
+  coinUI();achDot();}
 function attPending(){ensureDaily();return save.att.last!==today();}
 function dailyDot(){const dm=ensureDaily(),e=$('ddot');if(e)e.hidden=!(attPending()||dm.list.some(m=>!m.c&&m.p>=mGoal(m))||(!dm.all&&dm.list.every(m=>m.c)));}
 function renderDaily(){const dm=ensureDaily(),a=save.att,pend=attPending();
@@ -491,7 +568,7 @@ function renderDaily(){const dm=ensureDaily(),a=save.att,pend=attPending();
   $('misList').innerHTML=dm.list.map((m,i)=>{const g=mGoal(m),ok=m.p>=g;return `<div class="mi${m.c?' done':''}"><span class="t">${mDef(m).t(g)}</span><span class="p">${Math.min(m.p,g).toLocaleString()} / ${g.toLocaleString()}</span><span class="mbar"><i style="width:${Math.min(100,m.p/g*100)}%"></i></span><button data-i="${i}" class="${ok&&!m.c?'ok':''}" ${ok&&!m.c?'':'disabled'}>${m.c?'완료':ok?'+'+mRew(m):mRew(m)}</button></div>`;}).join('');
   const allc=dm.list.every(m=>m.c);$('mall').innerHTML=dm.all?'오늘 업무 전부 완료! 내일 또 만나요.':allc?`<button class="go sm" id="mallBtn">전부 완료 보너스 +${MALL_REW}</button>`:`3개 모두 끝내면 보너스 <b>+${MALL_REW}</b> 코인`;
   coinUI();dailyDot();}
-function openDaily(){renderDaily();$('daily').hidden=false;$('closeDaily').focus();}
+function openDaily(){renderDaily();$('daily').hidden=false;$('closeDaily').focus({preventScroll:true});$('daily').querySelector('.card').scrollTop=0;}
 
 /* ---------- touch effects ---------- */
 const hsl=(h,s,l,a)=>`hsla(${h},${s}%,${l}%,${a})`;
@@ -1673,7 +1750,7 @@ const isBoss=o=>o.t==='boss'||o.t==='fboss';
 function destroy(it,quiet){
   const i=S.items.indexOf(it);if(i<0)return;S.items.splice(i,1);
   const d=T[it.t],sc=it.sc,big=isBoss(it);
-  if(it.t==='vac'){burst(it.x,it.y,d.col,quiet?12:24,380);if(quiet)return;S.combo=0;S.stress=Math.min(100,S.stress+18);S.redFlash=.5;float(it.x,it.y,'연차를 부수다니!','#ff8a7a',24);sfx.bad();shake(10);return;}
+  if(it.t==='vac'){burst(it.x,it.y,d.col,quiet?12:24,380);if(quiet)return;S.dVac=(S.dVac||0)+1;S.combo=0;S.stress=Math.min(100,S.stress+18);S.redFlash=.5;float(it.x,it.y,'연차를 부수다니!','#ff8a7a',24);sfx.bad();shake(10);return;}
   S.combo++;S.comboT=1.6;S.maxCombo=Math.max(S.maxCombo,S.combo);S.smashed++;mis('smash');mis('item:'+it.t);mis('combo',S.combo);
   const base=it.t==='fboss'?2000:it.dayBoss?200*(S.day+1):d.pts,pts=base*mult();S.score+=pts;
   S.stress=Math.max(0,S.stress-(it.dayBoss?15:big?8:.4));
@@ -2042,14 +2119,14 @@ function update(rdt){
       if(m<0){S.stress=Math.max(0,S.stress+m);float(it.x,H-60,'연차 사수!','#3ddc97',26);sfx.coin();}
       else if(m>0&&S.feverT<=0){S.stress+=m*mm;S.redFlash=.35;S.combo=0;sfx.thud();shake(8);float(it.x,H-60,'+스트레스','#ff8a7a',20);}}}
   if(S.practice&&S.stress>95)S.stress=95;
-  if(S.stress>=100){S.stress=100;gameOver();}
+  S.dMax=Math.max(S.dMax||0,S.stress);if(S.stress>=100){S.stress=100;gameOver();}
 }
 function banner(a,b){$('bn1').textContent=a;$('bn2').textContent=b||'';$('bn2').hidden=!b;$('banner').hidden=false;clearTimeout(banner.h);banner.h=setTimeout(()=>$('banner').hidden=true,2600);}
-function dayIntro(){const d=dayOf(S.day);banner(d.n,d.tip);}
+function dayIntro(){S.dMax=0;S.dVac=0;const d=dayOf(S.day);banner(d.n,d.tip);}
 const noEarn=()=>test||S.practice;
 function dayClear(){const d=DAYS[S.day];state='clear';S.slot=null;S.bf=null;S.shieldT=0;down=false;$('banner').hidden=true;
   const earn=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus+d.bonus;S.settled=S.score;S.bonus=0;
-  if(!noEarn()){save.coins+=earn;save.cleared=Math.max(save.cleared,S.day);if(S.score>save.best)save.best=S.score;mis('clear');mis('score',S.score);persist();}
+  if(!noEarn()){save.coins+=earn;save.cleared=Math.max(save.cleared,S.day);if(S.score>save.best)save.best=S.score;mis('clear');mis('score',S.score);stat('clearDay',S.day);stat('earn',earn);if((S.dMax||0)<=50)stat('calm');if(!S.dVac)stat('vacSafe');persist();}
   sfx.fever();vib([40,40,40,40,120]);
   $('ctitle').textContent=d.final?'주말이다!':d.n+' 퇴근!';$('cscore').textContent=S.score.toLocaleString();
   $('cearn').textContent=noEarn()?'테스트·연습 중이라 코인은 쌓이지 않아요':'퇴근 수당 +'+earn.toLocaleString()+' 코인 (보너스 '+d.bonus+' 포함)';
@@ -2061,7 +2138,7 @@ function nextDay(){$('clearOv').hidden=true;if(DAYS[S.day].final){toMenu();retur
   state='play';$('ptools').hidden=!S.practice;last=performance.now();dayIntro();}
 const cheapest=()=>[...Object.entries(FX).map(([k,v])=>['fx:'+k,v]),...Object.entries(BG).map(([k,v])=>['bg:'+k,v])].filter(([k])=>!save.own.includes(k)).sort((a,b)=>a[1].p-b[1].p)[0];
 function gameOver(){state='over';S.slot=null;S.bf=null;sfx.over();const nb=!noEarn()&&S.score>save.best;if(nb)save.best=S.score;
-  const earned=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus;save.coins+=earned;mis('score',S.score);persist();if(DAYS[S.day])selDay=0;
+  const earned=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus;save.coins+=earned;mis('score',S.score);if(earned)stat('earn',earned);persist();if(DAYS[S.day])selDay=0;
   $('otitle').textContent='멘탈 붕괴';$('again').textContent=DAYS[S.day]?'월요일부터 다시':'한 판 더';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent='직급: '+rankOf(S.score);
   $('obest').textContent=nb?'신기록이다!':'최고 기록 '+save.best.toLocaleString();$('s1').textContent=S.smashed;$('s2').textContent=S.maxCombo;$('s3').textContent=(DAYS[S.day]?DAYS[S.day].s+' ':'')+clock();
   $('oearn').textContent=noEarn()?'테스트·연습 중이라 코인과 기록은 쌓이지 않았어요':'이번 판 월급 +'+earned.toLocaleString()+' 코인';
@@ -2072,8 +2149,8 @@ function pauseGame(){if(state!=='play')return;state='pause';down=false;$('ptitle
   $('pnote').textContent=(test||S.practice)?'테스트·연습 중이라 코인과 기록은 쌓이지 않아요. ESC나 P 키로도 이어갈 수 있어요.':'메뉴로 나가면 지금까지 점수만큼 코인을 받아요. ESC나 P 키로도 멈추고 이어갈 수 있어요.';
   $('ptools').hidden=true;$('pauseOv').hidden=false;$('resume').focus();}
 function resumeGame(){if(state!=='pause')return;$('pauseOv').hidden=true;$('ptools').hidden=!S.practice;state='play';last=performance.now();}
-function toMenu(){dailyDot();$('pauseOv').hidden=true;$('ptools').hidden=true;
-  $('clearOv').hidden=true;$('banner').hidden=true;if(!noEarn()){const e=Math.floor((S.score-S.settled)/30)+S.bonus;S.settled=S.score;S.bonus=0;save.coins+=e;if(S.score>save.best)save.best=S.score;persist();}
+function toMenu(){dailyDot();achDot();$('pauseOv').hidden=true;$('ptools').hidden=true;
+  $('clearOv').hidden=true;$('banner').hidden=true;if(!noEarn()){const e=Math.floor((S.score-S.settled)/30)+S.bonus;S.settled=S.score;S.bonus=0;save.coins+=e;if(e)stat("earn",e);mis("score",S.score);if(S.score>save.best)save.best=S.score;persist();}
   state='menu';S.slot=null;S.bf=null;S.ufx=[];S.shieldT=0;S.items=[];S.trail=[];S.feverT=0;S.combo=0;S.stress=0;S.redFlash=0;coinUI();renderDays();$('start').hidden=false;$('play').focus();}
 function openSettings(){$('ptitle').textContent='설정';for(const id of['pline','resume','restart','toMenu','pnote'])$(id).hidden=true;$('setClose').hidden=false;$('pauseOv').hidden=false;$('setClose').focus();}
 $('gear').onclick=()=>{if(state==='play')pauseGame();else if(state!=='pause')openSettings();};$('setClose').onclick=()=>{$('pauseOv').hidden=true;if(!$('start').hidden)$('gear0').focus();};$('gear0').onclick=openSettings;$('resume').onclick=resumeGame;$('toMenu').onclick=toMenu;
@@ -2115,7 +2192,7 @@ function draw(dt){
 
 /* ---------- shop ---------- */
 let tab='fx',shopFrom='start';const prev={};
-function coinUI(){['c0','c1','c2','c3','c4'].forEach(i=>$(i).textContent=save.coins.toLocaleString());}
+function coinUI(){['c0','c1','c2','c3','c4','c5'].forEach(i=>$(i).textContent=save.coins.toLocaleString());}
 function renderShop(){const L=tab==='fx'?FX:BG;
   $('grid').innerHTML=Object.entries(L).map(([k,v])=>{const key=tab+':'+k,own=save.own.includes(key),on=(test?tsel[tab]:save[tab])===k;
     const btn=test?(on?'<button class="using" disabled>테스트 중</button>':`<button class="eq" data-k="${k}">테스트 장착</button>`)
@@ -2158,13 +2235,16 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 $('testSw').onclick=()=>{test=!test;if(test){tsel.fx=save.fx;tsel.bg=save.bg;}renderShop();};
 $('practice').onclick=()=>begin(true);
 $('tab-fx').onclick=()=>{tab='fx';renderShop();};$('tab-bg').onclick=()=>{tab='bg';renderShop();};
+$('ach0').onclick=()=>{achCheck();renderAch();$('ach').hidden=false;$('closeAch').focus({preventScroll:true});$('ach').querySelector('.card').scrollTop=0;};$('closeAch').onclick=()=>{$('ach').hidden=true;$('ach0').focus();};
+$('atabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;aTab=b.dataset.t;renderAch();};
+$('alist').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=ACHL.find(q=>q[0]===b.dataset.a);if(!a||save.ach[a[0]]!==1)return;save.ach[a[0]]=2;save.coins+=a[6];if(a[7]){save.titles=save.titles||[];if(!save.titles.includes(a[7]))save.titles.push(a[7]);}persist();sfx.coin();vib(30);renderAch();mtoast('+'+a[6]+' 코인'+(a[7]?' · 칭호 <b>「'+a[7]+'」</b> 획득':''));};
 $('daily0').onclick=openDaily;$('closeDaily').onclick=()=>{$('daily').hidden=true;$('daily0').focus();};
 $('attBtn').onclick=()=>{if(!attPending())return;const y=new Date(Date.now()-864e5),p=n=>String(n).padStart(2,'0'),yd=y.getFullYear()+'-'+p(y.getMonth()+1)+'-'+p(y.getDate());
-  const a=save.att;a.streak=a.last===yd?a.streak+1:1;a.last=today();const r=ATT_REW[(a.streak-1)%7];save.coins+=r;persist();sfx.coin();vib(30);renderDaily();mtoast('출근 도장! <b>+'+r+' 코인</b>');};
-$('misList').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const m=ensureDaily().list[+b.dataset.i];if(!m||m.c||m.p<mGoal(m))return;m.c=true;save.coins+=mRew(m);persist();sfx.coin();vib(20);renderDaily();};
-$('mall').onclick=e=>{if(!e.target.closest('#mallBtn'))return;const dm=ensureDaily();if(dm.all||!dm.list.every(m=>m.c))return;dm.all=true;save.coins+=MALL_REW;persist();sfx.coin();vib([30,30,60]);renderDaily();};
+  const a=save.att;a.streak=a.last===yd?a.streak+1:1;a.last=today();const r=ATT_REW[(a.streak-1)%7];save.coins+=r;stat('streak',a.streak);stat('earn',r);persist();sfx.coin();vib(30);renderDaily();mtoast('출근 도장! <b>+'+r+' 코인</b>');};
+$('misList').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const m=ensureDaily().list[+b.dataset.i];if(!m||m.c||m.p<mGoal(m))return;m.c=true;save.coins+=mRew(m);stat('earn',mRew(m));persist();sfx.coin();vib(20);renderDaily();};
+$('mall').onclick=e=>{if(!e.target.closest('#mallBtn'))return;const dm=ensureDaily();if(dm.all||!dm.list.every(m=>m.c))return;dm.all=true;save.coins+=MALL_REW;stat('dmAll');stat('earn',MALL_REW);persist();sfx.coin();vib([30,30,60]);renderDaily();};
 $('shop0').onclick=()=>openShop('start');$('shop1').onclick=()=>openShop('over');$('closeShop').onclick=closeShop;
-coinUI();dailyDot();if(attPending())setTimeout(()=>{if(!$('start').hidden)openDaily();},400);
+coinUI();dailyDot();achCheck();achDot();if(attPending())setTimeout(()=>{if(!$('start').hidden)openDaily();},400);
 
 let selDay=0;
 function renderDays(){const unl=i=>i===0||(i===5&&save.cleared>=4);if(!unl(selDay))selDay=0;
