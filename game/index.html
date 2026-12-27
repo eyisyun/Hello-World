@@ -1620,7 +1620,7 @@ function hit(it){if(it.cd>0||S.clearT>0)return;if(isBoss(it)&&it.hp>1){it.hp--;i
 const SLOT=['coffee','quit','gold','vac','seven'],SLW={coffee:24,quit:18,gold:22,vac:22,seven:14};
 const SKN={coffee:'카페인 오버드라이브',quit:'사직서 메테오',gold:'황금 월급비',vac:'연차의 가호',seven:'퇴근 각성'};
 function wpick(...ex){let tot=0;for(const k of SLOT)if(!ex.includes(k))tot+=SLW[k];let r=R()*tot;for(const k of SLOT){if(ex.includes(k))continue;if((r-=SLW[k])<=0)return k;}return SLOT.find(k=>!ex.includes(k));}
-function chargeFever(n){if(S.feverT>0||S.slot||(S.bf&&S.bf.phase!=='fight'))return;S.fever+=n;if(S.fever>=100){S.fever=0;startSlot();}}
+function chargeFever(n){if(S.feverT>0||S.slot||(S.bf&&S.bf.phase!=='fight'))return;S.fever+=n*(S.bf?1.25:1);if(S.fever>=100){S.fever=0;startSlot();}}
 function startSlot(){const r=R(),a=wpick();let res;
   if(r<.34)res=[a,a,a];else if(r<.74)res=[a,a,wpick(a)];else{const b=wpick(a);res=[a,b,wpick(a,b)];}
   const reach=res[0]===res[1];
@@ -1840,7 +1840,7 @@ function bossDmg(n,x,y,big){const b=S.bf;if(!b||b.phase!=='fight')return;
   b.hits++;const crit=b.hits%8===0&&!big,d=n*(crit?3:1);b.hp-=d;b.hurt=1;b.wob=1;b.open=1;
   b.kx=(b.kx||0)+Math.cos(slashAng)*(crit||big?16:6);b.ky=(b.ky||0)+Math.sin(slashAng)*(crit||big?12:4);
   S.combo++;S.comboT=1.6;S.maxCombo=Math.max(S.maxCombo,S.combo);S.score+=10*d*mult();
-  b.acc=(b.acc||0)+d;b.accT=.9;b.accPop=1;if(!big)chargeFever(crit?2:.5);
+  b.acc=(b.acc||0)+d;b.accT=.9;b.accPop=1;if(!big)chargeFever(crit?3:.8);
   fxImpact(S.parts,x,y,crit||big,slashAng);chips(b,x,y,crit||big?14:4,crit||big?480:300);
   if(b.hits%3===0||crit||big)crackAt(b,x,y,crit||big?30:20);
   if(crit){S.stop=.07;shake(12);S.flash=Math.max(S.flash,.14);float(x,y-30,'치명타!','#ffd23f',30);vib([20,20,40]);}
