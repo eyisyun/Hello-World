@@ -2354,7 +2354,11 @@ $('tab-fx').onclick=()=>{tab='fx';renderShop();};$('tab-bg').onclick=()=>{tab='b
 $('shareC').onclick=()=>openShare('clear');$('shareO').onclick=()=>openShare('over');
 $('shClose').onclick=()=>{$('shareOv').hidden=true;};
 $('shGo').onclick=async()=>{if(!shBlob)return;try{await navigator.share({files:[new File([shBlob],'퇴근박살.png',{type:'image/png'})],title:'퇴근 박살',text:'오늘의 퇴근 박살 결과!'});}catch(e){}};
-$('shSave').onclick=()=>{if(!shURL)return;const a=document.createElement('a');a.href=shURL;a.download='퇴근박살_'+today()+'.png';document.body.appendChild(a);a.click();a.remove();$('shnote').textContent='저장이 안 되면 위 이미지를 길게 눌러 저장해 주세요.';};
+let DLNS;if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(n=>{DLNS=n;}).catch(()=>{DLNS=null;});
+$('shSave').onclick=async()=>{if(!shBlob)return;const fn='퇴근박살_'+today()+'.png';
+  if(DLNS){try{await DLNS.save({filename:fn,data:shBlob});$('shnote').textContent='저장했어요!';}catch(e){const c=e&&e.code;$('shnote').textContent=c==='declined'?'저장을 취소했어요.':c==='rate_limited'?'잠시 후 다시 눌러 주세요.':'여기서는 저장이 안 돼요. 위 이미지를 길게 눌러 저장해 주세요.';if(c==='unavailable'||c==='host_unavailable')$('shSave').hidden=true;}return;}
+  if(window.claude){$('shnote').textContent='위 이미지를 길게 눌러 저장해 주세요.';return;}
+  const a=document.createElement('a');a.href=shURL;a.download=fn;document.body.appendChild(a);a.click();a.remove();$('shnote').textContent='저장이 안 되면 위 이미지를 길게 눌러 저장해 주세요.';};
 $('prof0').onclick=$('who').onclick=()=>{renderProf();$('prof').hidden=false;$('closeProf').focus({preventScroll:true});$('prof').querySelector('.card').scrollTop=0;};
 $('closeProf').onclick=()=>{$('prof').hidden=true;whoUI();$('prof0').focus();};
 $('pname').oninput=()=>{save.name=$('pname').value.slice(0,10);$('pav').textContent=pName().slice(0,1);persist();whoUI();};
