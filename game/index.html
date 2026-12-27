@@ -61,6 +61,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .rr .db{font:15px "Black Han Sans",sans-serif;border:0;border-radius:10px;padding:9px 12px;background:var(--hot);color:#fff;cursor:pointer;box-shadow:0 3px 0 #a8321b}
 .rr .db[disabled]{background:#ccc;box-shadow:none;cursor:default}
 .rr .on{width:10px;height:10px;border-radius:50%;background:#2ecc71;display:inline-block;margin-right:4px}.rr .on.b{background:#f0a030}
+.rsearch{display:block;width:100%;box-sizing:border-box;margin:10px 0 2px;padding:11px 14px;border:2px solid #ddd5c0;border-radius:12px;background:#fff;font:800 15px "Noto Sans KR",sans-serif;color:#222}
+.rsearch:focus{outline:none;border-color:var(--hot)}.rsearch[hidden]{display:none}
+.rr.pk{cursor:pointer}.rr.pk:hover{background:#fff6dc}.rr .to{font-size:12px;color:#d8432a;font-weight:800}
+.live0 .dot{top:-4px;right:auto;left:-4px}
 .rr .wl{font:16px "Black Han Sans",sans-serif}.rr .wl.w{color:#1f9a6a}.rr .wl.l{color:#d8432a}
 .rank0{left:162px;background:#b8860b}
 .live0{left:212px;background:#c0392b}
@@ -356,11 +360,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <p class="rstat" id="liveT" style="margin-top:10px"></p>
     </div>
   </div>
+  <div class="ov" id="pickOv" hidden style="z-index:55">
+    <div class="card">
+      <div class="shead"><h2>도전장 보내기</h2></div>
+      <p class="rstat" style="margin:0 0 8px">누구에게 보낼까요? 지목하면 그 사람의 “나에게 온 도전장”에 떠요.</p>
+      <input class="rsearch" id="psearch" type="search" placeholder="닉네임 검색" aria-label="닉네임 검색" maxlength="12">
+      <div class="rlist" id="plist"></div>
+      <button class="go alt close" id="closePick">취소</button>
+    </div>
+  </div>
   <div class="ov" id="rankOv" hidden>
     <div class="card">
       <div class="shead"><h2 id="rkTitle">랭킹</h2><span class="coins" id="c7">0</span></div>
       <div class="atabs" role="tablist" id="rtabs"><button role="tab" data-r="wk" aria-selected="true">이번 주</button><button role="tab" data-r="all" aria-selected="false">역대</button><button role="tab" data-r="live" aria-selected="false">실시간</button><button role="tab" data-r="duel" aria-selected="false">도전장</button></div>
       <div class="rme" id="rme"></div>
+      <input class="rsearch" id="rsearch" type="search" placeholder="닉네임 검색" aria-label="닉네임 검색" maxlength="12" hidden>
       <div class="rlist" id="rlist"></div>
       <button class="go alt close" id="closeRank">닫기</button>
     </div>
@@ -752,9 +766,9 @@ async function duelDoc(){await rkInit();if(!RK.db||!RK.uid||RK.canW===false)retu
 async function duelWrite(fn){const ref=await duelDoc();if(!ref)return false;while(DU.busy)await new Promise(r=>setTimeout(r,120));DU.busy=true;
   try{const sn=await ref.get(),old=sn.exists?sn.data():{},nx={name:pName().slice(0,10),title:save.title||'',rk:rankOf(save.best||0),ch:Array.isArray(old.ch)?old.ch.slice():[],res:Array.isArray(old.res)?old.res.slice():[]};fn(nx);nx.ts=Date.now();await ref.set(nx);DU.busy=false;return true;}
   catch(e){DU.busy=false;if(e&&e.code==='invalid_argument')RK.canW=false;return false;}}
-async function sendDuel(btn){if(S.duelSent||!S.score)return;btn.disabled=true;const line=(S.line||[]).slice(0,900);line.push(S.score);
-  const ok=await duelWrite(nx=>{nx.ch.unshift({cid:Date.now().toString(36)+(Math.random()*1e6|0).toString(36),seed:S.seed|0,score:S.score,line,day:S.day|0,ts:Date.now()});nx.ch=nx.ch.slice(0,5);});
-  if(ok){S.duelSent=true;btn.textContent='도전장을 보냈어요!';mtoast('도전장 전송! 대전 → 도전장 탭에서 결과를 볼 수 있어요');}else{btn.disabled=false;mtoast('도전장을 보내지 못했어요');}}
+async function sendDuel(btn,to,toName){if(S.duelSent||!S.score)return;btn.disabled=true;const line=(S.line||[]).slice(0,900);line.push(S.score);
+  const ok=await duelWrite(nx=>{const c={cid:Date.now().toString(36)+(Math.random()*1e6|0).toString(36),seed:S.seed|0,score:S.score,line,day:S.day|0,ts:Date.now()};if(to){c.to=to;c.toName=String(toName||'').slice(0,10);}nx.ch.unshift(c);nx.ch=nx.ch.slice(0,5);});
+  if(ok){S.duelSent=true;btn.textContent='도전장을 보냈어요!';mtoast((to?toName+'에게 ':'')+'도전장 전송! 대전 → 도전장 탭에서 결과를 볼 수 있어요');}else{btn.disabled=false;mtoast('도전장을 보내지 못했어요');}}
 function duelEnd(){const d=S.duel;if(!d||S.duelDone||noEarn())return null;S.duelDone=true;const win=S.score>d.score;
   duelWrite(nx=>{nx.res.unshift({cid:d.cid,owner:d.owner,oname:d.name,score:S.score,their:d.score,ts:Date.now()});nx.res=nx.res.slice(0,40);});
   stat(win?'duelW':'duelL');return win;}
@@ -763,23 +777,27 @@ function duelUI(kind){const sfx2=kind==='over'?'O':'C',d=S.duel,e=$('dres'+sfx2)
   if(d&&S.duelDone){const win=S.score>d.score;e.hidden=false;e.className='dres '+(win?'w':'l');e.textContent=(win?'도전 승리! ':'도전 실패… ')+d.name+' '+d.score.toLocaleString()+' vs 나 '+S.score.toLocaleString();}else e.hidden=true;
   const b=$('duel'+sfx2);b.hidden=true;b.disabled=false;b.textContent=S.duelSent?'도전장을 보냈어요!':'도전장 보내기';
   if(!noEarn()&&S.score>0&&(kind==='over'||(DAYS[S.day]&&DAYS[S.day].final)))rkInit().then(()=>{if(RK.db&&RK.uid&&RK.canW!==false){b.hidden=false;b.disabled=!!S.duelSent;}});}
-function duelSub(){if(DU.subs||!RK.db)return;DU.subs=true;RK.db.collection('duel').onSnapshot(sn=>{DU.all=sn.docs.map(d=>({id:d.id,...d.data()}));if(rTab==='duel')renderRank();},()=>{DU.err=1;if(rTab==='duel')renderRank();});}
+function duelSub(){if(DU.subs||!RK.db)return;DU.subs=true;RK.db.collection('duel').onSnapshot(sn=>{DU.all=sn.docs.map(d=>({id:d.id,...d.data()}));vsDot();if(!$('pickOv').hidden)renderPick();if((rTab==='duel'||rTab==='live')&&!$('rankOv').hidden)renderRank();},()=>{DU.err=1;if(rTab==='duel')renderRank();});}
 function renderDuel(){const A=DU.all;if(!A){$('rme').innerHTML='도전장을 불러오는 중…';$('rlist').innerHTML='';return;}
   const mine=A.find(d=>d.id===RK.uid)||{},myRes=Array.isArray(mine.res)?mine.res:[],done=new Set(myRes.map(r=>r.cid));
-  const open=[],defs=[];for(const d of A){if(d.id===RK.uid)continue;(Array.isArray(d.ch)?d.ch:[]).forEach(c=>open.push({...c,owner:d.id,name:d.name,title:d.title,rk:d.rk}));(Array.isArray(d.res)?d.res:[]).forEach(r=>{if(r.owner===RK.uid)defs.push({...r,name:d.name,title:d.title});});}
+  const open=[],defs=[];for(const d of A){if(d.id===RK.uid)continue;(Array.isArray(d.ch)?d.ch:[]).forEach(c=>{if(!c.to||c.to===RK.uid)open.push({...c,owner:d.id,name:d.name,title:d.title,rk:d.rk});});(Array.isArray(d.res)?d.res:[]).forEach(r=>{if(r.owner===RK.uid)defs.push({...r,name:d.name,title:d.title});});}
   open.sort((a,b)=>(+b.ts||0)-(+a.ts||0));defs.sort((a,b)=>(+b.ts||0)-(+a.ts||0));
   const aw=myRes.filter(r=>+r.score>+r.their).length,al=myRes.length-aw,dw=defs.filter(r=>+r.score<=+r.their).length,dl=defs.length-dw;
   $('rme').innerHTML=`도전 <b>${aw}승 ${al}패</b> · 방어 <b>${dw}승 ${dl}패</b><br>상대와 <b>똑같은 업무 순서</b>로 월요일부터 시작해요. 상대 점수를 넘으면 승리!`+(RK.canW===false?'<br>보기 전용 권한이라 도전 결과가 기록되지 않아요.':'');
   const dn=['월','화','수','목','금','야'];
-  let h='<div class="dsec">받은 도전장</div>';
-  h+=open.length?open.slice(0,20).map(c=>{const r=myRes.find(x=>x.cid===c.cid);return `<div class="rr"><span class="n">VS</span><span><div class="nm2">${esc(c.name||'익명 사원')}</div><div class="sb">${c.title?'<span class="ttl">「'+esc(c.title)+'」</span> ':''}${(+c.score||0).toLocaleString()}점 · ${dn[Math.min(5,+c.day||0)]}요일까지</div></span>${r?`<span class="wl ${+r.score>+r.their?'w':'l'}">${+r.score>+r.their?'승리':'패배'}</span>`:`<button class="db" data-o="${esc(c.owner)}" data-c="${esc(c.cid)}">도전</button>`}</div>`;}).join(''):'<div class="rstat">아직 받은 도전장이 없어요.</div>';
+  const q=rq(),row=c=>{const r=myRes.find(x=>x.cid===c.cid);return `<div class="rr"><span class="n">VS</span><span><div class="nm2">${esc(c.name||'익명 사원')}</div><div class="sb">${c.title?'<span class="ttl">「'+esc(c.title)+'」</span> ':''}${(+c.score||0).toLocaleString()}점 · ${dn[Math.min(5,+c.day||0)]}요일까지</div></span>${r?`<span class="wl ${+r.score>+r.their?'w':'l'}">${+r.score>+r.their?'승리':'패배'}</span>`:`<button class="db" data-o="${esc(c.owner)}" data-c="${esc(c.cid)}">도전</button>`}</div>`;};
+  const toMe=open.filter(c=>c.to===RK.uid&&nmHit(c.name,q)),pub=open.filter(c=>!c.to&&nmHit(c.name,q));
+  let h='<div class="dsec">나에게 온 도전장'+(toMe.length?' ('+toMe.length+')':'')+'</div>';
+  h+=toMe.length?toMe.slice(0,20).map(row).join(''):'<div class="rstat">'+(q?'검색 결과가 없어요.':'나를 지목한 도전장이 아직 없어요.')+'</div>';
+  h+='<div class="dsec">모두에게 공개된 도전장</div>';
+  h+=pub.length?pub.slice(0,20).map(row).join(''):'<div class="rstat">'+(q?'“'+esc(q)+'” 닉네임의 도전장이 없어요.':'아직 공개된 도전장이 없어요.')+'</div>';
   h+='<div class="dsec">내 도전장에 도전한 사람</div>';
-  h+=defs.length?defs.slice(0,20).map(r=>{const w=+r.score<=+r.their;return `<div class="rr"><span class="n">방어</span><span><div class="nm2">${esc(r.name||'익명 사원')}</div><div class="sb">${(+r.score||0).toLocaleString()} vs 내 ${(+r.their||0).toLocaleString()}</div></span><span class="wl ${w?'w':'l'}">${w?'방어 성공':'방어 실패'}</span></div>`;}).join(''):'<div class="rstat">한 판 끝나고 \u201c도전장 보내기\u201d를 누르면 여기에 결과가 쌓여요.</div>';
+  const dq=defs.filter(r=>nmHit(r.name,q));h+=dq.length?dq.slice(0,20).map(r=>{const w=+r.score<=+r.their;return `<div class="rr"><span class="n">방어</span><span><div class="nm2">${esc(r.name||'익명 사원')}</div><div class="sb">${(+r.score||0).toLocaleString()} vs 내 ${(+r.their||0).toLocaleString()}</div></span><span class="wl ${w?'w':'l'}">${w?'방어 성공':'방어 실패'}</span></div>`;}).join(''):'<div class="rstat">한 판 끝나고 \u201c도전장 보내기\u201d를 누르면 여기에 결과가 쌓여요.</div>';
   $('rlist').innerHTML=h;}
 /* ---------- 실시간 대전 (room) ---------- */
 const LV={room:null,me:null,peers:[],pend:null,inv:null,lastSt:''};
 async function lvInit(){if(LV.ready)return LV.ready;LV.ready=(async()=>{if(!(window.claude&&typeof window.claude.use==='function'))return;
-  await rkInit();try{LV.room=await window.claude.use('room');}catch(e){LV.room=null;}const r=LV.room;if(!r)return;
+  await rkInit();duelSub();try{LV.room=await window.claude.use('room');}catch(e){LV.room=null;}const r=LV.room;if(!r)return;
   r.onPeers(c=>{LV.peers=c.peers;lvCnt();const m=c.peers.find(p=>p.sameTab);if(m)LV.me=m.peer;if(rTab==='live'&&!$('rankOv').hidden)renderRank();
     if(LV.pend&&c.left.some(p=>p.peer===LV.pend.to))lvCancel('상대가 나갔어요');},()=>{LV.room=null;});
   r.on('inv',m=>{const d=m.data||{};if(m.sameTab||d.to!==LV.me||typeof d.mid!=='string')return;lvGotInv(m,d);});
@@ -827,15 +845,30 @@ function lvFinish(kind){const L=S&&S.live;if(!L||L.done)return;
   if(kind==='clear'){lvEnd(true,'금요일까지 먼저 퇴근!','clear');return;}
   lvEnd(false,kind==='quit'?'중간에 나갔어요':'멘탈 붕괴',kind);}
 function renderLive(){const r=LV.room;if(!r){$('rme').innerHTML='실시간 대전에 연결하는 중… (Claude에 로그인한 상태에서 아티팩트로 열어야 해요)';$('rlist').innerHTML='';lvInit().then(()=>{if(LV.room&&rTab==='live')renderRank();});return;}
-  const O=lvOthers(),w=sv('liveW'),l=sv('liveL');
+  const q=rq(),O=lvOthers().filter(p=>nmHit((p.presence.lb||{}).name,q)),w=sv('liveW'),l=sv('liveL');
   $('rme').innerHTML=`실시간 전적 <b>${w}승 ${l}패</b><br>지금 게임을 켜 둔 사람과 <b>같은 업무 순서</b>로 동시에 시작해요.<br>15콤보마다 상대에게 업무 폭탄! 먼저 멘탈 붕괴하면 패배.`;
   const stN={idle:'대기 중',play:'플레이 중',live:'대전 중'};
   let h='<div class="dsec">지금 접속 중 ('+O.length+'명)</div>';
   h+=O.length?O.map(p=>{const b=p.presence.lb||{},st=stN[b.st]?b.st:'idle',pd=LV.pend&&LV.pend.to===p.peer;
-    return `<div class="rr"><span class="n"><i class="on${st==='idle'?'':' b'}"></i></span><span><div class="nm2">${esc(b.name||'익명 사원')}</div><div class="sb">${b.title?'<span class="ttl">「'+esc(b.title)+'」</span> ':''}${esc(b.rk||'')} · ${stN[st]}</div></span><button class="db" data-p="${esc(p.peer)}" ${st!=='idle'||(LV.pend&&!pd)?'disabled':''}>${pd?'기다리는 중…':'대전 신청'}</button></div>`;}).join(''):'<div class="rstat">지금 접속한 다른 사람이 없어요.<br>같이 할 사람에게 이 게임을 열어 달라고 해 보세요.</div>';
+    return `<div class="rr"><span class="n"><i class="on${st==='idle'?'':' b'}"></i></span><span><div class="nm2">${esc(b.name||'익명 사원')}</div><div class="sb">${b.title?'<span class="ttl">「'+esc(b.title)+'」</span> ':''}${esc(b.rk||'')} · ${stN[st]}</div></span><button class="db" data-p="${esc(p.peer)}" ${st!=='idle'||(LV.pend&&!pd)?'disabled':''}>${pd?'기다리는 중…':'대전 신청'}</button></div>`;}).join(''):'<div class="rstat">'+(q?'“'+esc(q)+'” 닉네임의 접속자가 없어요.<br>접속해 있지 않다면 도전장 탭에서 지목 도전장을 보내 보세요.':'지금 접속한 다른 사람이 없어요.<br>같이 할 사람에게 이 게임을 열어 달라고 해 보세요.')+'</div>';
   $('rlist').innerHTML=h;}
+function rq(){return ($('rsearch').value||'').trim().toLowerCase();}
+function nmHit(n,q){return !q||String(n||'').toLowerCase().includes(q);}
+function players(){const m=new Map(),add=(id,name,title,rk,on)=>{if(!id||id===RK.uid)return;const o=m.get(id)||{id,name:'',title:'',rk:'',on:false};if(name&&!o.name)o.name=String(name).slice(0,10);if(title&&!o.title)o.title=String(title);if(rk&&!o.rk)o.rk=String(rk);if(on)o.on=true;m.set(id,o);};
+  lvOthers().forEach(p=>{const b=p.presence.lb||{};add(p.by,b.name,b.title,b.rk,true);});(DU.all||[]).forEach(d=>add(d.id,d.name,d.title,d.rk));(RK.all||[]).forEach(d=>add(d.id,d.name,d.title,d.rk));(RK.wk||[]).forEach(d=>add(d.id,d.name,d.title,d.rk));
+  return [...m.values()].sort((a,b)=>(b.on-a.on)||a.name.localeCompare(b.name));}
+let pickBtn=null;
+function openPick(btn){pickBtn=btn;rkSub();duelSub();$('psearch').value='';renderPick();$('pickOv').hidden=false;$('pickOv').querySelector('.card').scrollTop=0;}
+function renderPick(){const q=($('psearch').value||'').trim().toLowerCase(),P=players().filter(p=>nmHit(p.name,q));
+  let h=q?'':'<div class="rr pk" data-u=""><span class="n">전체</span><span><div class="nm2">모두에게 공개</div><div class="sb">누구나 도전할 수 있어요</div></span></div>';
+  h+=P.slice(0,40).map(p=>`<div class="rr pk" data-u="${esc(p.id)}" data-nm="${esc(p.name||'익명 사원')}"><span class="n">${p.on?'<i class="on"></i>':''}</span><span><div class="nm2">${esc(p.name||'익명 사원')}</div><div class="sb">${p.title?'<span class="ttl">「'+esc(p.title)+'」</span> ':''}${esc(p.rk||'')}${p.on?' · 접속 중':''}</div></span></div>`).join('');
+  if(!P.length)h+='<div class="rstat">'+(q?'“'+esc(q)+'” 닉네임을 찾지 못했어요.':'아직 기록이 있는 다른 사람이 없어요.')+'</div>';
+  $('plist').innerHTML=h;}
+function duelPending(){const A=DU.all;if(!A||!RK.uid)return 0;const mine=A.find(d=>d.id===RK.uid)||{},done=new Set((Array.isArray(mine.res)?mine.res:[]).map(r=>r.cid));let n=0;
+  A.forEach(d=>{if(d.id!==RK.uid)(Array.isArray(d.ch)?d.ch:[]).forEach(c=>{if(c.to===RK.uid&&!done.has(c.cid))n++;});});return n;}
+function vsDot(){let e=$('live0').querySelector('.dot');const n=duelPending();if(n&&!e){e=document.createElement('span');e.className='dot';$('live0').appendChild(e);}if(e)e.hidden=!n;}
 let rTab='wk';
-function renderRank(){coinUI();const vsM=rTab==='live'||rTab==='duel';$('rkTitle').textContent=vsM?'대전':'랭킹';[...$('rtabs').children].forEach(b=>{b.setAttribute('aria-selected',b.dataset.r===rTab);b.hidden=vsM!==(b.dataset.r==='live'||b.dataset.r==='duel');});
+function renderRank(){coinUI();const vsM=rTab==='live'||rTab==='duel';$('rkTitle').textContent=vsM?'대전':'랭킹';$('rsearch').hidden=!vsM;[...$('rtabs').children].forEach(b=>{b.setAttribute('aria-selected',b.dataset.r===rTab);b.hidden=vsM!==(b.dataset.r==='live'||b.dataset.r==='duel');});
   if(!RK.db){$('rme').innerHTML='랭킹과 도전장은 Claude에 로그인한 상태에서 이 게임 아티팩트를 열었을 때 볼 수 있어요.';$('rlist').innerHTML='';return;}
   if(rTab==='duel'){duelSub();renderDuel();return;}
   if(rTab==='live'){renderLive();return;}
@@ -2540,7 +2573,10 @@ $('shSave').onclick=async()=>{if(!shBlob)return;const fn='퇴근박살_'+today()
   if(window.claude){$('shnote').textContent='위 이미지를 길게 눌러 저장해 주세요.';return;}
   const a=document.createElement('a');a.href=shURL;a.download=fn;document.body.appendChild(a);a.click();a.remove();$('shnote').textContent='저장이 안 되면 위 이미지를 길게 눌러 저장해 주세요.';};
 $('rank0').onclick=()=>{if(rTab==='live'||rTab==='duel')rTab='wk';openRank();};$('live0').onclick=()=>{if(rTab!=='duel')rTab='live';openRank();};setTimeout(lvInit,500);
-$('duelO').onclick=()=>sendDuel($('duelO'));$('duelC').onclick=()=>sendDuel($('duelC'));
+$('duelO').onclick=()=>openPick($('duelO'));$('duelC').onclick=()=>openPick($('duelC'));
+$('psearch').oninput=renderPick;$('closePick').onclick=()=>{$('pickOv').hidden=true;};
+$('plist').onclick=e=>{const r=e.target.closest('.rr.pk');if(!r||!pickBtn)return;$('pickOv').hidden=true;sendDuel(pickBtn,r.dataset.u||'',r.dataset.nm||'');};
+$('rsearch').oninput=()=>renderRank();
 $('liveYes').onclick=()=>lvAnswer(true);$('liveNo').onclick=()=>lvAnswer(false);
 $('rlist').onclick=e=>{const lp=e.target.closest('button.db[data-p]');if(lp){if(!lp.disabled)lvInvite(lp.dataset.p);return;}const b=e.target.closest('button.db[data-c]');if(!b||!DU.all)return;const d=DU.all.find(x=>x.id===b.dataset.o),c=d&&(d.ch||[]).find(x=>x.cid===b.dataset.c);if(!c)return;
   pendDuel={cid:c.cid,owner:d.id,name:String(d.name||'익명 사원').slice(0,10),seed:c.seed|0,score:+c.score||0,line:Array.isArray(c.line)?c.line.map(v=>+v||0):[]};
