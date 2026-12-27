@@ -1812,7 +1812,7 @@ function drawShield(c,t){if(!(S.shieldT>0))return;const y=H-118,rise=Math.min(1,
   c.shadowBlur=0;c.font='14px '+FONT;c.textAlign='right';c.fillStyle='#bfffe0';c.fillText('연차의 가호 '+S.shieldT.toFixed(1)+'초',W-12,yy+22);c.restore();}
 
 /* ---------- boss fight ---------- */
-const BOSSHP=[150,200,250,300,400];
+const BOSSHP=[220,290,360,440,580];
 const bossR=()=>Math.min(W*.29,120);
 const hudB=()=>{const e=$('dayrow');return e?e.getBoundingClientRect().bottom-cv.getBoundingClientRect().top:130;};
 let BBUF=null;
