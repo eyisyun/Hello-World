@@ -44,10 +44,33 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .mi button.ok{background:var(--hot);cursor:pointer;box-shadow:0 3px 0 #a8321b}.mi.done{opacity:.55}
 .mall{margin-top:10px;font:15px sans-serif}
 .go.sm{font-size:20px;padding:12px 20px;min-height:48px}
-.mtoast{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:#1b1b1bee;color:#fff;border-radius:14px;padding:10px 16px;font:16px "Black Han Sans",sans-serif;pointer-events:none;z-index:30;white-space:nowrap;transition:opacity .4s}
+.mtoast{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1b1bee;color:#fff;border-radius:14px;padding:10px 16px;font:16px "Black Han Sans",sans-serif;pointer-events:none;z-index:30;white-space:nowrap;transition:opacity .4s}
 .mtoast b{color:var(--gold)}
 .book0{left:62px;background:#7a4a2a}
-#start .card{padding-top:64px}
+ #start .card{padding-top:64px}
+.prof0{left:112px;background:#3a4a8a}
+.who{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:5px 12px;border:0;border-radius:999px;background:#1b1b1b0f;font:600 14px sans-serif;color:#333;cursor:pointer}
+.who .ttl,.ph .ttl{color:#7a4a2a}
+.ph{display:grid;grid-template-columns:72px 1fr;gap:4px 14px;align-items:center;text-align:left;margin:12px 0 6px}
+.av{grid-row:1/4;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:34px "Black Han Sans",sans-serif;color:#fff;background:#3a4a8a;box-shadow:inset 0 -6px 0 #0003}
+.nm{display:flex;gap:6px;align-items:center}
+.nm input{flex:1;min-width:0;font:22px "Black Han Sans",sans-serif;border:2px solid transparent;border-radius:10px;background:#fff;padding:6px 10px;color:#1b1b1b}
+.nm input:focus{outline:none;border-color:var(--hot)}
+.rk{font:14px sans-serif;color:#555}.rk b{font:18px "Black Han Sans",sans-serif;color:#1b1b1b}
+.rkbar{display:block;height:8px;border-radius:4px;background:#e2dccb;overflow:hidden}.rkbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#ff5a3a)}
+.tsel{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.tsel button{border:0;border-radius:999px;padding:6px 11px;font:13px "Black Han Sans",sans-serif;background:#e2dccb;color:#555;cursor:pointer}
+.tsel button[aria-pressed=true]{background:#7a4a2a;color:#fff}
+.tnote{font:12px sans-serif;color:#888;margin:0}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sgrid div{background:#fff;border-radius:12px;padding:10px 8px;font:12px sans-serif;color:#777}
+.sgrid b{display:block;font:22px/1.2 "Black Han Sans",sans-serif;color:#1b1b1b}
+.dex{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dex div{background:#fff;border-radius:12px;padding:6px 2px 8px;font:11px/1.25 sans-serif;color:#777}
+.dex img{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto 2px}
+.dex b{display:block;font:15px "Black Han Sans",sans-serif;color:#1b1b1b}
+.dex div.zero img{filter:grayscale(1);opacity:.4}
+.fun{background:#1b1b1b;color:#fff;border-radius:12px;padding:12px;font:15px/1.5 sans-serif;margin-top:10px}.fun b{color:var(--gold)}
 .achsum{display:flex;align-items:center;gap:10px;margin:10px 0 6px;font:15px sans-serif}
 .achsum .mbar{flex:1;height:10px;border-radius:5px;background:#e2dccb;overflow:hidden;display:block}.achsum .mbar i{display:block;height:100%;background:#7a4a2a}
 .atabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
@@ -214,7 +237,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button id="gear0" class="gear0" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.78 4.73 9.71 2.06 14.29 2.06 14.22 4.73 15.57 5.29 17.41 3.35 20.65 6.59 18.71 8.43 19.27 9.78 21.94 9.71 21.94 14.29 19.27 14.22 18.71 15.57 20.65 17.41 17.41 20.65 15.57 18.71 14.22 19.27 14.29 21.94 9.71 21.94 9.78 19.27 8.43 18.71 6.59 20.65 3.35 17.41 5.29 15.57 4.73 14.22 2.06 14.29 2.06 9.71 4.73 9.78 5.29 8.43 3.35 6.59 6.59 3.35 8.43 5.29ZM15.1 12a3.1 3.1 0 1 0 -6.2 0a3.1 3.1 0 1 0 6.2 0Z"/></svg></button>
       <button id="daily0" class="gear0 cal0" aria-label="출근부"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zm12 8H5v10h14zm-9 2 1.4 1.4L10 15l-1.4-1.4zm5.3-.3 1.4 1.4-5 5-2.8-2.8 1.4-1.4 1.4 1.4z"/></svg><i class="dot" id="ddot" hidden></i></button>
       <button id="ach0" class="gear0 book0" aria-label="사원 수첩"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 2v16h2V4zm4 3v2h6V7zm0 4v2h6v-2z"/></svg><i class="dot" id="adot" hidden></i></button>
+      <button id="prof0" class="gear0 prof0" aria-label="내 프로필"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.2-8-5.2z"/></svg></button>
       <h1>퇴근 박살</h1>
+      <button class="who" id="who"></button>
       <p>쏟아지는 업무를 <b>탭하거나 드래그로 베어</b> 부숴라.<br>바닥에 떨어지면 스트레스가 쌓인다.<br><b>각성 게이지</b>가 차면 마법진이 열린다. 같은 문양 3개면 필살기 발동!</p>
       <div class="days" id="days"></div>
       <p id="dtip"></p>
@@ -270,6 +295,26 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         <button class="go alt" id="shop1">상점</button>
       </div>
       <button class="go gray close" id="overMenu">메인으로</button>
+    </div>
+  </div>
+  <div class="ov" id="prof" hidden>
+    <div class="card">
+      <div class="shead"><h2>내 기록</h2><span class="coins" id="c6">0</span></div>
+      <div class="ph">
+        <div class="av" id="pav">신</div>
+        <div class="nm"><input id="pname" maxlength="10" aria-label="닉네임" placeholder="닉네임"></div>
+        <div class="rk" id="prk"></div>
+        <span class="rkbar"><i id="prkb"></i></span>
+      </div>
+      <h3 class="dh">대표 칭호</h3>
+      <div class="tsel" id="tsel"></div>
+      <p class="tnote" id="tnote"></p>
+      <h3 class="dh">누적 기록</h3>
+      <div class="sgrid" id="sgrid"></div>
+      <div class="fun" id="pfun"></div>
+      <h3 class="dh">업무 도감</h3>
+      <div class="dex" id="dex"></div>
+      <button class="go alt close" id="closeProf">닫기</button>
     </div>
   </div>
   <div class="ov" id="ach" hidden>
@@ -558,6 +603,25 @@ function renderAch(){save.ach=save.ach||{};const got=ACHL.filter(a=>save.ach[a[0
   const L=(aTab==='all'?ACHL:ACH.find(g=>g[0]===aTab)[2]).slice().sort((x,y)=>((save.ach[y[0]]===1)-(save.ach[x[0]]===1)));
   $('alist').innerHTML=L.map(a=>{const st=save.ach[a[0]],v=Math.min(a[3](),a[4]),lock=!st;return `<div class="ai${lock?' lock':''}${st===2?' done':''}"><span class="md b${a[5]}">${['','동','은','금'][a[5]]}</span><span class="t">${a[1]}</span><span class="d">${a[2]}${a[7]?' · 칭호 <span class="ttl">「'+a[7]+'」</span>':''}</span>${a[4]>1?`<span class="mbar"><i style="width:${v/a[4]*100}%"></i></span>`:''}<button data-a="${a[0]}" class="${st===1?'ok':''}" ${st===1?'':'disabled'}>${st===2?'완료':st===1?'+'+a[6]:a[4]>1?v.toLocaleString()+'/'+a[4].toLocaleString():a[6]}</button></div>`;}).join('');
   coinUI();achDot();}
+/* ---------- 내 기록 / 프로필 ---------- */
+const DEX=[['report','보고서','장'],['mail','메일','통'],['meet','회의 초대','개'],['ot','야근','개'],['chat','메신저','개'],['call','긴급 전화','통'],['ping','알림','개'],['stack','보고서 뭉치','개'],['boss','긴급 업무','개'],['coffee','커피','잔'],['gold','월급봉투','개'],['quit','사직서','장'],['vac','부순 연차','장']];
+const josa=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?'을':'를';};
+const pName=()=>(save.name||'').trim()||'신입사원';
+const fmtT=sec=>{sec=Math.floor(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?`${h}시간 ${m}분`:m?`${m}분 ${sec%60}초`:`${sec}초`;};
+function whoUI(){const e=$('who');if(!e)return;const t=save.title;e.innerHTML=`${t?'<span class="ttl">「'+t+'」</span>':''}${pName().replace(/[<>&]/g,'')} · ${rankOf(save.best||0)}`;}
+function renderProf(){const best=save.best||0,ri=RANK.filter(r=>best>=r[0]).length-1,cur=RANK[ri],nx=RANK[ri+1];
+  $('pname').value=save.name||'';$('pav').textContent=pName().slice(0,1);
+  $('prk').innerHTML=`<b>${cur[1]}</b> · 최고 ${best.toLocaleString()}점`+(nx?` · 「${nx[1]}」까지 ${(nx[0]-best).toLocaleString()}점`:' · 최고 직급!');
+  $('prkb').style.width=(nx?(best-cur[0])/(nx[0]-cur[0])*100:100)+'%';
+  const T0=save.titles||[];$('tsel').innerHTML=[['','칭호 없음'],...T0.map(t=>[t,'「'+t+'」'])].map(([k,n])=>`<button data-t="${k}" aria-pressed="${(save.title||'')===k}">${n}</button>`).join('');
+  $('tnote').textContent=T0.length?'고른 칭호는 시작 화면과 결과 화면에 표시돼요.':'사원 수첩의 금·은 업적을 달성하면 칭호를 얻어요.';
+  const got=ACHL.filter(a=>save.ach&&save.ach[a[0]]).length;
+  const G=[[sv('smash'),'부순 업무'],[sv('combo'),'최고 콤보'],[sv('boss'),'처리한 보스'],[sv('bossSkill'),'필살기 마무리'],[sv('clear'),'퇴근 횟수'],[sv('plays'),'출근 횟수 (판)'],[fmtT(sv('time')),'총 근무 시간'],[got+' / '+ACHL.length,'업적'],[(save.att&&save.att.streak)||0,'연속 출근 (일)'],[sv('earn'),'누적 수당 (코인)']];
+  $('sgrid').innerHTML=G.map(([v,n])=>`<div><b>${typeof v==='number'?v.toLocaleString():v}</b>${n}</div>`).join('');
+  const top=DEX.filter(d=>d[0]!=='vac').map(d=>[d,sv('item:'+d[0])]).sort((a,b)=>b[1]-a[1])[0];
+  $('pfun').innerHTML=sv('smash')?`지금까지 <b>${top[0][1]}${josa(top[0][1])} ${top[1].toLocaleString()}${top[0][2]}</b> 부쉈어요. 가장 많이 부순 업무예요.<br>업무 하나당 평균 <b>${(sv('time')/Math.max(1,sv('smash'))).toFixed(2)}초</b>. 정말 일 잘하시네요.`:'아직 기록이 없어요. 첫 출근을 해 보세요!';
+  $('dex').innerHTML=DEX.map(([k,n,u])=>{const v=sv('item:'+k);return `<div class="${v?'':'zero'}"><img alt="" src="${ITEM_IMG[k]||''}"><b>${v.toLocaleString()}</b>${n}</div>`;}).join('');
+  coinUI();}
 function attPending(){ensureDaily();return save.att.last!==today();}
 function dailyDot(){const dm=ensureDaily(),e=$('ddot');if(e)e.hidden=!(attPending()||dm.list.some(m=>!m.c&&m.p>=mGoal(m))||(!dm.all&&dm.list.every(m=>m.c)));}
 function renderDaily(){const dm=ensureDaily(),a=save.att,pend=attPending();
@@ -2090,7 +2154,7 @@ const up=e=>{if(e.pointerId!==pid)return;down=false;pid=null;};cv.addEventListen
 /* ---------- loop ---------- */
 let last=performance.now();
 function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='play')update(dt);draw(dt);if(!$('shop').hidden)drawShop(dt);requestAnimationFrame(step);}
-function update(rdt){
+function update(rdt){if(state==='play'&&!noEarn())S.playT=(S.playT||0)+rdt;
   if(S.stop>0){S.stop-=rdt;return;}
   if(S.clearT>0){S.clearT-=rdt;if(S.clearT<=0)dayClear();return;}
   const ws=S.slot?updSlot(rdt):1,spin=ws<1;
@@ -2122,9 +2186,10 @@ function update(rdt){
   S.dMax=Math.max(S.dMax||0,S.stress);if(S.stress>=100){S.stress=100;gameOver();}
 }
 function banner(a,b){$('bn1').textContent=a;$('bn2').textContent=b||'';$('bn2').hidden=!b;$('banner').hidden=false;clearTimeout(banner.h);banner.h=setTimeout(()=>$('banner').hidden=true,2600);}
+function flushT(){if(S&&S.playT){stat('time',S.playT);S.playT=0;}}
 function dayIntro(){S.dMax=0;S.dVac=0;const d=dayOf(S.day);banner(d.n,d.tip);}
 const noEarn=()=>test||S.practice;
-function dayClear(){const d=DAYS[S.day];state='clear';S.slot=null;S.bf=null;S.shieldT=0;down=false;$('banner').hidden=true;
+function dayClear(){flushT();const d=DAYS[S.day];state='clear';S.slot=null;S.bf=null;S.shieldT=0;down=false;$('banner').hidden=true;
   const earn=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus+d.bonus;S.settled=S.score;S.bonus=0;
   if(!noEarn()){save.coins+=earn;save.cleared=Math.max(save.cleared,S.day);if(S.score>save.best)save.best=S.score;mis('clear');mis('score',S.score);stat('clearDay',S.day);stat('earn',earn);if((S.dMax||0)<=50)stat('calm');if(!S.dVac)stat('vacSafe');persist();}
   sfx.fever();vib([40,40,40,40,120]);
@@ -2137,9 +2202,9 @@ function nextDay(){$('clearOv').hidden=true;if(DAYS[S.day].final){toMenu();retur
   S.day++;S.dtime=0;S.phase='work';S.midDone=false;S.items=[];S.stress=Math.round(S.stress*.7);S.combo=0;S.feverT=0;S.slowT=0;S.spawnT=1;S.slot=null;S.bf=null;S.fever=0;S.ufx=[];S.shieldT=0;
   state='play';$('ptools').hidden=!S.practice;last=performance.now();dayIntro();}
 const cheapest=()=>[...Object.entries(FX).map(([k,v])=>['fx:'+k,v]),...Object.entries(BG).map(([k,v])=>['bg:'+k,v])].filter(([k])=>!save.own.includes(k)).sort((a,b)=>a[1].p-b[1].p)[0];
-function gameOver(){state='over';S.slot=null;S.bf=null;sfx.over();const nb=!noEarn()&&S.score>save.best;if(nb)save.best=S.score;
+function gameOver(){flushT();state='over';S.slot=null;S.bf=null;sfx.over();const nb=!noEarn()&&S.score>save.best;if(nb)save.best=S.score;
   const earned=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus;save.coins+=earned;mis('score',S.score);if(earned)stat('earn',earned);persist();if(DAYS[S.day])selDay=0;
-  $('otitle').textContent='멘탈 붕괴';$('again').textContent=DAYS[S.day]?'월요일부터 다시':'한 판 더';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent='직급: '+rankOf(S.score);
+  $('otitle').textContent='멘탈 붕괴';$('again').textContent=DAYS[S.day]?'월요일부터 다시':'한 판 더';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent=(save.title?'「'+save.title+'」 ':'')+pName()+' · '+rankOf(S.score);
   $('obest').textContent=nb?'신기록이다!':'최고 기록 '+save.best.toLocaleString();$('s1').textContent=S.smashed;$('s2').textContent=S.maxCombo;$('s3').textContent=(DAYS[S.day]?DAYS[S.day].s+' ':'')+clock();
   $('oearn').textContent=noEarn()?'테스트·연습 중이라 코인과 기록은 쌓이지 않았어요':'이번 판 월급 +'+earned.toLocaleString()+' 코인';
   const ch=cheapest();$('nudge').textContent=!ch?'모든 아이템을 모았다!':save.coins>=ch[1].p?`「${ch[1].n}」 살 수 있다!`:`「${ch[1].n}」까지 ${(ch[1].p-save.coins).toLocaleString()} 코인`;
@@ -2149,7 +2214,7 @@ function pauseGame(){if(state!=='play')return;state='pause';down=false;$('ptitle
   $('pnote').textContent=(test||S.practice)?'테스트·연습 중이라 코인과 기록은 쌓이지 않아요. ESC나 P 키로도 이어갈 수 있어요.':'메뉴로 나가면 지금까지 점수만큼 코인을 받아요. ESC나 P 키로도 멈추고 이어갈 수 있어요.';
   $('ptools').hidden=true;$('pauseOv').hidden=false;$('resume').focus();}
 function resumeGame(){if(state!=='pause')return;$('pauseOv').hidden=true;$('ptools').hidden=!S.practice;state='play';last=performance.now();}
-function toMenu(){dailyDot();achDot();$('pauseOv').hidden=true;$('ptools').hidden=true;
+function toMenu(){flushT();dailyDot();achDot();whoUI();$('pauseOv').hidden=true;$('ptools').hidden=true;
   $('clearOv').hidden=true;$('banner').hidden=true;if(!noEarn()){const e=Math.floor((S.score-S.settled)/30)+S.bonus;S.settled=S.score;S.bonus=0;save.coins+=e;if(e)stat("earn",e);mis("score",S.score);if(S.score>save.best)save.best=S.score;persist();}
   state='menu';S.slot=null;S.bf=null;S.ufx=[];S.shieldT=0;S.items=[];S.trail=[];S.feverT=0;S.combo=0;S.stress=0;S.redFlash=0;coinUI();renderDays();$('start').hidden=false;$('play').focus();}
 function openSettings(){$('ptitle').textContent='설정';for(const id of['pline','resume','restart','toMenu','pnote'])$(id).hidden=true;$('setClose').hidden=false;$('pauseOv').hidden=false;$('setClose').focus();}
@@ -2192,7 +2257,7 @@ function draw(dt){
 
 /* ---------- shop ---------- */
 let tab='fx',shopFrom='start';const prev={};
-function coinUI(){['c0','c1','c2','c3','c4','c5'].forEach(i=>$(i).textContent=save.coins.toLocaleString());}
+function coinUI(){['c0','c1','c2','c3','c4','c5','c6'].forEach(i=>$(i).textContent=save.coins.toLocaleString());}
 function renderShop(){const L=tab==='fx'?FX:BG;
   $('grid').innerHTML=Object.entries(L).map(([k,v])=>{const key=tab+':'+k,own=save.own.includes(key),on=(test?tsel[tab]:save[tab])===k;
     const btn=test?(on?'<button class="using" disabled>테스트 중</button>':`<button class="eq" data-k="${k}">테스트 장착</button>`)
@@ -2235,6 +2300,10 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 $('testSw').onclick=()=>{test=!test;if(test){tsel.fx=save.fx;tsel.bg=save.bg;}renderShop();};
 $('practice').onclick=()=>begin(true);
 $('tab-fx').onclick=()=>{tab='fx';renderShop();};$('tab-bg').onclick=()=>{tab='bg';renderShop();};
+$('prof0').onclick=$('who').onclick=()=>{renderProf();$('prof').hidden=false;$('closeProf').focus({preventScroll:true});$('prof').querySelector('.card').scrollTop=0;};
+$('closeProf').onclick=()=>{$('prof').hidden=true;whoUI();$('prof0').focus();};
+$('pname').oninput=()=>{save.name=$('pname').value.slice(0,10);$('pav').textContent=pName().slice(0,1);persist();whoUI();};
+$('tsel').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;save.title=b.dataset.t;persist();renderProf();whoUI();};
 $('ach0').onclick=()=>{achCheck();renderAch();$('ach').hidden=false;$('closeAch').focus({preventScroll:true});$('ach').querySelector('.card').scrollTop=0;};$('closeAch').onclick=()=>{$('ach').hidden=true;$('ach0').focus();};
 $('atabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;aTab=b.dataset.t;renderAch();};
 $('alist').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=ACHL.find(q=>q[0]===b.dataset.a);if(!a||save.ach[a[0]]!==1)return;save.ach[a[0]]=2;save.coins+=a[6];if(a[7]){save.titles=save.titles||[];if(!save.titles.includes(a[7]))save.titles.push(a[7]);}persist();sfx.coin();vib(30);renderAch();mtoast('+'+a[6]+' 코인'+(a[7]?' · 칭호 <b>「'+a[7]+'」</b> 획득':''));};
@@ -2244,7 +2313,7 @@ $('attBtn').onclick=()=>{if(!attPending())return;const y=new Date(Date.now()-864
 $('misList').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const m=ensureDaily().list[+b.dataset.i];if(!m||m.c||m.p<mGoal(m))return;m.c=true;save.coins+=mRew(m);stat('earn',mRew(m));persist();sfx.coin();vib(20);renderDaily();};
 $('mall').onclick=e=>{if(!e.target.closest('#mallBtn'))return;const dm=ensureDaily();if(dm.all||!dm.list.every(m=>m.c))return;dm.all=true;save.coins+=MALL_REW;stat('dmAll');stat('earn',MALL_REW);persist();sfx.coin();vib([30,30,60]);renderDaily();};
 $('shop0').onclick=()=>openShop('start');$('shop1').onclick=()=>openShop('over');$('closeShop').onclick=closeShop;
-coinUI();dailyDot();achCheck();achDot();if(attPending())setTimeout(()=>{if(!$('start').hidden)openDaily();},400);
+coinUI();dailyDot();achCheck();achDot();whoUI();if(attPending())setTimeout(()=>{if(!$('start').hidden)openDaily();},400);
 
 let selDay=0;
 function renderDays(){const unl=i=>i===0||(i===5&&save.cleared>=4);if(!unl(selDay))selDay=0;
@@ -2252,7 +2321,7 @@ function renderDays(){const unl=i=>i===0||(i===5&&save.cleared>=4);if(!unl(selDa
   const d=dayOf(selDay);$('dtip').textContent=(selDay<5?'월요일부터 금요일까지 한 번에! 실패하면 월요일부터 다시. ':'')+d.tip;$('play').textContent=selDay<5?d.n+' 출근':'무한 야근 시작';}
 $('days').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b||b.disabled)return;selDay=+b.dataset.day;sfx.hit();renderDays();});
 renderDays();
-function begin(pr){pr=pr===true;audio();newGame(selDay);S.practice=pr;$('ptools').hidden=!pr;$('tbadge').hidden=!test;state='play';$('start').hidden=true;$('over').hidden=true;$('shop').hidden=true;$('pauseOv').hidden=true;$('clearOv').hidden=true;last=performance.now();dayIntro();}
+function begin(pr){pr=pr===true;audio();newGame(selDay);S.practice=pr;if(!noEarn())stat('plays');$('ptools').hidden=!pr;$('tbadge').hidden=!test;state='play';$('start').hidden=true;$('over').hidden=true;$('shop').hidden=true;$('pauseOv').hidden=true;$('clearOv').hidden=true;last=performance.now();dayIntro();}
 $('overMenu').onclick=()=>{$('over').hidden=true;S.settled=S.score;S.bonus=0;if(DAYS[S.day])selDay=0;toMenu();};$('nextDay').onclick=nextDay;$('clearMenu').onclick=toMenu;
 $('play').onclick=()=>begin();$('again').onclick=()=>begin();
 function endPractice(){$('banner').hidden=true;state='menu';S.slot=null;S.bf=null;S.ufx=[];S.shieldT=0;S.items=[];S.feverT=0;S.combo=0;$('ptools').hidden=true;shopFrom='start';$('shop').hidden=false;renderShop();}
