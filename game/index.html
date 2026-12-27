@@ -106,6 +106,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .achsum{display:flex;align-items:center;gap:10px;margin:10px 0 6px;font:15px sans-serif}
 .achsum .mbar{flex:1;height:10px;border-radius:5px;background:#e2dccb;overflow:hidden;display:block}.achsum .mbar i{display:block;height:100%;background:#7a4a2a}
 .atabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.atabs button[hidden]{display:none}
 .atabs button{border:0;border-radius:999px;padding:7px 12px;font:14px "Black Han Sans",sans-serif;background:#e2dccb;color:#555;cursor:pointer}
 .atabs button[aria-selected=true]{background:#1b1b1b;color:#fff}
 .ai{display:grid;grid-template-columns:42px 1fr auto;gap:2px 10px;align-items:center;background:#fff;border-radius:12px;padding:10px;text-align:left}
@@ -357,8 +358,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
   <div class="ov" id="rankOv" hidden>
     <div class="card">
-      <div class="shead"><h2>랭킹</h2><span class="coins" id="c7">0</span></div>
-      <div class="atabs" role="tablist" id="rtabs"><button role="tab" data-r="wk" aria-selected="true">이번 주</button><button role="tab" data-r="all" aria-selected="false">역대</button><button role="tab" data-r="duel" aria-selected="false">도전장</button><button role="tab" data-r="live" aria-selected="false">실시간</button></div>
+      <div class="shead"><h2 id="rkTitle">랭킹</h2><span class="coins" id="c7">0</span></div>
+      <div class="atabs" role="tablist" id="rtabs"><button role="tab" data-r="wk" aria-selected="true">이번 주</button><button role="tab" data-r="all" aria-selected="false">역대</button><button role="tab" data-r="live" aria-selected="false">실시간</button><button role="tab" data-r="duel" aria-selected="false">도전장</button></div>
       <div class="rme" id="rme"></div>
       <div class="rlist" id="rlist"></div>
       <button class="go alt close" id="closeRank">닫기</button>
@@ -753,7 +754,7 @@ async function duelWrite(fn){const ref=await duelDoc();if(!ref)return false;whil
   catch(e){DU.busy=false;if(e&&e.code==='invalid_argument')RK.canW=false;return false;}}
 async function sendDuel(btn){if(S.duelSent||!S.score)return;btn.disabled=true;const line=(S.line||[]).slice(0,900);line.push(S.score);
   const ok=await duelWrite(nx=>{nx.ch.unshift({cid:Date.now().toString(36)+(Math.random()*1e6|0).toString(36),seed:S.seed|0,score:S.score,line,day:S.day|0,ts:Date.now()});nx.ch=nx.ch.slice(0,5);});
-  if(ok){S.duelSent=true;btn.textContent='도전장을 보냈어요!';mtoast('도전장 전송! 랭킹 → 도전장 탭에서 결과를 볼 수 있어요');}else{btn.disabled=false;mtoast('도전장을 보내지 못했어요');}}
+  if(ok){S.duelSent=true;btn.textContent='도전장을 보냈어요!';mtoast('도전장 전송! 대전 → 도전장 탭에서 결과를 볼 수 있어요');}else{btn.disabled=false;mtoast('도전장을 보내지 못했어요');}}
 function duelEnd(){const d=S.duel;if(!d||S.duelDone||noEarn())return null;S.duelDone=true;const win=S.score>d.score;
   duelWrite(nx=>{nx.res.unshift({cid:d.cid,owner:d.owner,oname:d.name,score:S.score,their:d.score,ts:Date.now()});nx.res=nx.res.slice(0,40);});
   stat(win?'duelW':'duelL');return win;}
@@ -834,7 +835,7 @@ function renderLive(){const r=LV.room;if(!r){$('rme').innerHTML='실시간 대�
     return `<div class="rr"><span class="n"><i class="on${st==='idle'?'':' b'}"></i></span><span><div class="nm2">${esc(b.name||'익명 사원')}</div><div class="sb">${b.title?'<span class="ttl">「'+esc(b.title)+'」</span> ':''}${esc(b.rk||'')} · ${stN[st]}</div></span><button class="db" data-p="${esc(p.peer)}" ${st!=='idle'||(LV.pend&&!pd)?'disabled':''}>${pd?'기다리는 중…':'대전 신청'}</button></div>`;}).join(''):'<div class="rstat">지금 접속한 다른 사람이 없어요.<br>같이 할 사람에게 이 게임을 열어 달라고 해 보세요.</div>';
   $('rlist').innerHTML=h;}
 let rTab='wk';
-function renderRank(){coinUI();[...$('rtabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.r===rTab));
+function renderRank(){coinUI();const vsM=rTab==='live'||rTab==='duel';$('rkTitle').textContent=vsM?'대전':'랭킹';[...$('rtabs').children].forEach(b=>{b.setAttribute('aria-selected',b.dataset.r===rTab);b.hidden=vsM!==(b.dataset.r==='live'||b.dataset.r==='duel');});
   if(!RK.db){$('rme').innerHTML='랭킹과 도전장은 Claude에 로그인한 상태에서 이 게임 아티팩트를 열었을 때 볼 수 있어요.';$('rlist').innerHTML='';return;}
   if(rTab==='duel'){duelSub();renderDuel();return;}
   if(rTab==='live'){renderLive();return;}
@@ -2538,7 +2539,7 @@ $('shSave').onclick=async()=>{if(!shBlob)return;const fn='퇴근박살_'+today()
   if(DLNS){try{await DLNS.save({filename:fn,data:shBlob});$('shnote').textContent='저장했어요!';}catch(e){const c=e&&e.code;$('shnote').textContent=c==='declined'?'저장을 취소했어요.':c==='rate_limited'?'잠시 후 다시 눌러 주세요.':'여기서는 저장이 안 돼요. 위 이미지를 길게 눌러 저장해 주세요.';if(c==='unavailable'||c==='host_unavailable')$('shSave').hidden=true;}return;}
   if(window.claude){$('shnote').textContent='위 이미지를 길게 눌러 저장해 주세요.';return;}
   const a=document.createElement('a');a.href=shURL;a.download=fn;document.body.appendChild(a);a.click();a.remove();$('shnote').textContent='저장이 안 되면 위 이미지를 길게 눌러 저장해 주세요.';};
-$('rank0').onclick=()=>{if(rTab==='live')rTab='wk';openRank();};$('live0').onclick=()=>{rTab='live';openRank();};setTimeout(lvInit,500);
+$('rank0').onclick=()=>{if(rTab==='live'||rTab==='duel')rTab='wk';openRank();};$('live0').onclick=()=>{if(rTab!=='duel')rTab='live';openRank();};setTimeout(lvInit,500);
 $('duelO').onclick=()=>sendDuel($('duelO'));$('duelC').onclick=()=>sendDuel($('duelC'));
 $('liveYes').onclick=()=>lvAnswer(true);$('liveNo').onclick=()=>lvAnswer(false);
 $('rlist').onclick=e=>{const lp=e.target.closest('button.db[data-p]');if(lp){if(!lp.disabled)lvInvite(lp.dataset.p);return;}const b=e.target.closest('button.db[data-c]');if(!b||!DU.all)return;const d=DU.all.find(x=>x.id===b.dataset.o),c=d&&(d.ch||[]).find(x=>x.cid===b.dataset.c);if(!c)return;
