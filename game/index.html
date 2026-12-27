@@ -65,6 +65,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .rsearch:focus{outline:none;border-color:var(--hot)}.rsearch[hidden]{display:none}
 .rr.pk{cursor:pointer}.rr.pk:hover{background:#fff6dc}.rr .to{font-size:12px;color:#d8432a;font-weight:800}
 .live0 .dot{top:-4px;right:auto;left:-4px}
+.rr .star{border:0;background:none;font-size:22px;line-height:1;color:#c9c1aa;cursor:pointer;padding:4px 6px;margin-right:2px}.rr .star.sel{color:#f0a500}
+.rr .rt{display:flex;align-items:center;gap:2px}.rr.off{opacity:.6}.rr .fv{color:#f0a500;font-size:12px;font-weight:800}
 .rr .wl{font:16px "Black Han Sans",sans-serif}.rr .wl.w{color:#1f9a6a}.rr .wl.l{color:#d8432a}
 .rank0{left:162px;background:#b8860b}
 .live0{left:212px;background:#c0392b}
@@ -780,31 +782,31 @@ function duelUI(kind){const sfx2=kind==='over'?'O':'C',d=S.duel,e=$('dres'+sfx2)
 function duelSub(){if(DU.subs||!RK.db)return;DU.subs=true;RK.db.collection('duel').onSnapshot(sn=>{DU.all=sn.docs.map(d=>({id:d.id,...d.data()}));vsDot();if(!$('pickOv').hidden)renderPick();if((rTab==='duel'||rTab==='live')&&!$('rankOv').hidden)renderRank();},()=>{DU.err=1;if(rTab==='duel')renderRank();});}
 function renderDuel(){const A=DU.all;if(!A){$('rme').innerHTML='도전장을 불러오는 중…';$('rlist').innerHTML='';return;}
   const mine=A.find(d=>d.id===RK.uid)||{},myRes=Array.isArray(mine.res)?mine.res:[],done=new Set(myRes.map(r=>r.cid));
-  const open=[],defs=[];for(const d of A){if(d.id===RK.uid)continue;(Array.isArray(d.ch)?d.ch:[]).forEach(c=>{if(!c.to||c.to===RK.uid)open.push({...c,owner:d.id,name:d.name,title:d.title,rk:d.rk});});(Array.isArray(d.res)?d.res:[]).forEach(r=>{if(r.owner===RK.uid)defs.push({...r,name:d.name,title:d.title});});}
+  const open=[],defs=[];for(const d of A){if(d.id===RK.uid)continue;(Array.isArray(d.ch)?d.ch:[]).forEach(c=>{if(!c.to||c.to===RK.uid)open.push({...c,owner:d.id,name:d.name,title:d.title,rk:d.rk});});(Array.isArray(d.res)?d.res:[]).forEach(r=>{if(r.owner===RK.uid)defs.push({...r,id:d.id,name:d.name,title:d.title});});}
   open.sort((a,b)=>(+b.ts||0)-(+a.ts||0));defs.sort((a,b)=>(+b.ts||0)-(+a.ts||0));
   const aw=myRes.filter(r=>+r.score>+r.their).length,al=myRes.length-aw,dw=defs.filter(r=>+r.score<=+r.their).length,dl=defs.length-dw;
   $('rme').innerHTML=`도전 <b>${aw}승 ${al}패</b> · 방어 <b>${dw}승 ${dl}패</b><br>상대와 <b>똑같은 업무 순서</b>로 월요일부터 시작해요. 상대 점수를 넘으면 승리!`+(RK.canW===false?'<br>보기 전용 권한이라 도전 결과가 기록되지 않아요.':'');
   const dn=['월','화','수','목','금','야'];
-  const q=rq(),row=c=>{const r=myRes.find(x=>x.cid===c.cid);return `<div class="rr"><span class="n">VS</span><span><div class="nm2">${esc(c.name||'익명 사원')}</div><div class="sb">${c.title?'<span class="ttl">「'+esc(c.title)+'」</span> ':''}${(+c.score||0).toLocaleString()}점 · ${dn[Math.min(5,+c.day||0)]}요일까지</div></span>${r?`<span class="wl ${+r.score>+r.their?'w':'l'}">${+r.score>+r.their?'승리':'패배'}</span>`:`<button class="db" data-o="${esc(c.owner)}" data-c="${esc(c.cid)}">도전</button>`}</div>`;};
-  const toMe=open.filter(c=>c.to===RK.uid&&nmHit(c.name,q)),pub=open.filter(c=>!c.to&&nmHit(c.name,q));
+  const q=rq(),row=c=>{const r=myRes.find(x=>x.cid===c.cid);return `<div class="rr"><span class="n">VS</span><span><div class="nm2">${esc(c.name||'익명 사원')}${isFav(c.owner)?' <span class="fv">동료</span>':''}</div><div class="sb">${c.title?'<span class="ttl">「'+esc(c.title)+'」</span> ':''}${(+c.score||0).toLocaleString()}점 · ${dn[Math.min(5,+c.day||0)]}요일까지</div></span><span class="rt">${starB(c.owner,c.name)}${r?`<span class="wl ${+r.score>+r.their?'w':'l'}">${+r.score>+r.their?'승리':'패배'}</span>`:`<button class="db" data-o="${esc(c.owner)}" data-c="${esc(c.cid)}">도전</button>`}</span></div>`;};
+  const fs=(a,b)=>favSort(a.owner,b.owner),toMe=open.filter(c=>c.to===RK.uid&&nmHit(c.name,q)).sort(fs),pub=open.filter(c=>!c.to&&nmHit(c.name,q)).sort(fs);
   let h='<div class="dsec">나에게 온 도전장'+(toMe.length?' ('+toMe.length+')':'')+'</div>';
   h+=toMe.length?toMe.slice(0,20).map(row).join(''):'<div class="rstat">'+(q?'검색 결과가 없어요.':'나를 지목한 도전장이 아직 없어요.')+'</div>';
   h+='<div class="dsec">모두에게 공개된 도전장</div>';
   h+=pub.length?pub.slice(0,20).map(row).join(''):'<div class="rstat">'+(q?'“'+esc(q)+'” 닉네임의 도전장이 없어요.':'아직 공개된 도전장이 없어요.')+'</div>';
   h+='<div class="dsec">내 도전장에 도전한 사람</div>';
-  const dq=defs.filter(r=>nmHit(r.name,q));h+=dq.length?dq.slice(0,20).map(r=>{const w=+r.score<=+r.their;return `<div class="rr"><span class="n">방어</span><span><div class="nm2">${esc(r.name||'익명 사원')}</div><div class="sb">${(+r.score||0).toLocaleString()} vs 내 ${(+r.their||0).toLocaleString()}</div></span><span class="wl ${w?'w':'l'}">${w?'방어 성공':'방어 실패'}</span></div>`;}).join(''):'<div class="rstat">한 판 끝나고 \u201c도전장 보내기\u201d를 누르면 여기에 결과가 쌓여요.</div>';
+  const dq=defs.filter(r=>nmHit(r.name,q));h+=dq.length?dq.slice(0,20).map(r=>{const w=+r.score<=+r.their;return `<div class="rr"><span class="n">방어</span><span><div class="nm2">${esc(r.name||'익명 사원')}</div><div class="sb">${(+r.score||0).toLocaleString()} vs 내 ${(+r.their||0).toLocaleString()}</div></span><span class="rt">${starB(r.id,r.name)}<span class="wl ${w?'w':'l'}">${w?'방어 성공':'방어 실패'}</span></span></div>`;}).join(''):'<div class="rstat">한 판 끝나고 \u201c도전장 보내기\u201d를 누르면 여기에 결과가 쌓여요.</div>';
   $('rlist').innerHTML=h;}
 /* ---------- 실시간 대전 (room) ---------- */
 const LV={room:null,me:null,peers:[],pend:null,inv:null,lastSt:''};
 async function lvInit(){if(LV.ready)return LV.ready;LV.ready=(async()=>{if(!(window.claude&&typeof window.claude.use==='function'))return;
   await rkInit();duelSub();try{LV.room=await window.claude.use('room');}catch(e){LV.room=null;}const r=LV.room;if(!r)return;
-  r.onPeers(c=>{LV.peers=c.peers;lvCnt();const m=c.peers.find(p=>p.sameTab);if(m)LV.me=m.peer;if(rTab==='live'&&!$('rankOv').hidden)renderRank();
+  r.onPeers(c=>{LV.peers=c.peers;lvCnt();favWatch();const m=c.peers.find(p=>p.sameTab);if(m)LV.me=m.peer;if(rTab==='live'&&!$('rankOv').hidden)renderRank();
     if(LV.pend&&c.left.some(p=>p.peer===LV.pend.to))lvCancel('상대가 나갔어요');},()=>{LV.room=null;});
   r.on('inv',m=>{const d=m.data||{};if(m.sameTab||d.to!==LV.me||typeof d.mid!=='string')return;lvGotInv(m,d);});
   r.on('acc',m=>{const d=m.data||{};if(d.to!==LV.me||!LV.pend||d.mid!==LV.pend.mid)return;const pd=LV.pend;LV.pend=null;lvStart(pd.mid,pd.seed,pd.name,m.peer);});
   r.on('dec',m=>{const d=m.data||{};if(d.to===LV.me&&LV.pend&&d.mid===LV.pend.mid)lvCancel(d.busy?'상대가 게임 중이에요':'상대가 거절했어요');
     if(d.to===LV.me&&LV.inv&&d.mid===LV.inv.mid){LV.inv=null;$('liveInv').hidden=true;}});
-  lvPres();setInterval(lvPres,1500);})();return LV.ready;}
+  lvPres();setInterval(lvPres,1500);setTimeout(()=>{LV.favReady=true;const n=LV.favOn?LV.favOn.size:0;if(n&&state==='menu')mtoast('★ 동료 '+n+'명이 접속 중이에요');},4000);})();return LV.ready;}
 function lvCnt(){const n=lvOthers().filter(p=>(p.presence.lb||{}).st==='idle').length,e=$('lcnt');e.hidden=!n;e.textContent=n>9?'9+':n;$('live0').setAttribute('aria-label','실시간 대전'+(n?' · 대기 중 '+n+'명':''));}
 function lvSt(){return state==='menu'||state==='over'?'idle':(S&&S.live&&!S.live.done?'live':'play');}
 function lvPres(force){const r=LV.room;if(!r)return;const st=lvSt(),k=st+'|'+pName()+'|'+(save.title||'');if(!force&&k===LV.lastSt)return;LV.lastSt=k;
@@ -845,23 +847,34 @@ function lvFinish(kind){const L=S&&S.live;if(!L||L.done)return;
   if(kind==='clear'){lvEnd(true,'금요일까지 먼저 퇴근!','clear');return;}
   lvEnd(false,kind==='quit'?'중간에 나갔어요':'멘탈 붕괴',kind);}
 function renderLive(){const r=LV.room;if(!r){$('rme').innerHTML='실시간 대전에 연결하는 중… (Claude에 로그인한 상태에서 아티팩트로 열어야 해요)';$('rlist').innerHTML='';lvInit().then(()=>{if(LV.room&&rTab==='live')renderRank();});return;}
-  const q=rq(),O=lvOthers().filter(p=>nmHit((p.presence.lb||{}).name,q)),w=sv('liveW'),l=sv('liveL');
+  const q=rq(),O=lvOthers().filter(p=>nmHit((p.presence.lb||{}).name,q)).sort((a,b)=>favSort(a.by,b.by)),w=sv('liveW'),l=sv('liveL');
   $('rme').innerHTML=`실시간 전적 <b>${w}승 ${l}패</b><br>지금 게임을 켜 둔 사람과 <b>같은 업무 순서</b>로 동시에 시작해요.<br>15콤보마다 상대에게 업무 폭탄! 먼저 멘탈 붕괴하면 패배.`;
   const stN={idle:'대기 중',play:'플레이 중',live:'대전 중'};
   let h='<div class="dsec">지금 접속 중 ('+O.length+'명)</div>';
   h+=O.length?O.map(p=>{const b=p.presence.lb||{},st=stN[b.st]?b.st:'idle',pd=LV.pend&&LV.pend.to===p.peer;
-    return `<div class="rr"><span class="n"><i class="on${st==='idle'?'':' b'}"></i></span><span><div class="nm2">${esc(b.name||'익명 사원')}</div><div class="sb">${b.title?'<span class="ttl">「'+esc(b.title)+'」</span> ':''}${esc(b.rk||'')} · ${stN[st]}</div></span><button class="db" data-p="${esc(p.peer)}" ${st!=='idle'||(LV.pend&&!pd)?'disabled':''}>${pd?'기다리는 중…':'대전 신청'}</button></div>`;}).join(''):'<div class="rstat">'+(q?'“'+esc(q)+'” 닉네임의 접속자가 없어요.<br>접속해 있지 않다면 도전장 탭에서 지목 도전장을 보내 보세요.':'지금 접속한 다른 사람이 없어요.<br>같이 할 사람에게 이 게임을 열어 달라고 해 보세요.')+'</div>';
+    return `<div class="rr"><span class="n"><i class="on${st==='idle'?'':' b'}"></i></span><span><div class="nm2">${esc(b.name||'익명 사원')}${isFav(p.by)?' <span class="fv">동료</span>':''}</div><div class="sb">${b.title?'<span class="ttl">「'+esc(b.title)+'」</span> ':''}${esc(b.rk||'')} · ${stN[st]}</div></span><span class="rt">${starB(p.by,b.name)}<button class="db" data-p="${esc(p.peer)}" ${st!=='idle'||(LV.pend&&!pd)?'disabled':''}>${pd?'기다리는 중…':'대전 신청'}</button></span></div>`;}).join(''):'<div class="rstat">'+(q?'“'+esc(q)+'” 닉네임의 접속자가 없어요.<br>접속해 있지 않다면 도전장 탭에서 지목 도전장을 보내 보세요.':'지금 접속한 다른 사람이 없어요.<br>같이 할 사람에게 이 게임을 열어 달라고 해 보세요.')+'</div>';
+  const onIds=new Set(lvOthers().map(p=>p.by)),off=Object.entries(favs()).filter(([id,nm])=>!onIds.has(id)&&nmHit(nm,q));
+  if(off.length)h+='<div class="dsec">접속 안 한 동료</div>'+off.map(([id,nm])=>`<div class="rr off"><span class="n">★</span><span><div class="nm2">${esc(nm||'익명 사원')}</div><div class="sb">지금은 접속해 있지 않아요 · 지목 도전장을 보내 보세요</div></span><span class="rt">${starB(id,nm)}</span></div>`).join('');
   $('rlist').innerHTML=h;}
+function favs(){return save.fav||(save.fav={});}
+function isFav(id){return !!(id&&favs()[id]);}
+function starB(id,nm){if(!id||id===RK.uid)return '';const on=isFav(id);return `<button class="star${on?' sel':''}" data-f="${esc(id)}" data-nm="${esc(nm||'익명 사원')}" aria-label="${on?'동료 해제':'동료 등록'}" aria-pressed="${on}">${on?'★':'☆'}</button>`;}
+function toggleFav(id,nm){const f=favs();if(f[id]){delete f[id];mtoast(nm+' 동료 등록을 해제했어요');}else{if(Object.keys(f).length>=30){mtoast('동료는 30명까지 등록할 수 있어요');return;}f[id]=String(nm||'').slice(0,10);mtoast('★ '+nm+'을(를) 동료로 등록했어요');}persist();
+  if(!$('rankOv').hidden)renderRank();if(!$('pickOv').hidden)renderPick();}
+function favSort(a,b){return isFav(b)-isFav(a);}
+function favWatch(){const now=new Set(lvOthers().filter(p=>isFav(p.by)).map(p=>p.by));LV.favOn=LV.favOn||new Set();
+  const fresh=[...now].filter(id=>!LV.favOn.has(id));LV.favOn=now;if(!fresh.length||!LV.favReady)return;
+  if(state==='play'||state==='pause')return;const nm=fresh.map(id=>favs()[id]||'동료');mtoast('★ 동료 '+(nm.length>1?nm[0]+' 외 '+(nm.length-1)+'명이':nm[0]+'이(가)')+' 접속했어요');}
 function rq(){return ($('rsearch').value||'').trim().toLowerCase();}
 function nmHit(n,q){return !q||String(n||'').toLowerCase().includes(q);}
 function players(){const m=new Map(),add=(id,name,title,rk,on)=>{if(!id||id===RK.uid)return;const o=m.get(id)||{id,name:'',title:'',rk:'',on:false};if(name&&!o.name)o.name=String(name).slice(0,10);if(title&&!o.title)o.title=String(title);if(rk&&!o.rk)o.rk=String(rk);if(on)o.on=true;m.set(id,o);};
-  lvOthers().forEach(p=>{const b=p.presence.lb||{};add(p.by,b.name,b.title,b.rk,true);});(DU.all||[]).forEach(d=>add(d.id,d.name,d.title,d.rk));(RK.all||[]).forEach(d=>add(d.id,d.name,d.title,d.rk));(RK.wk||[]).forEach(d=>add(d.id,d.name,d.title,d.rk));
-  return [...m.values()].sort((a,b)=>(b.on-a.on)||a.name.localeCompare(b.name));}
+  lvOthers().forEach(p=>{const b=p.presence.lb||{};add(p.by,b.name,b.title,b.rk,true);});(DU.all||[]).forEach(d=>add(d.id,d.name,d.title,d.rk));(RK.all||[]).forEach(d=>add(d.id,d.name,d.title,d.rk));(RK.wk||[]).forEach(d=>add(d.id,d.name,d.title,d.rk));Object.entries(favs()).forEach(([id,nm])=>add(id,nm));
+  return [...m.values()].sort((a,b)=>favSort(a.id,b.id)||(b.on-a.on)||a.name.localeCompare(b.name));}
 let pickBtn=null;
 function openPick(btn){pickBtn=btn;rkSub();duelSub();$('psearch').value='';renderPick();$('pickOv').hidden=false;$('pickOv').querySelector('.card').scrollTop=0;}
 function renderPick(){const q=($('psearch').value||'').trim().toLowerCase(),P=players().filter(p=>nmHit(p.name,q));
   let h=q?'':'<div class="rr pk" data-u=""><span class="n">전체</span><span><div class="nm2">모두에게 공개</div><div class="sb">누구나 도전할 수 있어요</div></span></div>';
-  h+=P.slice(0,40).map(p=>`<div class="rr pk" data-u="${esc(p.id)}" data-nm="${esc(p.name||'익명 사원')}"><span class="n">${p.on?'<i class="on"></i>':''}</span><span><div class="nm2">${esc(p.name||'익명 사원')}</div><div class="sb">${p.title?'<span class="ttl">「'+esc(p.title)+'」</span> ':''}${esc(p.rk||'')}${p.on?' · 접속 중':''}</div></span></div>`).join('');
+  h+=P.slice(0,40).map(p=>`<div class="rr pk" data-u="${esc(p.id)}" data-nm="${esc(p.name||'익명 사원')}"><span class="n">${p.on?'<i class="on"></i>':''}</span><span><div class="nm2">${esc(p.name||'익명 사원')}${isFav(p.id)?' <span class="fv">동료</span>':''}</div><div class="sb">${p.title?'<span class="ttl">「'+esc(p.title)+'」</span> ':''}${esc(p.rk||'')}${p.on?' · 접속 중':''}</div></span><span class="rt">${starB(p.id,p.name)}</span></div>`).join('');
   if(!P.length)h+='<div class="rstat">'+(q?'“'+esc(q)+'” 닉네임을 찾지 못했어요.':'아직 기록이 있는 다른 사람이 없어요.')+'</div>';
   $('plist').innerHTML=h;}
 function duelPending(){const A=DU.all;if(!A||!RK.uid)return 0;const mine=A.find(d=>d.id===RK.uid)||{},done=new Set((Array.isArray(mine.res)?mine.res:[]).map(r=>r.cid));let n=0;
@@ -2575,10 +2588,10 @@ $('shSave').onclick=async()=>{if(!shBlob)return;const fn='퇴근박살_'+today()
 $('rank0').onclick=()=>{if(rTab==='live'||rTab==='duel')rTab='wk';openRank();};$('live0').onclick=()=>{if(rTab!=='duel')rTab='live';openRank();};setTimeout(lvInit,500);
 $('duelO').onclick=()=>openPick($('duelO'));$('duelC').onclick=()=>openPick($('duelC'));
 $('psearch').oninput=renderPick;$('closePick').onclick=()=>{$('pickOv').hidden=true;};
-$('plist').onclick=e=>{const r=e.target.closest('.rr.pk');if(!r||!pickBtn)return;$('pickOv').hidden=true;sendDuel(pickBtn,r.dataset.u||'',r.dataset.nm||'');};
+$('plist').onclick=e=>{const st=e.target.closest('button.star');if(st){toggleFav(st.dataset.f,st.dataset.nm);return;}const r=e.target.closest('.rr.pk');if(!r||!pickBtn)return;$('pickOv').hidden=true;sendDuel(pickBtn,r.dataset.u||'',r.dataset.nm||'');};
 $('rsearch').oninput=()=>renderRank();
 $('liveYes').onclick=()=>lvAnswer(true);$('liveNo').onclick=()=>lvAnswer(false);
-$('rlist').onclick=e=>{const lp=e.target.closest('button.db[data-p]');if(lp){if(!lp.disabled)lvInvite(lp.dataset.p);return;}const b=e.target.closest('button.db[data-c]');if(!b||!DU.all)return;const d=DU.all.find(x=>x.id===b.dataset.o),c=d&&(d.ch||[]).find(x=>x.cid===b.dataset.c);if(!c)return;
+$('rlist').onclick=e=>{const st=e.target.closest('button.star');if(st){toggleFav(st.dataset.f,st.dataset.nm);return;}const lp=e.target.closest('button.db[data-p]');if(lp){if(!lp.disabled)lvInvite(lp.dataset.p);return;}const b=e.target.closest('button.db[data-c]');if(!b||!DU.all)return;const d=DU.all.find(x=>x.id===b.dataset.o),c=d&&(d.ch||[]).find(x=>x.cid===b.dataset.c);if(!c)return;
   pendDuel={cid:c.cid,owner:d.id,name:String(d.name||'익명 사원').slice(0,10),seed:c.seed|0,score:+c.score||0,line:Array.isArray(c.line)?c.line.map(v=>+v||0):[]};
   $('rankOv').hidden=true;$('start').hidden=true;begin();banner(S.duel.name+'의 도전장!',S.duel.score.toLocaleString()+'점을 넘어라');};$('closeRank').onclick=()=>{$('rankOv').hidden=true;$('rank0').focus();};
 $('rtabs').onclick=e=>{const b=e.target.closest('button[data-r]');if(!b)return;rTab=b.dataset.r;renderRank();};
