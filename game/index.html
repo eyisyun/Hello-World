@@ -129,6 +129,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 #a8321b}
 .go.alt{background:#1f6f6a;box-shadow:0 5px 0 #0e3f3c}
 .go.alt:active{box-shadow:0 2px 0 #0e3f3c}
+.go.gray{background:#5b5f66;box-shadow:0 5px 0 #2e3034;font-size:22px;padding:12px 26px;min-height:48px;margin-top:12px}
+.go.gray:active{box-shadow:0 2px 0 #2e3034}
 .coins{display:inline-flex;align-items:center;gap:6px;background:#1b1b1b;color:var(--gold);border-radius:999px;padding:4px 14px 4px 6px;font:20px/1.2 "Black Han Sans",sans-serif}
 .coins:before{content:"₩";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#7a4b00;font-size:15px}
 .big{font:56px/1 "Black Han Sans",sans-serif;color:#1b1b1b;margin:6px 0}
@@ -249,6 +251,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         <button class="go" id="again">한 판 더</button>
         <button class="go alt" id="shop1">상점</button>
       </div>
+      <button class="go gray close" id="overMenu">메인으로</button>
     </div>
   </div>
   <div class="ov" id="daily" hidden>
@@ -2170,7 +2173,7 @@ function renderDays(){const unl=i=>i===0||(i===5&&save.cleared>=4);if(!unl(selDa
 $('days').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b||b.disabled)return;selDay=+b.dataset.day;sfx.hit();renderDays();});
 renderDays();
 function begin(pr){pr=pr===true;audio();newGame(selDay);S.practice=pr;$('ptools').hidden=!pr;$('tbadge').hidden=!test;state='play';$('start').hidden=true;$('over').hidden=true;$('shop').hidden=true;$('pauseOv').hidden=true;$('clearOv').hidden=true;last=performance.now();dayIntro();}
-$('nextDay').onclick=nextDay;$('clearMenu').onclick=toMenu;
+$('overMenu').onclick=()=>{$('over').hidden=true;S.settled=S.score;S.bonus=0;if(DAYS[S.day])selDay=0;toMenu();};$('nextDay').onclick=nextDay;$('clearMenu').onclick=toMenu;
 $('play').onclick=()=>begin();$('again').onclick=()=>begin();
 function endPractice(){$('banner').hidden=true;state='menu';S.slot=null;S.bf=null;S.ufx=[];S.shieldT=0;S.items=[];S.feverT=0;S.combo=0;$('ptools').hidden=true;shopFrom='start';$('shop').hidden=false;renderShop();}
 $('ptools').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a||state!=='play')return;
