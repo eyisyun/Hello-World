@@ -70,6 +70,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .dex img{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto 2px}
 .dex b{display:block;font:15px "Black Han Sans",sans-serif;color:#1b1b1b}
 .dex div.zero img{filter:grayscale(1);opacity:.4}
+.go.shr{background:#ffb020;box-shadow:0 5px 0 #b87400;color:#3a2400;font-size:20px;padding:11px 22px;min-height:46px;margin:10px auto 2px;display:block}
+.go.shr:active{box-shadow:0 2px 0 #b87400}
+#shimg{display:block;width:auto;max-width:100%;max-height:58dvh;margin:10px auto;border-radius:14px;box-shadow:0 6px 18px #0004}
+.shnote{font:13px sans-serif;color:#777}
 .fun{background:#1b1b1b;color:#fff;border-radius:12px;padding:12px;font:15px/1.5 sans-serif;margin-top:10px}.fun b{color:var(--gold)}
 .achsum{display:flex;align-items:center;gap:10px;margin:10px 0 6px;font:15px sans-serif}
 .achsum .mbar{flex:1;height:10px;border-radius:5px;background:#e2dccb;overflow:hidden;display:block}.achsum .mbar i{display:block;height:100%;background:#7a4a2a}
@@ -257,6 +261,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <h2 id="ctitle">퇴근!</h2>
       <div class="big" id="cscore">0</div>
       <div class="earn" id="cearn"></div>
+      <button class="go shr" id="shareC">결과 카드 공유</button>
       <div><span class="coins" id="c3">0</span></div>
       <p id="cnext"></p>
       <div class="stack2"><button class="go" id="nextDay">다음 날 출근</button><button class="go alt" id="clearMenu">메뉴로 나가기</button></div>
@@ -288,6 +293,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         <div><b id="s3">0초</b>버틴 시간</div>
       </div>
       <div class="earn" id="oearn"></div>
+      <button class="go shr" id="shareO">결과 카드 공유</button>
       <div><span class="coins" id="c1">0</span></div>
       <div class="nudge" id="nudge"></div>
       <div class="row">
@@ -295,6 +301,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         <button class="go alt" id="shop1">상점</button>
       </div>
       <button class="go gray close" id="overMenu">메인으로</button>
+    </div>
+  </div>
+  <div class="ov" id="shareOv" hidden>
+    <div class="card">
+      <h2>결과 카드</h2>
+      <img id="shimg" alt="이번 판 결과 카드">
+      <p class="shnote" id="shnote">이미지를 길게 누르면 바로 저장할 수도 있어요.</p>
+      <div class="row"><button class="go" id="shGo">공유하기</button><button class="go alt" id="shSave">이미지 저장</button></div>
+      <button class="go gray close" id="shClose">닫기</button>
     </div>
   </div>
   <div class="ov" id="prof" hidden>
@@ -622,6 +637,42 @@ function renderProf(){const best=save.best||0,ri=RANK.filter(r=>best>=r[0]).leng
   $('pfun').innerHTML=sv('smash')?`지금까지 <b>${top[0][1]}${josa(top[0][1])} ${top[1].toLocaleString()}${top[0][2]}</b> 부쉈어요. 가장 많이 부순 업무예요.<br>업무 하나당 평균 <b>${(sv('time')/Math.max(1,sv('smash'))).toFixed(2)}초</b>. 정말 일 잘하시네요.`:'아직 기록이 없어요. 첫 출근을 해 보세요!';
   $('dex').innerHTML=DEX.map(([k,n,u])=>{const v=sv('item:'+k);return `<div class="${v?'':'zero'}"><img alt="" src="${ITEM_IMG[k]||''}"><b>${v.toLocaleString()}</b>${n}</div>`;}).join('');
   coinUI();}
+/* ---------- 결과 공유 카드 ---------- */
+let BOSSPIC=null;const bossPic=(k,i)=>{if(!BOSSPIC)BOSSPIC=BOSS_IMG.map(r=>r.map(src=>{const im=new Image();im.src=src;return im;}));return BOSSPIC[k][i];};
+let shBlob=null,shURL='';
+async function makeCard(kind){try{await document.fonts.load('80px "Black Han Sans"');}catch(e){}
+  const Wc=1080,Hc=1350,o=document.createElement('canvas');o.width=Wc;o.height=Hc;const c=o.getContext('2d'),F=n=>n+'px "Black Han Sans",sans-serif';
+  // background: the run's own screen, covered and darkened
+  c.fillStyle='#14202c';c.fillRect(0,0,Wc,Hc);
+  try{const sw=cv.width,sh=cv.height,k=Math.max(Wc/sw,Hc/sh);c.filter='blur(6px)';c.drawImage(cv,(Wc-sw*k)/2,(Hc-sh*k)/2,sw*k,sh*k);c.filter='none';}catch(e){}
+  let g=c.createLinearGradient(0,0,0,Hc);g.addColorStop(0,'rgba(10,16,26,.55)');g.addColorStop(.5,'rgba(10,16,26,.35)');g.addColorStop(1,'rgba(10,16,26,.85)');c.fillStyle=g;c.fillRect(0,0,Wc,Hc);
+  const win=kind==='clear',d=DAYS[S.day],bk=Math.min(4,S.day);
+  c.textAlign='left';c.textBaseline='alphabetic';c.font=F(52);c.fillStyle='#ff5a3a';c.fillText('퇴근 박살',60,100);
+  c.textAlign='right';c.font='500 30px "Noto Sans KR",sans-serif';c.fillStyle='#ffffffcc';c.fillText(today().replace(/-/g,'. '),Wc-60,96);
+  // headline
+  const head=win?(d&&d.final?'주말이다!':(d?d.n:'야근')+' 퇴근!'):'멘탈 붕괴';
+  c.textAlign='center';c.font=F(128);c.lineWidth=18;c.strokeStyle='#1b1b1b';c.lineJoin='round';c.strokeText(head,Wc/2,250);c.fillStyle=win?'#ffd23f':'#ff5a3a';c.fillText(head,Wc/2,250);
+  const sub=win?(BNAME[bk]+' 박살 완료'):((d?d.n+' ':'')+clock()+'에 쓰러짐');c.font='800 36px "Noto Sans KR",sans-serif';c.fillStyle='#fff';c.fillText(sub,Wc/2,312);
+  // boss picture: crying when beaten, smug when it won
+  const im=bossPic(bk,win?2:0);if(!im.complete)await new Promise(r=>{im.onload=im.onerror=r;setTimeout(r,800);});
+  if(im.complete&&im.naturalWidth){const mh=330,s2=Math.min(mh/im.naturalHeight,520/im.naturalWidth),w=im.naturalWidth*s2,h=im.naturalHeight*s2;
+    const gl=c.createRadialGradient(Wc/2,520,20,Wc/2,520,300);gl.addColorStop(0,win?'rgba(255,210,63,.45)':'rgba(255,70,50,.4)');gl.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gl;c.fillRect(0,330,Wc,400);
+    c.save();c.shadowColor='#0008';c.shadowBlur=30;c.shadowOffsetY=12;c.drawImage(im,Wc/2-w/2,690-h,w,h);c.restore();}
+  // result panel
+  const px=60,py=730,pw=Wc-120,ph=520;c.save();c.shadowColor='#0007';c.shadowBlur=0;c.shadowOffsetY=12;c.fillStyle='#f4f1e8';rr(c,px,py,pw,ph,40);c.fill();c.restore();
+  c.fillStyle='#1b1b1b';c.font=F(150);c.textAlign='center';c.fillText(S.score.toLocaleString(),Wc/2,py+170);
+  c.font='800 30px "Noto Sans KR",sans-serif';c.fillStyle='#888';c.fillText('점',Wc/2,py+218);
+  const who=(save.title?'「'+save.title+'」 ':'')+pName(),rk=rankOf(Math.max(S.score,save.best||0));
+  c.font=F(40);const tw=c.measureText(rk).width+60;c.fillStyle='#ffd23f';rr(c,Wc/2-tw/2,py+240,tw,64,32);c.fill();c.fillStyle='#1b1b1b';c.fillText(rk,Wc/2,py+286);
+  c.font='800 34px "Noto Sans KR",sans-serif';c.fillStyle='#7a4a2a';c.fillText(who,Wc/2,py+350);
+  const st=[[S.smashed.toLocaleString(),'부순 업무'],[S.maxCombo.toLocaleString(),'최대 콤보'],[win?(d&&d.final?'금':d?d.s:'야')+'요일':(d?d.s+' ':'')+clock(),win?'클리어':'버틴 시간']];
+  const bw=(pw-80)/3;st.forEach(([v,n],i)=>{const x=px+20+i*(bw+20);c.fillStyle='#fff';rr(c,x,py+384,bw,112,22);c.fill();c.fillStyle='#1b1b1b';c.font=F(44);c.fillText(v,x+bw/2,py+446);c.font='500 24px "Noto Sans KR",sans-serif';c.fillStyle='#777';c.fillText(n,x+bw/2,py+480);});
+  c.font='800 30px "Noto Sans KR",sans-serif';c.fillStyle='#ffffffdd';c.fillText(win?'오늘도 업무를 부수고 칼퇴했다':'내일은 꼭 퇴근한다…',Wc/2,Hc-36);
+  return o;}
+async function openShare(kind){const o=await makeCard(kind);
+  o.toBlob(b=>{shBlob=b;if(shURL)URL.revokeObjectURL(shURL);shURL=URL.createObjectURL(b);$('shimg').src=shURL;
+    const f=new File([b],'퇴근박살.png',{type:'image/png'});$('shGo').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}));
+    $('shareOv').hidden=false;$('shClose').focus({preventScroll:true});},'image/png');}
 function attPending(){ensureDaily();return save.att.last!==today();}
 function dailyDot(){const dm=ensureDaily(),e=$('ddot');if(e)e.hidden=!(attPending()||dm.list.some(m=>!m.c&&m.p>=mGoal(m))||(!dm.all&&dm.list.every(m=>m.c)));}
 function renderDaily(){const dm=ensureDaily(),a=save.att,pend=attPending();
@@ -2300,6 +2351,10 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 $('testSw').onclick=()=>{test=!test;if(test){tsel.fx=save.fx;tsel.bg=save.bg;}renderShop();};
 $('practice').onclick=()=>begin(true);
 $('tab-fx').onclick=()=>{tab='fx';renderShop();};$('tab-bg').onclick=()=>{tab='bg';renderShop();};
+$('shareC').onclick=()=>openShare('clear');$('shareO').onclick=()=>openShare('over');
+$('shClose').onclick=()=>{$('shareOv').hidden=true;};
+$('shGo').onclick=async()=>{if(!shBlob)return;try{await navigator.share({files:[new File([shBlob],'퇴근박살.png',{type:'image/png'})],title:'퇴근 박살',text:'오늘의 퇴근 박살 결과!'});}catch(e){}};
+$('shSave').onclick=()=>{if(!shURL)return;const a=document.createElement('a');a.href=shURL;a.download='퇴근박살_'+today()+'.png';document.body.appendChild(a);a.click();a.remove();$('shnote').textContent='저장이 안 되면 위 이미지를 길게 눌러 저장해 주세요.';};
 $('prof0').onclick=$('who').onclick=()=>{renderProf();$('prof').hidden=false;$('closeProf').focus({preventScroll:true});$('prof').querySelector('.card').scrollTop=0;};
 $('closeProf').onclick=()=>{$('prof').hidden=true;whoUI();$('prof0').focus();};
 $('pname').oninput=()=>{save.name=$('pname').value.slice(0,10);$('pav').textContent=pName().slice(0,1);persist();whoUI();};
