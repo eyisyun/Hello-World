@@ -799,7 +799,7 @@ function renderDuel(){const A=DU.all;if(!A){$('rme').innerHTML='도전장을 불
 /* ---------- 실시간 대전 (room) ---------- */
 const LV={room:null,me:null,peers:[],pend:null,inv:null,lastSt:''};
 async function lvInit(){if(LV.ready)return LV.ready;LV.ready=(async()=>{if(!(window.claude&&typeof window.claude.use==='function'))return;
-  await rkInit();duelSub();try{LV.room=await window.claude.use('room');}catch(e){LV.room=null;}const r=LV.room;if(!r)return;
+  await rkInit();duelSub();favSync();try{LV.room=await window.claude.use('room');}catch(e){LV.room=null;}const r=LV.room;if(!r)return;
   r.onPeers(c=>{LV.peers=c.peers;lvCnt();favWatch();const m=c.peers.find(p=>p.sameTab);if(m)LV.me=m.peer;if(rTab==='live'&&!$('rankOv').hidden)renderRank();
     if(LV.pend&&c.left.some(p=>p.peer===LV.pend.to))lvCancel('상대가 나갔어요');},()=>{LV.room=null;});
   r.on('inv',m=>{const d=m.data||{};if(m.sameTab||d.to!==LV.me||typeof d.mid!=='string')return;lvGotInv(m,d);});
@@ -859,7 +859,16 @@ function renderLive(){const r=LV.room;if(!r){$('rme').innerHTML='실시간 대�
 function favs(){return save.fav||(save.fav={});}
 function isFav(id){return !!(id&&favs()[id]);}
 function starB(id,nm){if(!id||id===RK.uid)return '';const on=isFav(id);return `<button class="star${on?' sel':''}" data-f="${esc(id)}" data-nm="${esc(nm||'익명 사원')}" aria-label="${on?'동료 해제':'동료 등록'}" aria-pressed="${on}">${on?'★':'☆'}</button>`;}
-function toggleFav(id,nm){const f=favs();if(f[id]){delete f[id];mtoast(nm+' 동료 등록을 해제했어요');}else{if(Object.keys(f).length>=30){mtoast('동료는 30명까지 등록할 수 있어요');return;}f[id]=String(nm||'').slice(0,10);mtoast('★ '+nm+'을(를) 동료로 등록했어요');}persist();
+/* 동료 sync: one private doc per favourite under data/users/<me>/lists/fav */
+const FS={col:null,ready:false,q:Promise.resolve()};
+function favKey(id){return 'f_'+String(id).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,120);}
+function favPut(id,nm){if(!FS.col)return;const ref=FS.col.doc(favKey(id));FS.q=FS.q.then(()=>nm===null?ref.delete():ref.set({id:String(id),name:String(nm||'').slice(0,10),ts:Date.now()})).catch(()=>{});}
+async function favSync(){await rkInit();if(!RK.db||!RK.uid||FS.col)return;try{FS.col=RK.db.collection('data/users/'+RK.uid+'/lists/fav');}catch(e){FS.col=null;return;}
+  FS.col.onSnapshot(sn=>{if(sn.metadata&&sn.metadata.fromCache&&!FS.ready)return;
+    const remote={};sn.docs.forEach(d=>{const v=d.data()||{};if(v.id)remote[v.id]=String(v.name||'').slice(0,10);});
+    if(!save.favSynced){for(const [id,nm] of Object.entries(favs()))if(!(id in remote)){remote[id]=nm;favPut(id,nm);}save.favSynced=1;}
+    FS.ready=true;save.fav=remote;persist();favWatch();if(!$('rankOv').hidden)renderRank();if(!$('pickOv').hidden)renderPick();},()=>{FS.col=null;});}
+function toggleFav(id,nm){const f=favs();if(f[id]){delete f[id];favPut(id,null);mtoast(nm+' 동료 등록을 해제했어요');}else{if(Object.keys(f).length>=30){mtoast('동료는 30명까지 등록할 수 있어요');return;}f[id]=String(nm||'').slice(0,10);favPut(id,f[id]);mtoast('★ '+nm+'을(를) 동료로 등록했어요');}persist();
   if(!$('rankOv').hidden)renderRank();if(!$('pickOv').hidden)renderPick();}
 function favSort(a,b){return isFav(b)-isFav(a);}
 function favWatch(){const now=new Set(lvOthers().filter(p=>isFav(p.by)).map(p=>p.by));LV.favOn=LV.favOn||new Set();
