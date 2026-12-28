@@ -300,6 +300,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <div class="big" id="cscore">0</div>
       <div class="earn" id="cearn"></div>
       <div class="dres" id="dresC" hidden></div>
+      <button class="go duel" id="rematchC" hidden>재대결 신청</button>
       <button class="go shr" id="shareC">결과 카드 공유</button>
       <button class="go duel" id="duelC" hidden>도전장 보내기</button>
       <div><span class="coins" id="c3">0</span></div>
@@ -334,6 +335,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       </div>
       <div class="earn" id="oearn"></div>
       <div class="dres" id="dresO" hidden></div>
+      <button class="go duel" id="rematchO" hidden>재대결 신청</button>
       <button class="go shr" id="shareO">결과 카드 공유</button>
       <button class="go duel" id="duelO" hidden>도전장 보내기</button>
       <div><span class="coins" id="c1">0</span></div>
@@ -689,6 +691,7 @@ function renderAch(){save.ach=save.ach||{};const got=ACHL.filter(a=>save.ach[a[0
   coinUI();achDot();}
 /* ---------- 내 기록 / 프로필 ---------- */
 const DEX=[['report','보고서','장'],['mail','메일','통'],['meet','회의 초대','개'],['ot','야근','개'],['chat','메신저','개'],['call','긴급 전화','통'],['ping','알림','개'],['stack','보고서 뭉치','개'],['boss','긴급 업무','개'],['coffee','커피','잔'],['gold','월급봉투','개'],['quit','사직서','장'],['vac','부순 연차','장']];
+const jo=(w,a,b)=>{w=String(w||'');const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b);};
 const josa=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?'을':'를';};
 const pName=()=>(save.name||'').trim()||'신입사원';
 const fmtT=sec=>{sec=Math.floor(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?`${h}시간 ${m}분`:m?`${m}분 ${sec%60}초`:`${sec}초`;};
@@ -774,8 +777,8 @@ async function sendDuel(btn,to,toName){if(S.duelSent||!S.score)return;btn.disabl
 function duelEnd(){const d=S.duel;if(!d||S.duelDone||noEarn())return null;S.duelDone=true;const win=S.score>d.score;
   duelWrite(nx=>{nx.res.unshift({cid:d.cid,owner:d.owner,oname:d.name,score:S.score,their:d.score,ts:Date.now()});nx.res=nx.res.slice(0,40);});
   stat(win?'duelW':'duelL');return win;}
-function duelUI(kind){const sfx2=kind==='over'?'O':'C',d=S.duel,e=$('dres'+sfx2);
-  if(S.live&&S.live.done){const L=S.live;e.hidden=false;e.className='dres '+(L.res?'w':'l');e.textContent=(L.res?'실시간 대전 승리! ':'실시간 대전 패배… ')+L.name+' '+L.sc.toLocaleString()+' vs 나 '+S.score.toLocaleString();$('duel'+sfx2).hidden=true;return;}
+function duelUI(kind){const sfx2=kind==='over'?'O':'C',d=S.duel,e=$('dres'+sfx2);$('rematchO').hidden=$('rematchC').hidden=true;
+  if(S.live&&S.live.done){const L=S.live;e.hidden=false;e.className='dres '+(L.res?'w':'l');e.textContent=(L.res?'실시간 대전 승리! ':'실시간 대전 패배… ')+L.name+' '+L.sc.toLocaleString()+' vs 나 '+S.score.toLocaleString();$('duel'+sfx2).hidden=true;rmUI();return;}
   if(d&&S.duelDone){const win=S.score>d.score;e.hidden=false;e.className='dres '+(win?'w':'l');e.textContent=(win?'도전 승리! ':'도전 실패… ')+d.name+' '+d.score.toLocaleString()+' vs 나 '+S.score.toLocaleString();}else e.hidden=true;
   const b=$('duel'+sfx2);b.hidden=true;b.disabled=false;b.textContent=S.duelSent?'도전장을 보냈어요!':'도전장 보내기';
   if(!noEarn()&&S.score>0&&(kind==='over'||(DAYS[S.day]&&DAYS[S.day].final)))rkInit().then(()=>{if(RK.db&&RK.uid&&RK.canW!==false){b.hidden=false;b.disabled=!!S.duelSent;}});}
@@ -800,7 +803,7 @@ function renderDuel(){const A=DU.all;if(!A){$('rme').innerHTML='도전장을 불
 const LV={room:null,me:null,peers:[],pend:null,inv:null,lastSt:''};
 async function lvInit(){if(LV.ready)return LV.ready;LV.ready=(async()=>{if(!(window.claude&&typeof window.claude.use==='function'))return;
   await rkInit();duelSub();favSync();try{LV.room=await window.claude.use('room');}catch(e){LV.room=null;}const r=LV.room;if(!r)return;
-  r.onPeers(c=>{LV.peers=c.peers;lvCnt();favWatch();const m=c.peers.find(p=>p.sameTab);if(m)LV.me=m.peer;if(rTab==='live'&&!$('rankOv').hidden)renderRank();
+  r.onPeers(c=>{LV.peers=c.peers;lvCnt();favWatch();if(S&&S.lastLive&&(state==='over'||!$('clearOv').hidden))rmUI();const m=c.peers.find(p=>p.sameTab);if(m)LV.me=m.peer;if(rTab==='live'&&!$('rankOv').hidden)renderRank();
     if(LV.pend&&c.left.some(p=>p.peer===LV.pend.to))lvCancel('상대가 나갔어요');},()=>{LV.room=null;});
   r.on('inv',m=>{const d=m.data||{};if(m.sameTab||d.to!==LV.me||typeof d.mid!=='string')return;lvGotInv(m,d);});
   r.on('acc',m=>{const d=m.data||{};if(d.to!==LV.me||!LV.pend||d.mid!==LV.pend.mid)return;const pd=LV.pend;LV.pend=null;lvStart(pd.mid,pd.seed,pd.name,m.peer);});
@@ -812,14 +815,18 @@ function lvSt(){return state==='menu'||state==='over'?'idle':(S&&S.live&&!S.live
 function lvPres(force){const r=LV.room;if(!r)return;const st=lvSt(),k=st+'|'+pName()+'|'+(save.title||'');if(!force&&k===LV.lastSt)return;LV.lastSt=k;
   r.presence({lb:{name:pName().slice(0,10),title:(save.title||'').slice(0,16),rk:rankOf(save.best||0),st}}).catch(()=>{});}
 function lvOthers(){const seen=new Set();return LV.peers.filter(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&p.presence.lb).filter(p=>{const k=p.by||p.peer;if(seen.has(k))return false;seen.add(k);return true;});}
-async function lvInvite(peer){const r=LV.room;if(!r||LV.pend)return;const p=lvOthers().find(x=>x.peer===peer);if(!p)return;
+async function lvInvite(peer,re){const r=LV.room;if(!r||LV.pend)return;const p=lvOthers().find(x=>x.peer===peer);if(!p)return;
   const pd={to:peer,mid:'m-'+Date.now().toString(36)+(Math.random()*1e8|0).toString(36),seed:(Math.random()*2147483647)|0,name:String(p.presence.lb.name||'익명 사원').slice(0,10)};
-  try{await r.emit('inv',{to:peer,mid:pd.mid,seed:pd.seed,name:pName().slice(0,10)});}catch(e){mtoast(e&&e.code==='not_permitted'?'보기 전용 권한이라 대전 신청을 할 수 없어요':'대전 신청을 보내지 못했어요');return;}
-  LV.pend=pd;pd.h=setTimeout(()=>lvCancel('응답이 없어요'),20000);renderRank();}
-function lvCancel(msg){const pd=LV.pend;if(!pd)return;clearTimeout(pd.h);LV.pend=null;if(msg)mtoast(msg);if(rTab==='live'&&!$('rankOv').hidden)renderRank();}
-function lvGotInv(m,d){const r=LV.room;const busy=lvSt()!=='idle'||LV.inv||LV.pend;
+  try{await r.emit('inv',{to:peer,mid:pd.mid,seed:pd.seed,name:pName().slice(0,10),re:re?1:0});}catch(e){mtoast(e&&e.code==='not_permitted'?'보기 전용 권한이라 대전 신청을 할 수 없어요':'대전 신청을 보내지 못했어요');return;}
+  LV.pend=pd;pd.h=setTimeout(()=>lvCancel('응답이 없어요'),20000);renderRank();rmUI();}
+function lvCancel(msg){const pd=LV.pend;if(!pd)return;clearTimeout(pd.h);LV.pend=null;if(msg)mtoast(msg);if(rTab==='live'&&!$('rankOv').hidden)renderRank();rmUI();}
+/* 재대결: after a live match, invite the same opponent again from the result screen */
+function rmUI(){const L=S&&S.lastLive;['O','C'].forEach(k=>{const b=$('rematch'+k);if(!b)return;
+  if(!L||!LV.room){b.hidden=true;return;}const here=lvOthers().find(p=>p.peer===L.op),busy=here&&(here.presence.lb||{}).st!=='idle',pd=LV.pend&&LV.pend.to===L.op;
+  b.hidden=false;b.disabled=!here||busy||!!LV.pend;b.textContent=pd?L.name+'의 응답을 기다리는 중…':!here?jo(L.name,'이','가')+' 나갔어요':busy?jo(L.name,'이','가')+' 아직 플레이 중이에요':L.name+'에게 재대결 신청';});}
+function lvGotInv(m,d){const r=LV.room;const busy=lvSt()!=='idle'||LV.inv||(LV.pend&&!(d.re&&LV.pend.to===m.peer));
   if(busy){r.emit('dec',{to:m.peer,mid:d.mid,busy:1}).catch(()=>{});return;}
-  LV.inv={from:m.peer,mid:d.mid,seed:d.seed|0,name:String(d.name||'익명 사원').slice(0,10)};$('liveTxt').textContent=LV.inv.name+'님이 실시간 대전을 신청했어요!';$('liveInv').hidden=false;sfx.ui&&sfx.ui();
+  LV.inv={from:m.peer,mid:d.mid,seed:d.seed|0,name:String(d.name||'익명 사원').slice(0,10)};$('liveTxt').textContent=LV.inv.name+(d.re?'님이 재대결을 신청했어요!':'님이 실시간 대전을 신청했어요!');$('liveInv').querySelector('h2').textContent=d.re?'재대결 신청!':'대전 신청!';$('liveInv').hidden=false;sfx.ui&&sfx.ui();
   let t=15;$('liveT').textContent=t+'초 후 자동 거절';clearInterval(lvGotInv.h);lvGotInv.h=setInterval(()=>{t--;$('liveT').textContent=t+'초 후 자동 거절';if(t<=0)lvAnswer(false);},1000);}
 async function lvAnswer(yes){clearInterval(lvGotInv.h);const iv=LV.inv;$('liveInv').hidden=true;LV.inv=null;if(!iv||!LV.room)return;
   if(!yes){LV.room.emit('dec',{to:iv.from,mid:iv.mid}).catch(()=>{});return;}
@@ -830,7 +837,7 @@ async function lvStart(mid,seed,name,opPeer){let mr;try{mr=await LV.room.join(mi
   pendDuel=null;selDay=0;begin();S.seed=seed|0;dayIntro();
   const L=S.live={mid,mr,name,op:opPeer,sc:0,str:0,seen:performance.now(),done:false,res:null,bT:0,lastB:0,cmb:0};
   mr.on('bomb',m=>{if(m.sameTab||S.live!==L||L.done||state==='menu')return;lvBomb(m.data);});
-  mr.onPeers(c=>{const o=c.peers.find(p=>p.peer===L.op);if(o){L.seen=performance.now();const q=o.presence||{};L.sc=Math.max(0,+q.sc||0);L.str=Math.max(0,Math.min(100,+q.str||0));L.day=+q.day||0;if(q.fin&&!L.done)lvEnd(q.fin==='clear'?false:true,q.fin==='clear'?name+'이(가) 금요일까지 퇴근':q.fin==='quit'?name+'이(가) 도망갔어요':name+' 멘탈 붕괴!');}});
+  mr.onPeers(c=>{const o=c.peers.find(p=>p.peer===L.op);if(o){L.seen=performance.now();const q=o.presence||{};L.sc=Math.max(0,+q.sc||0);L.str=Math.max(0,Math.min(100,+q.str||0));L.day=+q.day||0;if(q.fin&&!L.done)lvEnd(q.fin==='clear'?false:true,q.fin==='clear'?jo(name,'이','가')+' 금요일까지 퇴근':q.fin==='quit'?jo(name,'이','가')+' 도망갔어요':name+' 멘탈 붕괴!');}});
   $('ghost').hidden=false;lvPres(true);banner('실시간 대전!','VS '+name+' · 먼저 멘탈 붕괴하면 패배');}
 function lvTick(dt){const L=S.live;if(!L)return;if((L.bT-=dt)<=0&&!L.done){L.bT=.25;L.mr.presence({sc:S.score|0,str:Math.round(S.stress),day:S.day|0,fin:null}).catch(()=>{});}
   if(!L.done&&performance.now()-L.seen>8000)lvEnd(true,name2()+' 연결 끊김');
@@ -838,8 +845,8 @@ function lvTick(dt){const L=S.live;if(!L)return;if((L.bT-=dt)<=0&&!L.done){L.bT=
 function name2(){return S.live?S.live.name:'상대';}
 function lvSendBomb(n){const L=S.live;if(!L||L.done)return;const now=performance.now();if(now-L.lastB<2500)return;L.lastB=now;L.mr.emit('bomb',{n}).catch(()=>{});float(W/2,H*.3,'업무 폭탄 발사! ×'+n,'#ffd23f',26);}
 function lvBomb(d){const n=Math.max(1,Math.min(5,(d&&d.n)|0)),L=S.live;const now=performance.now();if(now-(L.lastIn||0)<1500)return;L.lastIn=now;
-  const keep=SR;SR=R;for(let i=0;i<n;i++)setTimeout(()=>{if(state==='play'||state==='pause'){const k=SR;SR=R;spawn();SR=k;}},i*180);SR=keep;banner('업무 폭탄!',L.name+'이(가) 보낸 추가 업무 ×'+n);shake(8);}
-function lvEnd(win,why,fin){const L=S.live;if(!L||L.done)return;L.done=true;L.res=win;
+  const keep=SR;SR=R;for(let i=0;i<n;i++)setTimeout(()=>{if(state==='play'||state==='pause'){const k=SR;SR=R;spawn();SR=k;}},i*180);SR=keep;banner('업무 폭탄!',jo(L.name,'이','가')+' 보낸 추가 업무 ×'+n);shake(8);}
+function lvEnd(win,why,fin){const L=S.live;if(!L||L.done)return;L.done=true;L.res=win;S.lastLive={op:L.op,name:L.name};
   if(!noEarn())stat(win?'liveW':'liveL');persist();if(fin)L.mr.presence({sc:S.score|0,str:win?Math.round(S.stress):100,fin}).catch(()=>{});
   if(win){banner('대전 승리!',why||'');mtoast('실시간 대전 승리! '+(why||''));}
   setTimeout(()=>{L.mr.leave().catch(()=>{});},4000);lvPres(true);ghostUI();}
@@ -862,18 +869,18 @@ function starB(id,nm){if(!id||id===RK.uid)return '';const on=isFav(id);return `<
 /* 동료 sync: one private doc per favourite under data/users/<me>/lists/fav */
 const FS={col:null,ready:false,q:Promise.resolve()};
 function favKey(id){return 'f_'+String(id).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,120);}
-function favPut(id,nm){if(!FS.col)return;const ref=FS.col.doc(favKey(id));FS.q=FS.q.then(()=>nm===null?ref.delete():ref.set({id:String(id),name:String(nm||'').slice(0,10),ts:Date.now()})).catch(()=>{});}
-async function favSync(){await rkInit();if(!RK.db||!RK.uid||FS.col)return;try{FS.col=RK.db.collection('data/users/'+RK.uid+'/lists/fav');}catch(e){FS.col=null;return;}
+function favPut(id,nm){if(!FS.col||!FS.path)return;const ref=RK.db.doc(FS.path+'/'+favKey(id));FS.q=FS.q.then(()=>nm===null?ref.delete():ref.set({id:String(id),name:String(nm||'').slice(0,10),ts:Date.now()})).catch(()=>{});}
+async function favSync(){await rkInit();if(!RK.db||!RK.uid||FS.col)return;try{FS.path='data/users/'+RK.uid+'/lists/fav';FS.col=RK.db.collection(FS.path);}catch(e){FS.col=null;return;}
   FS.col.onSnapshot(sn=>{if(sn.metadata&&sn.metadata.fromCache&&!FS.ready)return;
     const remote={};sn.docs.forEach(d=>{const v=d.data()||{};if(v.id)remote[v.id]=String(v.name||'').slice(0,10);});
     if(!save.favSynced){for(const [id,nm] of Object.entries(favs()))if(!(id in remote)){remote[id]=nm;favPut(id,nm);}save.favSynced=1;}
     FS.ready=true;save.fav=remote;persist();favWatch();if(!$('rankOv').hidden)renderRank();if(!$('pickOv').hidden)renderPick();},()=>{FS.col=null;});}
-function toggleFav(id,nm){const f=favs();if(f[id]){delete f[id];favPut(id,null);mtoast(nm+' 동료 등록을 해제했어요');}else{if(Object.keys(f).length>=30){mtoast('동료는 30명까지 등록할 수 있어요');return;}f[id]=String(nm||'').slice(0,10);favPut(id,f[id]);mtoast('★ '+nm+'을(를) 동료로 등록했어요');}persist();
+function toggleFav(id,nm){const f=favs();if(f[id]){delete f[id];favPut(id,null);mtoast(nm+' 동료 등록을 해제했어요');}else{if(Object.keys(f).length>=30){mtoast('동료는 30명까지 등록할 수 있어요');return;}f[id]=String(nm||'').slice(0,10);favPut(id,f[id]);mtoast('★ '+jo(nm,'을','를')+' 동료로 등록했어요');}persist();
   if(!$('rankOv').hidden)renderRank();if(!$('pickOv').hidden)renderPick();}
 function favSort(a,b){return isFav(b)-isFav(a);}
 function favWatch(){const now=new Set(lvOthers().filter(p=>isFav(p.by)).map(p=>p.by));LV.favOn=LV.favOn||new Set();
   const fresh=[...now].filter(id=>!LV.favOn.has(id));LV.favOn=now;if(!fresh.length||!LV.favReady)return;
-  if(state==='play'||state==='pause')return;const nm=fresh.map(id=>favs()[id]||'동료');mtoast('★ 동료 '+(nm.length>1?nm[0]+' 외 '+(nm.length-1)+'명이':nm[0]+'이(가)')+' 접속했어요');}
+  if(state==='play'||state==='pause')return;const nm=fresh.map(id=>favs()[id]||'동료');mtoast('★ 동료 '+(nm.length>1?nm[0]+' 외 '+(nm.length-1)+'명이':jo(nm[0],'이','가'))+' 접속했어요');}
 function rq(){return ($('rsearch').value||'').trim().toLowerCase();}
 function nmHit(n,q){return !q||String(n||'').toLowerCase().includes(q);}
 function players(){const m=new Map(),add=(id,name,title,rk,on)=>{if(!id||id===RK.uid)return;const o=m.get(id)||{id,name:'',title:'',rk:'',on:false};if(name&&!o.name)o.name=String(name).slice(0,10);if(title&&!o.title)o.title=String(title);if(rk&&!o.rk)o.rk=String(rk);if(on)o.on=true;m.set(id,o);};
@@ -2599,6 +2606,7 @@ $('duelO').onclick=()=>openPick($('duelO'));$('duelC').onclick=()=>openPick($('d
 $('psearch').oninput=renderPick;$('closePick').onclick=()=>{$('pickOv').hidden=true;};
 $('plist').onclick=e=>{const st=e.target.closest('button.star');if(st){toggleFav(st.dataset.f,st.dataset.nm);return;}const r=e.target.closest('.rr.pk');if(!r||!pickBtn)return;$('pickOv').hidden=true;sendDuel(pickBtn,r.dataset.u||'',r.dataset.nm||'');};
 $('rsearch').oninput=()=>renderRank();
+$('rematchO').onclick=$('rematchC').onclick=()=>{const L=S&&S.lastLive;if(L)lvInvite(L.op,true);};
 $('liveYes').onclick=()=>lvAnswer(true);$('liveNo').onclick=()=>lvAnswer(false);
 $('rlist').onclick=e=>{const st=e.target.closest('button.star');if(st){toggleFav(st.dataset.f,st.dataset.nm);return;}const lp=e.target.closest('button.db[data-p]');if(lp){if(!lp.disabled)lvInvite(lp.dataset.p);return;}const b=e.target.closest('button.db[data-c]');if(!b||!DU.all)return;const d=DU.all.find(x=>x.id===b.dataset.o),c=d&&(d.ch||[]).find(x=>x.cid===b.dataset.c);if(!c)return;
   pendDuel={cid:c.cid,owner:d.id,name:String(d.name||'익명 사원').slice(0,10),seed:c.seed|0,score:+c.score||0,line:Array.isArray(c.line)?c.line.map(v=>+v||0):[]};
