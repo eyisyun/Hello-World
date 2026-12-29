@@ -1,0 +1,56 @@
+# 퇴근 박살 앱 (Capacitor)
+
+`game/index.html`(게임 원본)을 안드로이드/iOS 앱으로 감싼 프로젝트입니다.
+게임을 고칠 때는 **항상 `game/index.html`만** 고치고, 아래 `sync`로 앱에 반영합니다.
+
+- 앱 ID: `com.toegeunbaksal.app` (스토어에 올린 뒤에는 바꿀 수 없으니, 바꾸려면 첫 출시 전에 `capacitor.config.json`, `android/app/build.gradle`, iOS 프로젝트의 Bundle Identifier를 함께 바꾸세요)
+- 앱 이름: 퇴근 박살 / 세로 화면 고정
+
+## 준비물
+- Node.js **24 이상** (Capacitor 9 요구 사항)
+- 안드로이드: Android Studio (최신), JDK 21
+- iOS: Mac + Xcode (최신), Apple 개발자 계정
+
+## 처음 한 번
+```bash
+cd app
+npm install
+```
+
+## 게임을 고친 뒤 앱에 반영하기
+```bash
+npm run sync        # game/index.html → www 복사 + 안드로이드/iOS에 반영
+```
+
+## 실행 / 빌드
+```bash
+npm run android     # sync 후 Android Studio 열기 → ▶ 실행, 또는 Build > Generate Signed App Bundle
+npm run ios         # sync 후 Xcode 열기 → 팀(Signing) 선택 후 ▶ 실행, 또는 Product > Archive
+```
+
+### 구글 플레이 출시용 파일(.aab)
+1. Android Studio: **Build > Generate Signed App Bundle / APK > Android App Bundle**
+2. 업로드 키(keystore)를 새로 만들고 **파일과 비밀번호를 안전한 곳에 꼭 보관**하세요. 잃어버리면 앱을 업데이트할 수 없습니다.
+3. 버전을 올릴 때는 `android/app/build.gradle`의 `versionCode`(1씩 증가)와 `versionName`을 바꾸세요.
+
+### 앱스토어 출시용
+1. Xcode에서 `App` 타깃 > Signing & Capabilities에서 팀 선택
+2. 버전은 General 탭의 Version / Build를 올리기
+3. **Product > Archive** → Organizer에서 App Store Connect로 업로드
+
+## 앱에서만 동작하는 것 (game/index.html 안에 들어 있음)
+- 안드로이드 **뒤로 가기 버튼**: 창 닫기 → 게임 중이면 일시정지 → 메인에서 두 번 누르면 종료
+- 앱이 **백그라운드로 가면 자동 일시정지**, 음악 정지, 저장
+- **진동**: 안드로이드는 진동, 아이폰은 햅틱(탭 느낌)
+- **결과 카드 공유/저장**: 시스템 공유 창으로 (사진 저장 포함)
+- **저장 데이터 백업**: 웹 저장소가 지워져도 앱 저장소에서 자동 복구
+- 노치/홈 바 영역을 피해서 화면 배치 (safe area)
+- 랭킹·대전 화면에는 "곧 열려요" 안내 (서버 연결 전까지)
+
+## 아직 안 된 것
+- 랭킹, 도전장, 실시간 대전, 동료 동기화, 주간 보상: 지금은 Claude 아티팩트 저장소로 동작하므로 앱에서는 꺼져 있습니다. Firebase 등 자체 서버로 옮기는 작업이 필요합니다.
+- 광고(AdMob), 인앱 결제
+
+## 아이콘 / 시작 화면
+- 안드로이드: `android/app/src/main/res/mipmap-*` (적응형 아이콘 포함), `drawable*/splash.png`
+- iOS: `ios/App/App/Assets.xcassets/AppIcon.appiconset`, `Splash.imageset`

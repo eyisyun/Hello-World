@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">퇴근 박살</string>
+    <string name="title_activity_main">퇴근 박살</string>
+    <string name="package_name">com.toegeunbaksal.app</string>
+    <string name="custom_url_scheme">com.toegeunbaksal.app</string>
+</resources>
