@@ -1,0 +1,13 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "rank",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "wk", "order": "ASCENDING" },
+        { "fieldPath": "wbest", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

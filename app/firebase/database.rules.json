@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        "peers": {
+          ".read": "auth != null",
+          "$peer": {
+            ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid)",
+            ".validate": "newData.child('by').val() === auth.uid && newData.child('kind').isString() && newData.child('t').isNumber()"
+          }
+        },
+        "msgs": {
+          ".read": "auth != null",
+          ".indexOn": ["t"],
+          "$msg": {
+            ".write": "auth != null && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('by').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['by', 'peer', 'topic', 't']) && newData.child('topic').isString() && newData.child('topic').val().matches(/^(inv|acc|dec|bomb|emo)$/) && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000"
+          }
+        }
+      }
+    }
+  }
+}

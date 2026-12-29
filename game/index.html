@@ -806,9 +806,17 @@ async function openShare(kind){const o=await makeCard(kind);
 /* ---------- 랭킹 (shared, one document per player: rank/<user id>) ---------- */
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const wkKey=(back)=>{const d=new Date();if(back)d.setDate(d.getDate()-7*back);d.setDate(d.getDate()-((d.getDay()+6)%7));const q=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+q(d.getMonth()+1)+'-'+q(d.getDate());};
+/* 서버: Claude 아티팩트 안이면 Claude 기능, 앱이면 Firebase(fb/config.js + fb/fb.js) */
+let BKP=null;const fbState=()=>window.TG_FB_STATE||'none';
+function backend(){if(BKP)return BKP;BKP=(async()=>{const c=window.claude;if(c&&typeof c.use==='function')return c;if(location.protocol==='file:')return null;
+  const load=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.async=true;e.onload=ok;e.onerror=()=>no(new Error('load '+src));document.head.appendChild(e);});
+  try{await load('fb/config.js');}catch(e){window.TG_FB_STATE='none';return null;}if(!window.TG_FB_CONFIG){window.TG_FB_STATE='none';return null;}
+  try{if(!window.TGFB)await load('fb/fb.js');const b=await window.TGFB.start(window.TG_FB_CONFIG);window.TG_FB_STATE='ok';return b;}
+  catch(e){console.warn('firebase',e);window.TG_FB_STATE='fail';return null;}})();return BKP;}
+const offMsg=w=>fbState()==='fail'?'서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.':NATIVE||fbState()==='none'&&!window.claude&&location.protocol!=='file:'?'온라인 '+w+'은 곧 열려요! 다음 업데이트를 기다려 주세요.':null;
 const RK={db:undefined,ready:null,user:null,uid:null,canW:null,all:null,wk:null,subs:false,busy:false,again:false,err:''};
-function rkInit(){if(RK.ready)return RK.ready;RK.ready=(async()=>{RK.db=null;if(!(window.claude&&typeof window.claude.use==='function'))return;
-  try{RK.db=await window.claude.use('db');RK.user=await window.claude.use('user');if(RK.user){RK.uid=await RK.user.id();try{RK.canW=await RK.user.can('data.write');}catch(e){}}}catch(e){RK.db=null;}})();return RK.ready;}
+function rkInit(){if(RK.ready)return RK.ready;RK.ready=(async()=>{RK.db=null;const C=await backend();if(!C){if(fbState()==='fail'){RK.ready=null;BKP=null;LV.ready=null;}return;}
+  try{RK.db=await C.use('db');RK.user=await C.use('user');if(RK.user){RK.uid=await RK.user.id();try{RK.canW=await RK.user.can('data.write');}catch(e){}}}catch(e){RK.db=null;}})();return RK.ready;}
 function noteRun(sc){if(noEarn())return;const w=wkKey();if(save.wk!==w){save.wk=w;save.wbest=0;}if(sc>(save.wbest||0))save.wbest=sc;}
 async function rkSubmit(){await rkInit();if(!RK.db||!RK.uid||RK.canW===false||!(save.best>0))return;if(RK.busy){RK.again=true;return;}RK.busy=true;
   try{const ref=RK.db.doc('rank/'+RK.uid),snap=await ref.get(),old=snap.exists?snap.data():{},w=wkKey();
@@ -872,8 +880,8 @@ function emoVis(){const L=S&&S.live,ok=!!(L&&LV.mr&&L.mr===LV.mr&&(state==='play
 function emoSend(k){const L=S&&S.live;if(!L||!LV.mr||performance.now()<EMS.cd)return;EMS.cd=performance.now()+3000;LV.mr.emit('emo',{k}).catch(e=>{if(e&&e.code==='not_permitted')mtoast('이모티콘을 보낼 권한이 없어요');});
   emoShow(k,'',true);$('emoPan').hidden=true;$('emoBtn').setAttribute('aria-expanded','false');emoVis();setTimeout(emoVis,3050);}
 const LV={room:null,me:null,peers:[],pend:null,inv:null,lastSt:''};
-async function lvInit(){if(LV.ready)return LV.ready;LV.ready=(async()=>{if(!(window.claude&&typeof window.claude.use==='function'))return;
-  await rkInit();duelSub();favSync();try{LV.room=await window.claude.use('room');}catch(e){LV.room=null;}const r=LV.room;if(!r)return;
+async function lvInit(){if(LV.ready)return LV.ready;LV.ready=(async()=>{const C=await backend();if(!C)return;
+  await rkInit();duelSub();favSync();try{LV.room=await C.use('room');}catch(e){LV.room=null;}const r=LV.room;if(!r)return;
   r.onPeers(c=>{LV.peers=c.peers;lvCnt();favWatch();if(S&&S.lastLive&&(state==='over'||!$('clearOv').hidden))rmUI();const m=c.peers.find(p=>p.sameTab);if(m)LV.me=m.peer;if(rTab==='live'&&!$('rankOv').hidden)renderRank();
     if(LV.pend&&c.left.some(p=>p.peer===LV.pend.to))lvCancel('상대가 나갔어요');},()=>{LV.room=null;});
   r.on('inv',m=>{const d=m.data||{};if(m.sameTab||d.to!==LV.me||typeof d.mid!=='string')return;lvGotInv(m,d);});
@@ -926,7 +934,7 @@ function lvEnd(win,why,fin){const L=S.live;if(!L||L.done)return;L.done=true;L.re
 function lvFinish(kind){const L=S&&S.live;if(!L||L.done)return;
   if(kind==='clear'){lvEnd(true,'금요일까지 먼저 퇴근!','clear');return;}
   lvEnd(false,kind==='quit'?'중간에 나갔어요':'멘탈 붕괴',kind);}
-function renderLive(){const r=LV.room;if(!r){$('rme').innerHTML=(NATIVE?'온라인 대전은 곧 열려요! 다음 업데이트를 기다려 주세요.':'실시간 대전에 연결하는 중… (Claude에 로그인한 상태에서 아티팩트로 열어야 해요)');$('rlist').innerHTML='';lvInit().then(()=>{if(LV.room&&rTab==='live')renderRank();});return;}
+function renderLive(){const r=LV.room;if(!r){$('rme').innerHTML=(offMsg('대전')||'실시간 대전에 연결하는 중… (Claude에 로그인한 상태에서 아티팩트로 열어야 해요)');$('rlist').innerHTML='';lvInit().then(()=>{if(LV.room&&rTab==='live')renderRank();});return;}
   const q=rq(),O=lvOthers().filter(p=>nmHit((p.presence.lb||{}).name,q)).sort((a,b)=>favSort(a.by,b.by)),w=sv('liveW'),l=sv('liveL');
   $('rme').innerHTML=`실시간 전적 <b>${w}승 ${l}패</b><br>지금 게임을 켜 둔 사람과 <b>같은 업무 순서</b>로 동시에 시작해요.<br>15콤보마다 상대에게 업무 폭탄! 먼저 멘탈 붕괴하면 패배.`;
   const stN={idle:'대기 중',play:'플레이 중',live:'대전 중'};
@@ -1023,7 +1031,7 @@ function tutDraw(c,t){const it=S.tut.tg,r=T[it.t].r*it.sc+14+Math.sin(t*6)*4;c.s
 function tutEnd(){$('tutBox').hidden=true;if(!S||!S.tut)return;S.tut=null;save.tut=1;persist();S.items=[];S.stress=0;S.score=0;S.bonus=0;S.feverT=0;S.slowT=0;S.shieldT=0;S.combo=0;S.maxCombo=0;S.fever=0;S.slot=null;S.ufx=[];S.smashed=0;S.dtime=0;S.spawnT=1;dayIntro();}
 let rTab='wk';
 function renderRank(){coinUI();const vsM=rTab==='live'||rTab==='duel';$('rkTitle').textContent=vsM?'대전':'랭킹';$('rsearch').hidden=!vsM;[...$('rtabs').children].forEach(b=>{b.setAttribute('aria-selected',b.dataset.r===rTab);b.hidden=vsM!==(b.dataset.r==='live'||b.dataset.r==='duel');});
-  if(!RK.db){$('rme').innerHTML=(NATIVE?'온라인 랭킹과 대전은 곧 열려요! 다음 업데이트를 기다려 주세요.':'랭킹과 도전장은 Claude에 로그인한 상태에서 이 게임 아티팩트를 열었을 때 볼 수 있어요.');$('rlist').innerHTML='';return;}
+  if(!RK.db){$('rme').innerHTML=(offMsg('랭킹과 대전')||'랭킹과 도전장은 Claude에 로그인한 상태에서 이 게임 아티팩트를 열었을 때 볼 수 있어요.');$('rlist').innerHTML='';return;}
   if(rTab==='duel'){duelSub();renderDuel();return;}
   if(rTab==='live'){renderLive();return;}
   const wk=rTab==='wk',L=(wk?RK.wk:RK.all),key=wk?'wbest':'best';

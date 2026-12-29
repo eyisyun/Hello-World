@@ -1,0 +1,35 @@
+// 보안 규칙 테스트: 에뮬레이터를 켠 상태에서 실행  (cd app/firebase && firebase emulators:start --project demo-toegeun --only auth,firestore,database)
+// 다른 터미널에서: node app/firebase/tests/rules.test.mjs
+const AU='http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake';
+const su=async()=>{const r=await fetch(AU,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({returnSecureToken:true})});const j=await r.json();return {tok:j.idToken,uid:j.localId};};
+const X=await su(),Y=await su();const R=Date.now().toString(36);
+const FS='http://127.0.0.1:8080/v1/projects/demo-toegeun/databases/(default)/documents/';
+const fv=o=>({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:Array.isArray(v)?{arrayValue:{values:v.map(x=>({integerValue:String(x)}))}}:{stringValue:String(v)}]))});
+const fput=async(who,path,obj)=>(await fetch(FS+path,{method:'PATCH',headers:{'content-type':'application/json',authorization:'Bearer '+who.tok},body:JSON.stringify(fv(obj))})).status;
+const fget=async(who,path)=>(await fetch(FS+path,{headers:who?{authorization:'Bearer '+who.tok}:{}})).status;
+const ok={name:'해커',title:'',rk:'인턴',best:100,wk:'2026-52',wbest:50,pwk:'',pwbest:0,ts:1};
+const out=[];const t=(n,got,want)=>out.push((got===want?'PASS ':'FAIL ')+n+' → '+got+' (기대 '+want+')');
+t('내 랭킹 쓰기',await fput(X,'rank/'+X.uid,ok),200);
+t('남의 랭킹 쓰기',await fput(X,'rank/'+Y.uid,ok),403);
+t('점수 조작(1억)',await fput(X,'rank/'+X.uid,{...ok,best:100000000}),403);
+t('없는 필드 추가',await fput(X,'rank/'+X.uid,{...ok,coins:999}),403);
+t('긴 닉네임',await fput(X,'rank/'+X.uid,{...ok,name:'아주아주아주긴닉네임입니다'}),403);
+t('주간이 최고보다 큼',await fput(X,'rank/'+X.uid,{...ok,wbest:500}),403);
+t('로그인 없이 랭킹 읽기',await fget(null,'rank/'+X.uid),403);
+t('로그인하고 랭킹 읽기',await fget(Y,'rank/'+X.uid),200);
+t('남의 도전장 쓰기',await fput(X,'duel/'+Y.uid,{name:'a',title:'',rk:'',ch:[],res:[],ts:1}),403);
+t('남의 동료 목록 읽기',await fget(X,'data/users/'+Y.uid+'/lists/fav/f_1'),403);
+t('내 동료 목록 쓰기',await fput(X,'data/users/'+X.uid+'/lists/fav/f_1',{id:'1',name:'a',ts:1}),200);
+const DB='http://127.0.0.1:9000/';const ns='ns=demo-toegeun-default-rtdb';
+const rput=async(who,path,obj,m='PUT')=>(await fetch(DB+path+'.json?'+ns+(who?'&auth='+who.tok:''),{method:m,body:obj===undefined?undefined:JSON.stringify(obj)})).status;
+t('내 접속 정보 쓰기',await rput(X,'rooms/lobby/peers/pX'+R,{by:X.uid,kind:'viewer',p:{},t:{'.sv':'timestamp'}}),200);
+t('남인 척 접속 정보 쓰기',await rput(X,'rooms/lobby/peers/pY'+R,{by:Y.uid,kind:'viewer',p:{},t:{'.sv':'timestamp'}}),401);
+t('남의 접속 정보 지우기',await rput(Y,'rooms/lobby/peers/pX'+R,undefined,'DELETE'),401);
+t('메시지 보내기',await rput(X,'rooms/lobby/msgs/m1'+R,{by:X.uid,peer:'pX',topic:'inv',data:{to:'pY'},t:{'.sv':'timestamp'}}),200);
+t('허용 안 된 메시지 종류',await rput(X,'rooms/lobby/msgs/m2'+R,{by:X.uid,peer:'pX',topic:'hack',data:{},t:{'.sv':'timestamp'}}),401);
+t('남의 메시지 지우기',await rput(Y,'rooms/lobby/msgs/m1'+R,undefined,'DELETE'),401);
+t('남의 메시지 고치기',await rput(Y,'rooms/lobby/msgs/m1'+R,{by:Y.uid,peer:'pY',topic:'inv',data:{},t:{'.sv':'timestamp'}}),401);
+t('로그인 없이 접속자 읽기',await rput(null,'rooms/lobby/peers',undefined,'GET'),401);
+t('내 메시지 지우기',await rput(X,'rooms/lobby/msgs/m1'+R,undefined,'DELETE'),200);
+t('다른 경로에 쓰기',await rput(X,'admin/x',{a:1}),401);
+console.log(out.join("\n"));if(out.some(l=>l.startsWith("FAIL")))process.exit(1);
