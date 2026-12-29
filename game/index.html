@@ -1563,10 +1563,13 @@ function drawOfficeL(c,w,h,t,m,v){
     c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+sw*.45,sy);c.lineTo(sx,sy+sh*.8);c.fill();c.restore();
     c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.18;const gs=sw*1.6;c.drawImage(glowSpr(m.fev?'#ffd23f':'#5ad0e0'),sx+sw/2-gs/2,sy+sh/2-gs/2,gs,gs);c.restore();}
   // lamp light pool with occasional flicker
-  if(!v||v.lamp){const fl=(Math.sin(t*31)>.96&&Math.sin(t*.7)>.3)?.3:1,hx=LX(440),hy=LY(415),px=hx+w*.06,py=DY(618);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.5*fl;
+  if(!v||v.lamp){const fl=(Math.sin(t*31)>.96&&Math.sin(t*.7)>.3)?.3:1,hx=LX(428),hy=LY(398),px=hx+w*.06,py=DY(618);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.5*fl;
     c.translate(px,py);c.scale(1,.32);const g=c.createRadialGradient(0,0,2,0,0,w*.2);g.addColorStop(0,'rgba(255,215,150,.6)');g.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,w*.2,0,7);c.fill();c.restore();
-    c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.16*fl;const g2=c.createLinearGradient(hx,hy,px,py);g2.addColorStop(0,'rgba(255,220,160,1)');g2.addColorStop(1,'rgba(255,220,160,0)');c.fillStyle=g2;c.beginPath();c.moveTo(hx-14*k,hy-4*k);c.lineTo(hx+12*k,hy-10*k);c.lineTo(px+w*.17,py);c.lineTo(px-w*.15,py);c.closePath();c.fill();
-    c.globalAlpha=.75*fl;const gs=40*k;c.drawImage(glowSpr('#ffd9a0'),hx-gs/2,hy-gs/2,gs,gs);c.restore();}
+    c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.16*fl;const g2=c.createLinearGradient(hx,hy,px,py);g2.addColorStop(0,'rgba(255,220,160,1)');g2.addColorStop(1,'rgba(255,220,160,0)');c.fillStyle=g2;c.beginPath();c.moveTo(LX(390),LY(421));c.lineTo(LX(468),LY(382));c.lineTo(px+w*.17,py);c.lineTo(px-w*.15,py);c.closePath();c.fill();
+    // 켜진 전구: 갓 안쪽의 전구를 따뜻하게 밝히고, 빛은 전구에서 퍼진다
+    c.globalAlpha=fl;c.save();c.translate(hx,hy);c.rotate(-.46);const bs=lamp.s,bg=c.createRadialGradient(0,-1*bs,0,0,0,15*bs);bg.addColorStop(0,'rgba(255,250,225,1)');bg.addColorStop(.55,'rgba(255,215,140,.85)');bg.addColorStop(1,'rgba(255,190,100,0)');
+    c.fillStyle=bg;c.beginPath();c.ellipse(0,0,15*bs,8*bs,0,0,7);c.fill();c.restore();
+    c.globalAlpha=.7*fl;const gs=34*k;c.drawImage(glowSpr('#ffd9a0'),hx-gs/2,hy-gs/2,gs,gs);c.restore();}
   {const o=OFL.paper,s=sd*.72,iw=o.im.naturalWidth*s,ih=o.im.naturalHeight*s;c.drawImage(oSpr('paper',s,dpr).c,DX0(440)-iw,DY(716)-ih,iw,ih);}
   // plant with gentle sway
   {const o=OFL.plant,s=sd*.95,iw=o.im.naturalWidth*s,ih=o.im.naturalHeight*s,bx=w*.885,by=DY(620),P=oSpr('plant',s,dpr),st=4;
