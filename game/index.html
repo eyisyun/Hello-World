@@ -661,7 +661,7 @@ let save={cleared:-1,vib:true,best:0,coins:0,fx:'basic',bg:'office',own:['fx:bas
 try{const s=JSON.parse(localStorage.getItem('tg-save')||'null');if(s)Object.assign(save,s);else save.best=+localStorage.getItem('tg-best')||0;}catch(e){}
 if(save.tut===undefined&&(save.best>0||save.cleared>=0))save.tut=1;
 let test=false;const tsel={fx:'basic',bg:'office'};
-const tOn=()=>test,curFx=()=>tOn()?tsel.fx:save.fx,curBg=()=>{const k=tOn()?tsel.bg:save.bg;return BG[k]&&bgOpen(k)?k:'office';};
+const tOn=()=>test,curFx=()=>{const k=tOn()?tsel.fx:save.fx;return FX[k]&&fxOpen(k)?k:'basic';},curBg=()=>{const k=tOn()?tsel.bg:save.bg;return BG[k]&&bgOpen(k)?k:'office';};
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),PLAT=NATIVE&&CAP.getPlatform?CAP.getPlatform():'web';
 const capP=n=>{if(!NATIVE)return null;try{return(CAP.Plugins&&CAP.Plugins[n])||(CAP.registerPlugin&&CAP.registerPlugin(n))||null;}catch(e){return null;}};
 function persist(){let j='';try{j=JSON.stringify(save);localStorage.setItem('tg-save',j);}catch(e){}
@@ -1080,6 +1080,9 @@ function texTrail(c,P,im,th,sz){const n=P.length,L=[0];for(let i=1;i<n;i++)L.pus
     c.globalAlpha=Math.min(1,.1+u1*1.2);c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
     c.drawImage(im,u0*iw,0,Math.max(1,(u1-u0)*iw),ih,-.5,-h/2,l+1,h);c.restore();}
   c.globalAlpha=1;c.globalCompositeOperation=op;}
+/* 아직 공개하지 않은 터치 효과: 업데이트 때 여기서 이름을 빼면 상점에 열린다 */
+const FX_LOCK=new Set(['fire','rainbow','bolt','petal','money','laser']);
+const fxOpen=k=>!FX_LOCK.has(k);
 const FX={
 basic:{n:'기본 칼날',p:0,d:'깔끔한 은빛 칼바람',glow:'150,200,255',c0:'200,225,255',c1:'255,255,255',w:1,ring:'#dff1ff',
   sp:()=>({type:'spark',c:'#e8f6ff',g:300,s:4+R()*5})},
@@ -2002,6 +2005,7 @@ space:{n:'우주 탈출',p:3500,d:'회사에서 제일 먼 곳',draw(c,w,h,t,m){
 fire:{n:'불타는 회사',p:5000,d:'다 타버려라. 최종 해금 배경',draw(c,w,h,t,m){drawFireL(c,w,h,t,m.dpr);}},
 };
 if(!bgOpen(save.bg)||!BG[save.bg])save.bg='office';
+if(!fxOpen(save.fx)||!FX[save.fx])save.fx='basic';
 
 D.seven=c=>{c.beginPath();c.arc(0,0,36,0,7);c.fillStyle=lg(c,0,-36,0,36,'#fff27a','#ffb81c','#e0342a');c.fill();c.lineWidth=3;c.strokeStyle=OUT;c.stroke();
   c.beginPath();c.arc(0,0,28,0,7);c.fillStyle=lg(c,0,-28,0,28,'#ff6a3d','#c8102e','#8a0a1c');c.fill();c.lineWidth=2;c.stroke();
@@ -2790,7 +2794,7 @@ function dayClear(){flushT();noteRun(S.score);if(DAYS[S.day]&&DAYS[S.day].final)
 function nextDay(){$('clearOv').hidden=true;if(DAYS[S.day].final){toMenu();return;}
   S.day++;S.dtime=0;S.phase='work';S.midDone=false;S.items=[];S.stress=Math.round(S.stress*.7);S.combo=0;S.feverT=0;S.slowT=0;S.spawnT=1;S.slot=null;S.bf=null;S.fever=0;S.ufx=[];S.shieldT=0;
   state='play';$('ptools').hidden=!S.practice;last=performance.now();dayIntro();}
-const cheapest=()=>[...Object.entries(FX).map(([k,v])=>['fx:'+k,v]),...Object.entries(BG).filter(([k])=>bgOpen(k)).map(([k,v])=>['bg:'+k,v]),...Object.entries(DECO).filter(([,v])=>v.p>0).map(([k,v])=>['dk:'+k,v])].filter(([k])=>!save.own.includes(k)).sort((a,b)=>a[1].p-b[1].p)[0];
+const cheapest=()=>[...Object.entries(FX).filter(([k])=>fxOpen(k)).map(([k,v])=>['fx:'+k,v]),...Object.entries(BG).filter(([k])=>bgOpen(k)).map(([k,v])=>['bg:'+k,v]),...Object.entries(DECO).filter(([,v])=>v.p>0).map(([k,v])=>['dk:'+k,v])].filter(([k])=>!save.own.includes(k)).sort((a,b)=>a[1].p-b[1].p)[0];
 function gameOver(){flushT();$('tutBox').hidden=true;noteRun(S.score);duelEnd();lvFinish('over');state='over';S.slot=null;S.bf=null;sfx.over();const nb=!noEarn()&&S.score>save.best;if(nb)save.best=S.score;
   const earned=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus;save.coins+=earned;mis('score',S.score);if(earned)stat('earn',earned);persist();if(DAYS[S.day])selDay=0;
   $('otitle').textContent='멘탈 붕괴';$('again').textContent=DAYS[S.day]?'월요일부터 다시':'한 판 더';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent=(save.title?'「'+save.title+'」 ':'')+pName()+' · '+rankOf(S.score);
@@ -2866,7 +2870,7 @@ function drawDkPrev(c,k,t){const g=c.createLinearGradient(0,0,0,240);g.addColorS
   c.save();c.translate(160,200);DKDRAW[k](c,DECO[k].s==='mug'?4:3.7,t,{day:S?dayOf(S.day).s:'월',mon:new Date().getMonth()+1});c.restore();}
 function renderShop(){if(tab==='dk'){renderDesk();$('shop').classList.toggle('testing',test);$('testSw').setAttribute('aria-pressed',test);$('testSw').textContent=test?'테스트 켬':'테스트 끔';$('practice').hidden=!test;for(const k of['fx','bg','dk'])$('tab-'+k).setAttribute('aria-selected',tab===k);coinUI();return;}
   const L=tab==='fx'?FX:BG;
-  $('grid').innerHTML=Object.entries(L).map(([k,v])=>{if(tab==='bg'&&!bgOpen(k))return `<div class="item locked"><div class="lockp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v3h6V7a3 3 0 0 0-3-3zm0 9a2 2 0 0 0-1 3.7V19h2v-2.3A2 2 0 0 0 12 13z"/></svg></div><b>비밀 배경</b><small>다음 업데이트에서 공개돼요</small><button disabled>준비 중</button></div>`;const key=tab+':'+k,own=save.own.includes(key),on=(test?tsel[tab]:save[tab])===k;
+  $('grid').innerHTML=Object.entries(L).map(([k,v])=>{if(tab==='bg'?!bgOpen(k):!fxOpen(k))return `<div class="item locked"><div class="lockp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v3h6V7a3 3 0 0 0-3-3zm0 9a2 2 0 0 0-1 3.7V19h2v-2.3A2 2 0 0 0 12 13z"/></svg></div><b>${tab==='bg'?'비밀 배경':'비밀 효과'}</b><small>다음 업데이트에서 공개돼요</small><button disabled>준비 중</button></div>`;const key=tab+':'+k,own=save.own.includes(key),on=(test?tsel[tab]:save[tab])===k;
     const btn=test?(on?'<button class="using" disabled>테스트 중</button>':`<button class="eq" data-k="${k}">테스트 장착</button>`)
       :on?'<button class="using" disabled>장착 중</button>':own?`<button class="eq" data-k="${k}">장착하기</button>`:`<button data-k="${k}" ${save.coins<v.p?'disabled':''}>₩ ${v.p.toLocaleString()}${save.coins<v.p?' · 부족':''}</button>`;
     return `<div class="item${on?' on':''}" id="it-${k}"><canvas class="${tab}p" data-k="${k}" width="320" height="240"></canvas><b>${v.n}${test&&!own?'<span class="tag">미보유</span>':''}</b><small>${v.d}${test&&tab==='fx'?'<br>미리보기를 문질러 보세요':''}</small>${btn}</div>`;}).join('');
