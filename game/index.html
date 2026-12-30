@@ -1887,8 +1887,8 @@ const DKFX={
   energy(c,d,t){dkPart(c,d.p[0]);const p=(t*.35)%1;if(p<.3){c.save();c.beginPath();c.rect(342,190,340,660);c.clip();c.globalCompositeOperation='lighter';c.globalAlpha=.35*Math.sin(p/.3*Math.PI);const x=300+p/.3*440,g=c.createLinearGradient(x-60,0,x+60,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(x-60,150,120,720);c.restore();}}
 };
 function dkDraw(c,k,u,t,m){const d=DKIMG[k];if(!d)return;const b=d.p[0],f=u*d.h/(b[4]-b[2]);
-  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,0,(b[3]-b[1])*f*.4,2.4*u,0,0,7);c.fill();
-  c.save();c.scale(f,f);c.translate(-(b[1]+b[3])/2,-b[4]+8);(DKFX[k]||((c,d)=>dkPart(c,d.p[0])))(c,d,t,m);c.restore();}
+  c.fillStyle='rgba(0,0,0,.42)';c.beginPath();c.ellipse(0,-.3*u,(b[3]-b[1])*f*.38,1.7*u,0,0,7);c.fill();
+  c.save();c.scale(f,f);c.translate(-(b[1]+b[3])/2,-b[4]+4);(DKFX[k]||((c,d)=>dkPart(c,d.p[0])))(c,d,t,m);c.restore();}
 
 const DK_SLOT={top:'모니터 위',left:'책상 왼쪽',mug:'머그컵 자리'};
 const DECO={
@@ -1909,9 +1909,9 @@ const curDesk=()=>({...DK0,...((test?tsel.desk:save.desk)||{})});
 const dkMug=()=>{const m=curDesk().mug;return m&&m!=='mugd'&&DECO[m]?m:null;};
 let dkCv=null;
 /* 소품 위치: 모니터 위는 모니터 그림의 x(좌우만), 책상은 [화면 너비 비율, 책상 깊이 y] */
-const DKP0={top:545,left:[.232,602],mug:[.775,598]},DKLIM={tx:[455,890],x:[.05,.95],y:[588,616]};
+const DKP0={top:545,left:[.232,612],mug:[.775,609]},DKLIM={tx:[455,890],x:[.05,.95],y:[603,624]};
 const dkCl=(v,a,b)=>Math.max(a,Math.min(b,v));
-function dkPos(w,G){const P=save.deskPos||{};const sp=sl=>{const q=Array.isArray(P[sl])?P[sl]:DKP0[sl],y=dkCl(q[1],...DKLIM.y);return [w*dkCl(q[0],...DKLIM.x),G.DY(y),1+(y-600)*.012];};
+function dkPos(w,G){const P=save.deskPos||{};const sp=sl=>{const q=Array.isArray(P[sl])?P[sl]:DKP0[sl],y=dkCl(q[1],...DKLIM.y);return [w*dkCl(q[0],...DKLIM.x),G.DY(y),1+(y-610)*.012];};
   return {top:[G.MX(dkCl(typeof P.top==='number'?P.top:DKP0.top,...DKLIM.tx)),G.MY(296),1],left:sp('left'),mug:sp('mug')};}
 const DKR={};   // 마지막으로 그린 소품 자리 (배치 모드에서 손가락으로 집을 때 씀)
 function dkDrawDesk(c0,w,h,t,G,k,v,dpr){const D=curDesk(),m={day:S?dayOf(S.day).s:'월',mon:new Date().getMonth()+1},main=w===W;
