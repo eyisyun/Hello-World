@@ -32,9 +32,25 @@ npm run ios         # sync 후 Xcode 열기 → 팀(Signing) 선택 후 ▶ 실�
 ```
 
 ### 구글 플레이 출시용 파일(.aab)
-1. Android Studio: **Build > Generate Signed App Bundle / APK > Android App Bundle**
-2. 업로드 키(keystore)를 새로 만들고 **파일과 비밀번호를 안전한 곳에 꼭 보관**하세요. 잃어버리면 앱을 업데이트할 수 없습니다.
-3. 버전을 올릴 때는 `android/app/build.gradle`의 `versionCode`(1씩 증가)와 `versionName`을 바꾸세요.
+**① 업로드 키 만들기 (처음 한 번, 내 PC에서)**
+`app/android` 폴더에서 아래를 실행하고, 묻는 비밀번호와 이름을 입력하세요. (keytool은 Android Studio에 들어 있는 Java에 포함)
+```bash
+keytool -genkeypair -v -keystore upload-key.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+```
+- 만들어진 `upload-key.jks` 와 비밀번호는 **USB·클라우드 등 두 곳 이상에 백업**하세요. 잃어버리면 플레이 콘솔에서 키 재설정 절차를 밟아야 합니다.
+- 이 파일과 비밀번호는 git에 올라가지 않게 막혀 있습니다(`*.jks`, `keystore.properties`).
+
+**② 서명 정보 적기**
+`android/keystore.properties.example` 을 `android/keystore.properties` 로 복사하고 비밀번호를 채우세요.
+
+**③ 빌드**
+```bash
+npm run sync
+cd android && ./gradlew bundleRelease     # 윈도우는 gradlew.bat bundleRelease
+```
+→ `android/app/build/outputs/bundle/release/app-release.aab` 를 플레이 콘솔에 올립니다.
+- 플레이 콘솔이 **Play 앱 서명**을 켜라고 하면 그대로 켜세요(구글이 최종 서명 키를 보관, 업로드 키는 위에서 만든 것).
+- 버전을 올릴 때는 `android/app/build.gradle`의 `versionCode`(1씩 증가)와 `versionName`을 바꾸세요.
 
 ### 앱스토어 출시용
 1. Xcode에서 `App` 타깃 > Signing & Capabilities에서 팀 선택
