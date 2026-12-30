@@ -32,6 +32,17 @@ service cloud.firestore {
       allow delete: if mine(uid);
     }
 
+    // 신고: reports/{신고한사람uid}_{대상} (한 사람당 대상마다 1건, 쓰기만 가능하고 아무도 읽을 수 없음 → 콘솔에서 확인)
+    match /reports/{rid} {
+      allow create, update: if authed()
+        && rid.matches(request.auth.uid + '_.+')
+        && request.resource.data.keys().hasOnly(['by', 'target', 'name', 'why', 't'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.why in ['name', 'play']
+        && request.resource.data.target is string && request.resource.data.target.size() <= 128
+        && request.resource.data.name is string && request.resource.data.name.size() <= 10;
+    }
+
     // 개인 데이터(동료 목록 등): data/users/{uid}/...  본인만
     match /data/users/{uid}/{rest=**} {
       allow read, write: if mine(uid);

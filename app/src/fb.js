@@ -7,7 +7,7 @@
 import { initializeApp } from 'firebase/app';
 import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence,
-  signInAnonymously, connectAuthEmulator,
+  signInAnonymously, connectAuthEmulator, deleteUser,
 } from 'firebase/auth';
 import {
   initializeFirestore, connectFirestoreEmulator, doc, getDoc, setDoc, deleteDoc,
@@ -145,8 +145,17 @@ async function start(cfg) {
   /* ---------- user ---------- */
   const user = { id: async () => uid, can: async () => true, kind: 'firebase' };
 
+  // 계정·데이터 삭제 (스토어 요구사항): 랭킹, 도전장, 동료 목록을 지우고 익명 계정도 없앤다
+  async function deleteAccount() {
+    const fav = 'data/users/' + uid + '/lists/fav';
+    const qs = await getDocs(collection(fs, fav)).catch(() => null);
+    if (qs) for (const d of qs.docs) await deleteDoc(doc(fs, fav + '/' + d.id)).catch(() => {});
+    for (const p of ['rank/', 'duel/']) await deleteDoc(doc(fs, p + uid)).catch(() => {});
+    await deleteUser(auth.currentUser);
+  }
+
   return {
-    kind: 'firebase', uid,
+    kind: 'firebase', uid, deleteAccount,
     async use(name) {
       if (name === 'db') return db;
       if (name === 'user') return user;
