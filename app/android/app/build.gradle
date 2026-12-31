@@ -8,7 +8,9 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 // 출시용 서명: android/keystore.properties (git에 올리지 않음)에 업로드 키 정보를 적어 두면 release 빌드에 서명됩니다.
+// 없으면 내 문서 폴더의 toegeun-keystore.properties 를 씁니다 (프로젝트를 새로 받아도 다시 만들 필요 없음)
 def keystorePropsFile = rootProject.file('keystore.properties')
+if (!keystorePropsFile.exists()) keystorePropsFile = new File(System.getProperty('user.home'), 'Documents/toegeun-keystore.properties')
 def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) { keystorePropsFile.withInputStream { keystoreProps.load(it) } }
 
