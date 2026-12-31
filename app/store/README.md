@@ -11,6 +11,7 @@
 | 개발자 이름 | CLICKPANG |
 | 연락처 이메일 | pixelfriend26@gmail.com |
 | 개인정보처리방침 URL | `https://toegeun-baksal.web.app/privacy.html` |
+| 서비스 약관 URL | `https://toegeun-baksal.web.app/terms.html` |
 | 계정 삭제 URL | `https://toegeun-baksal.web.app/delete.html` |
 
 ---
