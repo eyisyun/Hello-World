@@ -718,18 +718,18 @@ if(NATIVE){document.documentElement.classList.add('native');const P=capP('Prefer
     if(v&&!had){try{JSON.parse(v);localStorage.setItem('tg-save',v);location.reload();return;}catch(e){}}
     capReady=true;persist();}).catch(()=>{capReady=true;});}
 /* ---------- attendance + daily missions ---------- */
-const ATT_REW=[50,80,120,160,220,300,500],MALL_REW=200;
+const ATT_REW=[20,30,40,50,70,90,150],MALL_REW=80;
 const MPOOL=[
- {k:'smash',n:[150,250,400],r:[100,150,220],t:n=>`업무 ${n}개 부수기`},
- {k:'item:report',n:[40,70],r:[120,180],t:n=>`보고서 ${n}장 찢기`},
- {k:'item:mail',n:[40,70],r:[120,180],t:n=>`메일 ${n}통 삭제하기`},
- {k:'item:meet',n:[30,50],r:[120,180],t:n=>`회의 초대 ${n}개 거절하기`},
- {k:'combo',n:[30,50,80],max:1,r:[100,150,220],t:n=>`콤보 ${n} 달성하기`},
- {k:'boss',n:[1,2,3],r:[150,220,300],t:n=>`보스 ${n}명 처리하기`},
- {k:'bossSkill',n:[1],r:[200],t:()=>'필살기로 보스 마무리하기'},
- {k:'skill',n:[2,4],r:[120,200],t:n=>`필살기 ${n}번 쓰기`},
- {k:'clear',n:[1,2,3],r:[120,200,280],t:n=>`퇴근 ${n}번 하기`},
- {k:'score',n:[2000,4000,7000],max:1,r:[100,170,250],t:n=>`한 판에 ${n.toLocaleString()}점 내기`}];
+ {k:'smash',n:[150,250,400],r:[40,60,90],t:n=>`업무 ${n}개 부수기`},
+ {k:'item:report',n:[40,70],r:[50,70],t:n=>`보고서 ${n}장 찢기`},
+ {k:'item:mail',n:[40,70],r:[50,70],t:n=>`메일 ${n}통 삭제하기`},
+ {k:'item:meet',n:[30,50],r:[50,70],t:n=>`회의 초대 ${n}개 거절하기`},
+ {k:'combo',n:[30,50,80],max:1,r:[40,60,90],t:n=>`콤보 ${n} 달성하기`},
+ {k:'boss',n:[1,2,3],r:[60,90,120],t:n=>`보스 ${n}명 처리하기`},
+ {k:'bossSkill',n:[1],r:[80],t:()=>'필살기로 보스 마무리하기'},
+ {k:'skill',n:[2,4],r:[50,80],t:n=>`필살기 ${n}번 쓰기`},
+ {k:'clear',n:[1,2,3],r:[50,80,110],t:n=>`퇴근 ${n}번 하기`},
+ {k:'score',n:[2000,4000,7000],max:1,r:[40,70,100],t:n=>`한 판에 ${n.toLocaleString()}점 내기`}];
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());};
 const dayNum=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5);
 function ensureDaily(){const td=today();save.att=save.att||{last:'',streak:0};
@@ -751,41 +751,41 @@ function stat(k,v=1){if(typeof noEarn==='function'&&noEarn())return;save.st=save
 const sv=k=>(save.st&&save.st[k])||0;
 const ACH=[
  ['work','업무',[
-  ['s1','신입의 패기','업무 100개 부수기',()=>sv('smash'),100,1,50],
-  ['s2','일 좀 하네?','업무 1,000개 부수기',()=>sv('smash'),1000,2,200],
-  ['s3','업무 파괴자','업무 5,000개 부수기',()=>sv('smash'),5000,3,600,'업무 파괴자'],
-  ['s4','인간 파쇄기','업무 20,000개 부수기',()=>sv('smash'),20000,3,1500,'인간 파쇄기'],
-  ['r1','보고서 사냥꾼','보고서 500장 찢기',()=>sv('item:report'),500,2,250],
-  ['m1','받은편지함 0','메일 500통 삭제하기',()=>sv('item:mail'),500,2,250],
-  ['g1','회의는 메일로','회의 초대 300개 거절하기',()=>sv('item:meet'),300,2,250]]],
+  ['s1','신입의 패기','업무 100개 부수기',()=>sv('smash'),100,1,20],
+  ['s2','일 좀 하네?','업무 1,000개 부수기',()=>sv('smash'),1000,2,80],
+  ['s3','업무 파괴자','업무 5,000개 부수기',()=>sv('smash'),5000,3,240,'업무 파괴자'],
+  ['s4','인간 파쇄기','업무 20,000개 부수기',()=>sv('smash'),20000,3,600,'인간 파쇄기'],
+  ['r1','보고서 사냥꾼','보고서 500장 찢기',()=>sv('item:report'),500,2,100],
+  ['m1','받은편지함 0','메일 500통 삭제하기',()=>sv('item:mail'),500,2,100],
+  ['g1','회의는 메일로','회의 초대 300개 거절하기',()=>sv('item:meet'),300,2,100]]],
  ['combo','콤보·점수',[
-  ['c1','손이 풀린다','콤보 30 달성',()=>sv('combo'),30,1,60],
-  ['c2','멈출 수 없어','콤보 60 달성',()=>sv('combo'),60,2,200],
-  ['c3','무아지경','콤보 100 달성',()=>sv('combo'),100,3,500,'무아지경'],
-  ['p1','실적 우수','한 판에 5,000점',()=>sv('score'),5000,1,100],
-  ['p2','이달의 사원','한 판에 20,000점',()=>sv('score'),20000,2,300,'이달의 사원'],
-  ['p3','전설의 실적','한 판에 60,000점',()=>sv('score'),60000,3,800,'전설의 실적']]],
+  ['c1','손이 풀린다','콤보 30 달성',()=>sv('combo'),30,1,20],
+  ['c2','멈출 수 없어','콤보 60 달성',()=>sv('combo'),60,2,80],
+  ['c3','무아지경','콤보 100 달성',()=>sv('combo'),100,3,200,'무아지경'],
+  ['p1','실적 우수','한 판에 5,000점',()=>sv('score'),5000,1,40],
+  ['p2','이달의 사원','한 판에 20,000점',()=>sv('score'),20000,2,120,'이달의 사원'],
+  ['p3','전설의 실적','한 판에 60,000점',()=>sv('score'),60000,3,320,'전설의 실적']]],
  ['boss','보스',[
-  ['b1','첫 하극상','보스 처음 처리하기',()=>sv('boss'),1,1,80],
-  ['b2','상사 길들이기','보스 10명 처리하기',()=>sv('boss'),10,2,300],
-  ['b3','보스 헌터','보스 50명 처리하기',()=>sv('boss'),50,3,1000,'보스 헌터'],
-  ['k1','필살 퇴근','필살기로 보스 마무리하기',()=>sv('bossSkill'),1,1,100],
-  ['k2','화려한 마무리','필살기로 보스 10번 마무리',()=>sv('bossSkill'),10,3,600,'마무리 장인'],
-  ['u1','각성자','필살기 30번 쓰기',()=>sv('skill'),30,2,250]]],
+  ['b1','첫 하극상','보스 처음 처리하기',()=>sv('boss'),1,1,30],
+  ['b2','상사 길들이기','보스 10명 처리하기',()=>sv('boss'),10,2,120],
+  ['b3','보스 헌터','보스 50명 처리하기',()=>sv('boss'),50,3,400,'보스 헌터'],
+  ['k1','필살 퇴근','필살기로 보스 마무리하기',()=>sv('bossSkill'),1,1,40],
+  ['k2','화려한 마무리','필살기로 보스 10번 마무리',()=>sv('bossSkill'),10,3,240,'마무리 장인'],
+  ['u1','각성자','필살기 30번 쓰기',()=>sv('skill'),30,2,100]]],
  ['week','퇴근',[
-  ['d1','첫 퇴근','월요일 퇴근하기',()=>sv('clearDay')>=0&&save.st&&'clearDay' in save.st?1:0,1,1,50],
-  ['d2','수요일의 기적','수요일 퇴근하기',()=>sv('clearDay')>=2?1:0,1,2,200],
-  ['d3','주말이다!','금요일까지 퇴근하기',()=>sv('clearDay')>=4?1:0,1,3,600,'불금의 사나이'],
-  ['f1','칼퇴의 정석','스트레스 50% 넘지 않고 하루 퇴근',()=>sv('calm'),1,2,250],
-  ['v1','연차 수호자','연차를 하나도 안 부수고 하루 퇴근',()=>sv('vacSafe'),1,1,100],
-  ['w1','프로 퇴근러','퇴근 30번 하기',()=>sv('clear'),30,2,300]]],
+  ['d1','첫 퇴근','월요일 퇴근하기',()=>sv('clearDay')>=0&&save.st&&'clearDay' in save.st?1:0,1,1,20],
+  ['d2','수요일의 기적','수요일 퇴근하기',()=>sv('clearDay')>=2?1:0,1,2,80],
+  ['d3','주말이다!','금요일까지 퇴근하기',()=>sv('clearDay')>=4?1:0,1,3,240,'불금의 사나이'],
+  ['f1','칼퇴의 정석','스트레스 50% 넘지 않고 하루 퇴근',()=>sv('calm'),1,2,100],
+  ['v1','연차 수호자','연차를 하나도 안 부수고 하루 퇴근',()=>sv('vacSafe'),1,1,40],
+  ['w1','프로 퇴근러','퇴근 30번 하기',()=>sv('clear'),30,2,120]]],
  ['life','회사 생활',[
-  ['a1','개근상 후보','3일 연속 출근',()=>sv('streak'),3,1,100],
-  ['a2','개근상','7일 연속 출근',()=>sv('streak'),7,3,500,'개근왕'],
-  ['q1','일 잘하는 사람','오늘의 업무 전부 완료',()=>sv('dmAll'),1,1,100],
-  ['q2','성실의 아이콘','오늘의 업무 10번 전부 완료',()=>sv('dmAll'),10,3,800,'성실의 아이콘'],
-  ['o1','쇼핑 중독','상점 아이템 5개 모으기',()=>(save.own||[]).length,5,2,300],
-  ['e1','월급 루팡','코인 누적 20,000 벌기',()=>sv('earn'),20000,3,800,'월급 루팡']]]];
+  ['a1','개근상 후보','3일 연속 출근',()=>sv('streak'),3,1,40],
+  ['a2','개근상','7일 연속 출근',()=>sv('streak'),7,3,200,'개근왕'],
+  ['q1','일 잘하는 사람','오늘의 업무 전부 완료',()=>sv('dmAll'),1,1,40],
+  ['q2','성실의 아이콘','오늘의 업무 10번 전부 완료',()=>sv('dmAll'),10,3,320,'성실의 아이콘'],
+  ['o1','쇼핑 중독','상점 아이템 5개 모으기',()=>(save.own||[]).length,5,2,120],
+  ['e1','월급 루팡','코인 누적 20,000 벌기',()=>sv('earn'),20000,3,320,'월급 루팡']]]];
 const ACHL=ACH.flatMap(g=>g[2]);
 function achCheck(){save.ach=save.ach||{};let n=0;for(const a of ACHL){if(save.ach[a[0]])continue;if(a[3]()>=a[4]){save.ach[a[0]]=1;n++;mtoast('업적 달성! <b>'+a[1]+'</b>');}}if(n){persist();achDot();}}
 function achDot(){const e=$('adot');if(e)e.hidden=!ACHL.some(a=>save.ach&&save.ach[a[0]]===1);}
@@ -1044,9 +1044,9 @@ function duelPending(){const A=DU.all;if(!A||!RK.uid)return 0;const mine=A.find(
   A.forEach(d=>{if(d.id!==RK.uid)(Array.isArray(d.ch)?d.ch:[]).forEach(c=>{if(c.to===RK.uid&&!done.has(c.cid))n++;});});return n;}
 function vsDot(){let e=$('live0').querySelector('.dot');const n=duelPending();if(n&&!e){e=document.createElement('span');e.className='dot';$('live0').appendChild(e);}if(e)e.hidden=!n;}
 /* ---------- 주간 랭킹 보상 ---------- */
-const WREW=[[1,1000,'주간 1등 사원'],[2,600,'주간 은메달'],[3,400,'주간 동메달'],[10,200],[50,100],[1e9,50]];
+const WREW=[[1,500,'주간 1등 사원'],[2,300,'주간 은메달'],[3,200,'주간 동메달'],[10,100],[50,50],[1e9,20]];
 const wrewOf=r=>WREW.find(x=>r<=x[0]);
-function wrewLine(){return '이번 주 보상: 1위 1,000 · 2위 600 · 3위 400 · 10위까지 200 · 50위까지 100 · 참가 50코인 (1~3위 칭호)';}
+function wrewLine(){return '이번 주 보상: 1위 500 · 2위 300 · 3위 200 · 10위까지 100 · 50위까지 50 · 참가 20코인 (1~3위 칭호)';}
 const WR={busy:false,pend:null};
 function qOnce(q){return new Promise(res=>{let un=null,done=false;const fin=v=>{if(done)return;done=true;clearTimeout(tm);if(un)try{un();}catch(e){}res(v);};const tm=setTimeout(()=>fin(null),10000);
   try{un=q.onSnapshot(sn=>{if(sn.metadata&&sn.metadata.fromCache)return;fin(sn.docs.map(d=>({id:d.id,...d.data()})));},()=>fin(null));}catch(e){fin(null);}});}
@@ -2244,7 +2244,7 @@ const BOSS_IMG=[["data:image/webp;base64,UklGRupdAABXRUJQVlA4WAoAAAAQAAAAxgEA3wE
     c.translate(0,112);c.scale(1/br,br);c.drawImage(im,-w/2,-h,w,h);c.restore();};});}
 const BNAME=['주간 회의','보고서 마감','임원 보고','고객 클레임','17시 59분의 긴급 업무'];
 /* legend */
-const LG=[['report','업무','부숴'],['ot','야근','꼭 부숴'],['boss','긴급','연타'],['vac','연차','부수지 마'],['coffee','커피 3개','슬로우'],['quit','사직서 3개','전부 폭파'],['gold','월급 3개','+30코인'],['vac','연차 3개','스트레스 -30'],['seven','피버 3개','피버 타임']];
+const LG=[['report','업무','부숴'],['ot','야근','꼭 부숴'],['boss','긴급','연타'],['vac','연차','부수지 마'],['coffee','커피 3개','슬로우'],['quit','사직서 3개','전부 폭파'],['gold','월급 3개','+10코인'],['vac','연차 3개','스트레스 -30'],['seven','피버 3개','피버 타임']];
 $('legend').innerHTML=LG.map(([k,n,d])=>`<div><canvas data-k="${k}" width="112" height="112"></canvas><b>${n}</b>${d}</div>`).join('');
 function drawLegend(){document.querySelectorAll('#legend canvas').forEach(el=>{const c=el.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,112,112);c.translate(56,56);const s=el.dataset.k==='boss'?.75:1.05;c.scale(s,s);D[el.dataset.k](c);});}
 drawLegend();FONTP.then(drawLegend);document.fonts&&document.fonts.ready.then(drawLegend);
@@ -2361,11 +2361,11 @@ addEventListener('resize',resize);resize();
 let S=null,state='menu';
 const P1={report:26,mail:22,chat:18,meet:14,vac:4};
 const DAYS=[
-{n:'월요일',s:'월',len:60,spd:[210,330],iv:[.46,.3],dbl:.2,mid:8,pool:P1,boss:['주간 회의','월요일 18시',18],bonus:50,tip:'월요병 출근. 18시에 주간 회의를 처리하면 퇴근!'},
-{n:'화요일',s:'화',len:72,spd:[250,385],iv:[.38,.25],dbl:.3,mid:12,pool:{...P1,ot:12,stack:10},boss:['보고서 마감','화요일 18시',26],bonus:80,tip:'새 업무: 보고서 뭉치. 부수면 세 장으로 갈라진다'},
-{n:'수요일',s:'수',len:80,spd:[290,435],iv:[.32,.21],dbl:.38,mid:16,pool:{...P1,ot:13,stack:10,ping:14},boss:['임원 보고','수요일 18시',36],bonus:120,tip:'새 업무: 알림. 좌우로 흔들리며 떨어진다'},
-{n:'목요일',s:'목',len:86,spd:[330,490],iv:[.27,.18],dbl:.46,mid:20,pool:{...P1,ot:14,stack:10,ping:13,call:14},boss:['고객 클레임','목요일 18시',46],bonus:160,tip:'새 업무: 긴급 전화. 떨어질수록 빨라진다'},
-{n:'금요일',s:'금',len:98,spd:[370,550],iv:[.23,.15],dbl:.55,mid:24,pool:{...P1,ot:15,stack:11,ping:14,call:15},final:true,bonus:300,tip:'최종 보스: 금요일 17시 59분의 긴급 업무. 버티면 주말!'}];
+{n:'월요일',s:'월',len:60,spd:[210,330],iv:[.46,.3],dbl:.2,mid:8,pool:P1,boss:['주간 회의','월요일 18시',18],bonus:20,tip:'월요병 출근. 18시에 주간 회의를 처리하면 퇴근!'},
+{n:'화요일',s:'화',len:72,spd:[250,385],iv:[.38,.25],dbl:.3,mid:12,pool:{...P1,ot:12,stack:10},boss:['보고서 마감','화요일 18시',26],bonus:30,tip:'새 업무: 보고서 뭉치. 부수면 세 장으로 갈라진다'},
+{n:'수요일',s:'수',len:80,spd:[290,435],iv:[.32,.21],dbl:.38,mid:16,pool:{...P1,ot:13,stack:10,ping:14},boss:['임원 보고','수요일 18시',36],bonus:45,tip:'새 업무: 알림. 좌우로 흔들리며 떨어진다'},
+{n:'목요일',s:'목',len:86,spd:[330,490],iv:[.27,.18],dbl:.46,mid:20,pool:{...P1,ot:14,stack:10,ping:13,call:14},boss:['고객 클레임','목요일 18시',46],bonus:60,tip:'새 업무: 긴급 전화. 떨어질수록 빨라진다'},
+{n:'금요일',s:'금',len:98,spd:[370,550],iv:[.23,.15],dbl:.55,mid:24,pool:{...P1,ot:15,stack:11,ping:14,call:15},final:true,bonus:120,tip:'최종 보스: 금요일 17시 59분의 긴급 업무. 버티면 주말!'}];
 const ENDLESS={n:'무한 야근',s:'야',pool:{...DAYS[4].pool,vac:5},tip:'끝없는 야근. 시간이 갈수록 계속 빨라진다'};
 const dayOf=i=>DAYS[i]||ENDLESS;
 const pad=n=>String(n).padStart(2,'0');
@@ -2556,7 +2556,7 @@ function skill(k){mis('skill');const y=Math.min(H-70,slotBot()+34);S.ufx=S.ufx||
   const bf=S.bf&&S.bf.phase==='fight'?S.bf:null;
   if(bf){bf.guard=0;bf.gT=Math.max(bf.gT||0,k==='coffee'?5:3);}
   if(k==='coffee'){S.slowT=4.5;sfx.slow();S.ufx.push({type:'clock',t:0,dur:4.5});float(W/2,H*.5,'카페인 오버드라이브','#ffcf8a',36);}
-  else if(k==='gold'){sfx.coin();S.bonus+=30;const p=800*mult();S.score+=p;S.ufx.push({type:'goldrain',t:0,dur:2});if(bf)for(let i=0;i<5;i++)setTimeout(()=>{const b=S.bf;if(b&&b.phase==='fight')bossDmg(Math.max(3,Math.round(b.max*.025)),b.x+(R()-.5)*80,b.y+(R()-.5)*80,true);},250+i*260);float(W/2,H*.5,'황금 월급비! +'+p,'#ffd23f',34);float(W/2,H*.5+40,'+30코인','#fff3b0',22);}
+  else if(k==='gold'){sfx.coin();S.bonus+=10;const p=800*mult();S.score+=p;S.ufx.push({type:'goldrain',t:0,dur:2});if(bf)for(let i=0;i<5;i++)setTimeout(()=>{const b=S.bf;if(b&&b.phase==='fight')bossDmg(Math.max(3,Math.round(b.max*.025)),b.x+(R()-.5)*80,b.y+(R()-.5)*80,true);},250+i*260);float(W/2,H*.5,'황금 월급비! +'+p,'#ffd23f',34);float(W/2,H*.5+40,'+10코인','#fff3b0',22);}
   else if(k==='quit'){const tg=S.items.filter(o=>o.t!=='vac');const list=tg.map((o,i)=>({tg:o,d:.15+i*.07}));
     for(let i=0;i<5;i++)list.push({x:40+R()*(W-80),y:H*(.25+R()*.5),d:.15+(tg.length+i)*.07});
     if(S.bf&&S.bf.phase==='fight')for(let i=0;i<4;i++)list.push({boss:true,lx:S.bf.x,ly:S.bf.y,d:.15+(list.length)*.07});
@@ -2786,7 +2786,7 @@ function flushT(){if(S&&S.playT){stat('time',S.playT);S.playT=0;}}
 function dayIntro(){S.dMax=0;S.dVac=0;SR=rng(((S.seed|0)+S.day*7919)|0);const d=dayOf(S.day);banner(d.n,d.tip);}
 const noEarn=()=>test||S.practice;
 function dayClear(){flushT();noteRun(S.score);if(DAYS[S.day]&&DAYS[S.day].final){duelEnd();lvFinish('clear');}const d=DAYS[S.day];state='clear';S.slot=null;S.bf=null;S.shieldT=0;down=false;$('banner').hidden=true;
-  const earn=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus+d.bonus;S.settled=S.score;S.bonus=0;
+  const earn=noEarn()?0:Math.floor((S.score-S.settled)/80)+S.bonus+d.bonus;S.settled=S.score;S.bonus=0;
   if(!noEarn()){save.coins+=earn;save.cleared=Math.max(save.cleared,S.day);if(S.score>save.best)save.best=S.score;mis('clear');mis('score',S.score);stat('clearDay',S.day);stat('earn',earn);if((S.dMax||0)<=50)stat('calm');if(!S.dVac)stat('vacSafe');persist();}
   sfx.fever();vib([40,40,40,40,120]);
   $('ctitle').textContent=d.final?'주말이다!':d.n+' 퇴근!';$('cscore').textContent=S.score.toLocaleString();
@@ -2799,7 +2799,7 @@ function nextDay(){$('clearOv').hidden=true;if(DAYS[S.day].final){toMenu();retur
   state='play';$('ptools').hidden=!S.practice;last=performance.now();dayIntro();}
 const cheapest=()=>[...Object.entries(FX).filter(([k])=>fxOpen(k)).map(([k,v])=>['fx:'+k,v]),...Object.entries(BG).filter(([k])=>bgOpen(k)).map(([k,v])=>['bg:'+k,v]),...Object.entries(DECO).filter(([,v])=>v.p>0).map(([k,v])=>['dk:'+k,v])].filter(([k])=>!save.own.includes(k)).sort((a,b)=>a[1].p-b[1].p)[0];
 function gameOver(){flushT();$('tutBox').hidden=true;noteRun(S.score);duelEnd();lvFinish('over');state='over';S.slot=null;S.bf=null;sfx.over();const nb=!noEarn()&&S.score>save.best;if(nb)save.best=S.score;
-  const earned=noEarn()?0:Math.floor((S.score-S.settled)/30)+S.bonus;save.coins+=earned;mis('score',S.score);if(earned)stat('earn',earned);persist();if(DAYS[S.day])selDay=0;
+  const earned=noEarn()?0:Math.floor((S.score-S.settled)/80)+S.bonus;save.coins+=earned;mis('score',S.score);if(earned)stat('earn',earned);persist();if(DAYS[S.day])selDay=0;
   $('otitle').textContent='멘탈 붕괴';$('again').textContent=DAYS[S.day]?'월요일부터 다시':'한 판 더';$('oscore').textContent=S.score.toLocaleString();$('orank').textContent=(save.title?'「'+save.title+'」 ':'')+pName()+' · '+rankOf(S.score);
   $('obest').textContent=nb?'신기록이다!':'최고 기록 '+save.best.toLocaleString();$('s1').textContent=S.smashed;$('s2').textContent=S.maxCombo;$('s3').textContent=(DAYS[S.day]?DAYS[S.day].s+' ':'')+clock();
   $('oearn').textContent=noEarn()?'테스트·연습 중이라 코인과 기록은 쌓이지 않았어요':'이번 판 월급 +'+earned.toLocaleString()+' 코인';
@@ -2811,7 +2811,7 @@ function pauseGame(){if(state!=='play')return;state='pause';$('tutBox').hidden=t
   $('ptools').hidden=true;$('pauseOv').hidden=false;$('resume').focus();}
 function resumeGame(){if(state!=='pause')return;$('pauseOv').hidden=true;if(S&&S.tut)$('tutBox').hidden=false;$('ptools').hidden=!S.practice;state='play';last=performance.now();}
 function toMenu(){flushT();$('tutBox').hidden=true;if(S)S.tut=null;if(S&&S.score)noteRun(S.score);if(S&&S.duel)duelEnd();if(S&&S.live){lvFinish('quit');S.live=null;}lvLeave();if(S)S.duel=null;$('ghost').hidden=true;dailyDot();achDot();whoUI();$('pauseOv').hidden=true;$('ptools').hidden=true;
-  $('clearOv').hidden=true;$('banner').hidden=true;if(!noEarn()){const e=Math.floor((S.score-S.settled)/30)+S.bonus;S.settled=S.score;S.bonus=0;save.coins+=e;if(e)stat("earn",e);mis("score",S.score);if(S.score>save.best)save.best=S.score;persist();}
+  $('clearOv').hidden=true;$('banner').hidden=true;if(!noEarn()){const e=Math.floor((S.score-S.settled)/80)+S.bonus;S.settled=S.score;S.bonus=0;save.coins+=e;if(e)stat("earn",e);mis("score",S.score);if(S.score>save.best)save.best=S.score;persist();}
   state='menu';S.slot=null;S.bf=null;S.ufx=[];S.shieldT=0;S.items=[];S.trail=[];S.feverT=0;S.combo=0;S.stress=0;S.redFlash=0;coinUI();renderDays();$('start').hidden=false;$('play').focus();rkSubmit();}
 function openSettings(){$('ptitle').textContent='설정';for(const id of['pline','resume','restart','toMenu','pnote'])$(id).hidden=true;$('setClose').hidden=false;$('tutAgain').hidden=false;delArm(false);$('delData').hidden=false;renderBlkBtn();$('pauseOv').hidden=false;$('setClose').focus();}
 $('gear').onclick=()=>{if(state==='play')pauseGame();else if(state!=='pause')openSettings();};$('setClose').onclick=()=>{$('pauseOv').hidden=true;if(!$('start').hidden)$('gear0').focus();};$('gear0').onclick=openSettings;$('resume').onclick=resumeGame;$('toMenu').onclick=toMenu;
