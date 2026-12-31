@@ -21,6 +21,16 @@ if [ ! -f android/local.properties ]; then
   [ -f android/local.properties ] || { echo "❌ 안드로이드 SDK를 못 찾았어요"; exit 1; }
 fi
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-cd android && ./gradlew bundleRelease -q
+rm -f android/app/build/outputs/bundle/release/app-release.aab
+(cd android && ./gradlew bundleRelease -q)
+A=android/app/build/outputs/bundle/release/app-release.aab
+echo "▶ 검사 중…"
+OK=1
+[ -f "$A" ] || { echo "❌ AAB 파일이 안 만들어졌어요"; exit 1; }
+G=$(shasum ../game/index.html | cut -c1-40); B=$(unzip -p "$A" base/assets/public/index.html | shasum | cut -c1-40)
+if [ "$G" = "$B" ]; then echo "  ✔ 최신 게임이 들어 있어요 ($(git log -1 --format='%h %cd' --date=format:'%m/%d %H:%M'))"; else echo "  ✖ 게임 파일이 최신이 아니에요"; OK=0; fi
+if "$JAVA_HOME/bin/jarsigner" -verify "$A" 2>/dev/null | grep -q "jar verified"; then echo "  ✔ 업로드 키로 서명됐어요"; else echo "  ✖ 서명이 안 됐어요"; OK=0; fi
+echo "  ✔ 버전: $(grep -o 'versionName "[^"]*"' android/app/build.gradle | cut -d'"' -f2) (versionCode $(grep -o 'versionCode [0-9]*' android/app/build.gradle | cut -d' ' -f2))"
+[ $OK = 1 ] || { echo "❌ 위 ✖ 항목 때문에 올리면 안 돼요. 이 화면을 그대로 보내 주세요."; exit 1; }
 echo "✅ 완료! 열린 폴더의 app-release.aab 를 플레이 콘솔에 올리세요."
-open app/build/outputs/bundle/release
+open android/app/build/outputs/bundle/release
