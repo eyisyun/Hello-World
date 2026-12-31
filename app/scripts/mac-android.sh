@@ -14,6 +14,12 @@ echo "▶ 준비 중 (npm install, sync)…"
 npm install --silent
 npm run sync
 echo "▶ 빌드 중…"
+if [ ! -f android/local.properties ]; then
+  for d in "$ANDROID_HOME" "$HOME/Library/Android/sdk" /opt/homebrew/share/android-commandlinetools /usr/local/share/android-commandlinetools; do
+    if [ -n "$d" ] && [ -d "$d/platforms" ]; then echo "sdk.dir=$d" > android/local.properties; echo "  (SDK: $d)"; break; fi
+  done
+  [ -f android/local.properties ] || { echo "❌ 안드로이드 SDK를 못 찾았어요"; exit 1; }
+fi
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 cd android && ./gradlew bundleRelease -q
 echo "✅ 완료! 열린 폴더의 app-release.aab 를 플레이 콘솔에 올리세요."
