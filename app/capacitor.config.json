@@ -3,10 +3,27 @@
   "appName": "퇴근 박살",
   "webDir": "www",
   "backgroundColor": "#0b1a1f",
-  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
-  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false
+  },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 1200, "launchAutoHide": true, "backgroundColor": "#0b1a1f", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
-    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": false,
+      "backgroundColor": "#0b1a1f",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP",
+      "launchFadeOutDuration": 200
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#00000000"
+    }
   }
 }
